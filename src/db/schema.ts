@@ -406,7 +406,7 @@ export const paymentEvents = pgTable("payment_events", {
   id: id(),
   reference: text("reference").notNull().unique(),
   userId: text("user_id").references(() => users.id),
-  purpose: text("purpose").notNull(), // "milestone" | "tool" | "test"
+  purpose: text("purpose").notNull(), // "milestone" | "tool" | "test" | "check"
   milestoneId: text("milestone_id").references(() => milestones.id),
   plan: text("plan"), // tool plans: stats | qual | lit | all
   months: integer("months"),

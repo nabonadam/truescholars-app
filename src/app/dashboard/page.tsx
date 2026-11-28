@@ -1,7 +1,7 @@
 import { count, eq, inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { startTestPayment } from "@/app/actions/payments";
+import { startLiveCheckPayment, startTestPayment } from "@/app/actions/payments";
 import { Icon, IconTile, type IconName } from "@/components/Icons";
 import { OrderProgress } from "@/components/OrderProgress";
 import { ToolsShelf } from "@/components/ToolsShelf";
@@ -361,6 +361,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {paymentsOpen() && isTestMode() && (
                   <form action={startTestPayment} className="border-t border-line pt-3">
                     <button className="text-sm font-bold text-ink-muted underline">Run a GH₵1 Paystack test payment</button>
+                  </form>
+                )}
+                {paymentsOpen() && !isTestMode() && (
+                  <form action={startLiveCheckPayment} className="border-t border-line pt-3">
+                    <button className="text-sm font-bold text-ink-muted underline">Run a GH₵2 live payment check (real money, 1 day of the Statistics Assistant)</button>
                   </form>
                 )}
               </div>

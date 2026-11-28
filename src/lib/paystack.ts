@@ -64,6 +64,7 @@ export interface PaymentMetadata {
   months?: number;
   currency?: "GHS" | "USD"; // the price list the person chose (the charge itself is always in GHS)
   price?: number; // the price they saw, in whole units of that currency
+  check?: boolean; // an admin's small live payment check: 1 day of access for a token amount
   userId: string;
 }
 

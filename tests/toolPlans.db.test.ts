@@ -82,3 +82,20 @@ describe("paying for the AI tools", () => {
     expect((await toolAccessFor(db, "lit", user, new Date(Date.now() + 10 * DAY))).kind).toBe("ended");
   });
 });
+
+describe("admin live payment check", () => {
+  const check = (reference: string, amount: number): VerifiedTransaction => ({ status: "success", reference, amount, currency: "GHS", metadata: { purpose: "tool", plan: "stats", months: 1, check: true, userId: user.id }, customer: { email: "efua@example.com" } });
+
+  it("gives 1 day of the Statistics Assistant for the recorded GH₵2", async () => {
+    await db.insert(schema.paymentEvents).values({ reference: "check_1", userId: user.id, purpose: "check", plan: "stats", months: 1, amountMinor: 200, currency: "GHS", status: "initialized" });
+    expect(await applyVerifiedTransaction(db, check("check_1", 200))).toBe("access-on");
+    const notes = await db.select().from(schema.notifications).where(eq(schema.notifications.userId, user.id));
+    expect(notes[0].body).toMatch(/Live payment check passed: 1 day/);
+  });
+
+  it("refuses a 'check' with no checkout record of one, or paid short", async () => {
+    expect(await applyVerifiedTransaction(db, check("check_forged", 200))).toBe("invalid");
+    await db.insert(schema.paymentEvents).values({ reference: "check_2", userId: user.id, purpose: "check", plan: "stats", months: 1, amountMinor: 200, currency: "GHS", status: "initialized" });
+    expect(await applyVerifiedTransaction(db, check("check_2", 100))).toBe("invalid");
+  });
+});
