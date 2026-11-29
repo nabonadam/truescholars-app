@@ -7,7 +7,7 @@ export const googleAdsId = () => {
 };
 /** The "Purchases" conversion label from Google Ads (Goals → Conversions → Purchases → tag setup). */
 export const purchaseLabel = () => {
-  const l = (process.env.GOOGLE_ADS_PURCHASE_LABEL ?? "").trim();
+  const l = (process.env.GOOGLE_ADS_PURCHASE_LABEL ?? "3p9zCJW_0cEdEOf7naZF").trim();
   return /^[A-Za-z0-9_-]+$/.test(l) ? l : null;
 };
 
