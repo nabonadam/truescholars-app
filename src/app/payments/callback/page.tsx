@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AdsConversion } from "@/components/AdsConversion";
+import { googleAdsId, purchaseLabel } from "@/components/GoogleAds";
 import { getDb } from "@/db";
 import { formatMoney } from "@/lib/money";
 import { verifyTransaction } from "@/lib/paystack";
@@ -17,12 +19,15 @@ export default async function PaymentCallback({ searchParams }: { searchParams: 
   let title = "We couldn't confirm this payment";
   let detail = "No payment reference was provided.";
   let ok = false;
+  let conversion: { value: number; currency: string; transactionId: string } | null = null;
 
   if (reference) {
     try {
       const tx = await verifyTransaction(reference);
       const result = await applyVerifiedTransaction(getDb(), tx);
       ok = result !== "not-successful" && result !== "invalid";
+      // real customer purchases only: not admin payment checks or GH₵1 test payments
+      if (ok && tx.metadata?.purpose === "tool" && !tx.metadata.check) conversion = { value: tx.amount / 100, currency: tx.currency, transactionId: tx.reference };
       title = ok ? "Payment confirmed" : "Payment not completed";
       detail = ok
         ? `${formatMoney(tx.amount, tx.currency)} received. Reference ${tx.reference}.${tool ? " Your access is on." : ""}`
@@ -34,8 +39,11 @@ export default async function PaymentCallback({ searchParams }: { searchParams: 
     }
   }
 
+  const adsId = googleAdsId();
+  const label = purchaseLabel();
   return (
     <section className="mx-auto max-w-md px-4 py-16">
+      {conversion && adsId && label && <AdsConversion sendTo={`${adsId}/${label}`} {...conversion} />}
       <div className="card flex flex-col gap-4 text-center">
         <h1 className={`text-2xl font-bold ${ok ? "text-green" : "text-amber-deep"}`}>{title}</h1>
         <p className="text-ink-muted">{detail}</p>

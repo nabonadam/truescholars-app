@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { SiteFooter } from "@/components/SiteFooter";
+import { GoogleAdsTag } from "@/components/GoogleAds";
 
 export const metadata: Metadata = {
   title: { default: "The True Scholars", template: "%s · The True Scholars" },
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main>{children}</main>
         <SiteFooter />
+        <GoogleAdsTag />
       </body>
     </html>
   );

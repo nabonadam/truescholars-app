@@ -1,0 +1,31 @@
+import Script from "next/script";
+
+/** Google Ads account tag (public ID). Override with GOOGLE_ADS_ID; set GOOGLE_ADS_ID="off" to disable. */
+export const googleAdsId = () => {
+  const id = (process.env.GOOGLE_ADS_ID ?? "AW-18602229223").trim();
+  return /^AW-\d+$/.test(id) ? id : null;
+};
+/** The "Purchases" conversion label from Google Ads (Goals → Conversions → Purchases → tag setup). */
+export const purchaseLabel = () => {
+  const l = (process.env.GOOGLE_ADS_PURCHASE_LABEL ?? "").trim();
+  return /^[A-Za-z0-9_-]+$/.test(l) ? l : null;
+};
+
+// EEA, UK and Switzerland: no ad cookies until consent (Consent Mode v2 defaults).
+const CONSENT_REGIONS = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"];
+
+/** Loads the Google Ads tag once for the whole app. */
+export function GoogleAdsTag() {
+  const id = googleAdsId();
+  if (!id) return null;
+  const init = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(CONSENT_REGIONS)}});
+gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'denied',analytics_storage:'granted'});
+gtag('js',new Date());gtag('config','${id}');`;
+  return (
+    <>
+      <Script id="gads-init" strategy="afterInteractive">{init}</Script>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />
+    </>
+  );
+}
