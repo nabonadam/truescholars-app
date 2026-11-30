@@ -258,14 +258,14 @@ Plain words throughout; no hedging filler; finish every sentence.`;
 const FULL_EXTRA = `
 This was a full analysis (preparation, descriptives, bivariate tests, a main model, diagnostics, effects). Also fill methods: a short paragraph for the methods section, without a heading of its own (software: The True Scholars Statistics Assistant following Stata conventions; the tests and model used and why; how assumptions were checked; significance level .05). Make the writeup a complete results section: sample description first, then bivariate results, then the model, then what the diagnostics showed. The finding should answer the research question directly.`;
 
-export async function interpret(input: string, results: { command: string; summary?: unknown; notes?: string[] }[], vars: VarMeta[] = [], opts: { full?: boolean } = {}): Promise<Interpretation | null> {
+export async function interpret(input: string, results: { command: string; summary?: unknown; notes?: string[] }[], vars: VarMeta[] = [], opts: { full?: boolean; changes?: string[] } = {}): Promise<Interpretation | null> {
   const used = new Set(results.flatMap((r) => r.command.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? []));
   const labels = vars.filter((v) => used.has(v.name) && v.label).map((v) => `${v.name} = "${v.label}"`).join("; ");
   const body = results.map((r) => `. ${r.command}\nsummary: ${JSON.stringify(apaRound(r.summary ?? {}))}${r.notes?.length ? `\nnotes: ${r.notes.join(" ")}` : ""}`).join("\n\n");
   const out = await claude({
     max_tokens: opts.full ? 5000 : 2500,
     system: INTERPRET_SYSTEM + (opts.full ? FULL_EXTRA : "") + "\n- Always answer by calling the explain tool.",
-    messages: [{ role: "user", content: `Request: ${input}\n${labels ? `Variable labels: ${labels}\n` : ""}\n${body}` }],
+    messages: [{ role: "user", content: `Request: ${input}\n${labels ? `Variable labels: ${labels}\n` : ""}${opts.changes?.length ? `Data changes already applied to the data before these results, in order (missing-value codes listed here are already missing):\n${opts.changes.join("\n")}\n` : ""}\n${body}` }],
     tools: [
       {
         name: "explain",

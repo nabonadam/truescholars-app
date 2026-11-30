@@ -321,6 +321,7 @@ def nestreg(ds: Dataset, text: str) -> Result:
         outputs.append(f"Block {i}: {' '.join(b.split())}\n\n{r.log}")
         rows.append([str(i), ", ".join(nice(ds, re.sub(r'^(i|c)\.', '', t)) for t in b.split()), fmt.apa_r(r2), fmt.apa_r(dr2), fmt.apa_num(Fc), f"{dk}, {df_r}", fmt.apa_p(pc)])
         prev_r2, prev_k = r2, k
+        final = {"r2": r2, "adj_r2": s.get("adj_r2"), "F": s.get("F"), "df": s.get("df"), "p": s.get("p_F"), "coefs": s.get("coefs")}
     lines.append("\n\n".join(outputs))
     lines += ["", f"  Block |       F   Block df   Residual df   Pr > F      R2    Change in R2", "-" * 74]
     for s in steps:
@@ -328,4 +329,4 @@ def nestreg(ds: Dataset, text: str) -> Result:
     lines.append("-" * 74)
     note = f"N = {n:,} (the same cases in every block). ΔR² is the extra share of {nice(ds, y)} explained by each block; its F test asks whether that gain is more than chance."
     return Result(log="\n".join(lines), tables=[Table(f"Hierarchical regression predicting {nice(ds, y)}", ["Block", "Predictors added", "R²", "ΔR²", "F change", "df", "p"], rows, note=note)],
-                  summary={"test": "hierarchical regression (nestreg)", "y": y, "n": n, "blocks": steps})
+                  summary={"test": "hierarchical regression (nestreg)", "y": y, "n": n, "blocks": steps, "final_model": final})

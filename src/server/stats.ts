@@ -295,8 +295,10 @@ async function executePython(db: DB, session: Session, runId: string, code: stri
 async function explainRun(db: DB, runId: string, input: string, results: CommandResult[]) {
   const analyses = results.filter((r) => r.ok && r.tables?.length && !r.changesData);
   if (!analyses.length) return;
-  const [row] = await db.select({ variables: statSessions.variables }).from(statRuns).innerJoin(statSessions, eq(statSessions.id, statRuns.sessionId)).where(eq(statRuns.id, runId));
-  const x = await interpret(input, analyses, (row?.variables as VarMeta[] | null) ?? [], { full: input.startsWith("Full analysis: ") });
+  const [row] = await db.select({ variables: statSessions.variables, history: statSessions.history }).from(statRuns).innerJoin(statSessions, eq(statSessions.id, statRuns.sessionId)).where(eq(statRuns.id, runId));
+  // every data change applied so far in the session (this run's are already in history), so the explanation never warns about something already fixed
+  const changes = ((row?.history as string[] | null) ?? []).concat(results.filter((r) => r.ok && r.changesData).map((r) => r.command)).filter((c, i, a) => a.indexOf(c) === i);
+  const x = await interpret(input, analyses, (row?.variables as VarMeta[] | null) ?? [], { full: input.startsWith("Full analysis: "), changes });
   // stored as JSON; older runs hold plain text, which the page still shows
   if (x) await db.update(statRuns).set({ interpretation: JSON.stringify(x) }).where(eq(statRuns.id, runId));
 }
