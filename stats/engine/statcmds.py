@@ -345,9 +345,17 @@ def _tab2(ds: Dataset, cmd: Command, rv: str, cv: str) -> Result:
             a, b, c, d = tab_nz.ravel()
             cv_ = (a * d - b * c) / math.sqrt(rt[nzr].prod() * ct[nzc].prod())
         small = (exp_nz < 5).mean()
-        if small > 0.2:
+        summ["checks"] = {"min_expected": float(exp_nz.min()), "share_expected_below_5": float(small), "expected_counts_ok": bool(small <= 0.2 and exp_nz.min() >= 1)}
+        if (small > 0.2 or exp_nz.min() < 1) and not cmd.weight and not cmd.opt("exact") and (cmd.opt("chi2") or cmd.opt("all")):
+            cmd.options["exact"] = None  # small expected counts: add Fisher's exact test automatically
+            notes.append(f"{small:.0%} of cells have expected counts below 5 (smallest {exp_nz.min():.1f}), so the chi-square p-value may be inaccurate. Fisher's exact test was added and is the result to report.")
+        elif small > 0.2:
             notes.append(f"{small:.0%} of cells have expected counts below 5, so the chi-square p-value may be inaccurate. Fisher's exact test (add the exact option) is safer here.")
         summ.update(chi2=chi2, df=dfree, p=pval, cramersV=cv_)
+        if cmd.opt("expected"):
+            lines += ["", "Expected counts (if the two variables were unrelated):"]
+            for i, lab in enumerate(rlab):
+                lines.append(f"{fmt.name(lab):>12} |" + "".join(f"{x:>11.1f}" for x in expected[i]))
     lines.append("")
     if cmd.opt("chi2") and valid:
         lines.append(f"{'Pearson chi2(' + str(dfree) + ') = ':>29}{chi2:>8.4f}   Pr = {pval:.3f}")
@@ -488,16 +496,37 @@ def ttest(ds: Dataset, cmd: Command) -> Result:
     lines += _ttest_tail(f"    diff = mean({la[:12]}) - mean({lb[:12]})", t, df_, "diff = 0", "Satterthwaite's degrees of freedom" if unequal else "Degrees of freedom")
     pooled = math.sqrt(((n1 - 1) * s1**2 + (n2 - 1) * s2**2) / (n1 + n2 - 2))
     d = diff / pooled if pooled else float("nan")
+    g_ = d * (1 - 3 / (4 * (n1 + n2) - 9)) if n1 + n2 > 3 else float("nan")  # Hedges' g
     p2 = 2 * st.t.sf(abs(t), df_)
     notes = []
-    if not unequal and n1 > 1 and n2 > 1:
+    checks: dict = {}
+    welch = None
+    if n1 > 1 and n2 > 1:
         lev = st.levene(a, b, center="mean")
-        if lev.pvalue < 0.05:
-            notes.append(f"The two groups' variances differ (Levene's test p = {lev.pvalue:.3f}). Consider the unequal option (Welch's t-test).")
+        checks.update(levene_F=float(lev.statistic), levene_p=float(lev.pvalue), equal_variances=bool(lev.pvalue >= 0.05))
+        if not unequal and lev.pvalue < 0.05:
+            # report Welch's test as the main result: it does not assume equal variances
+            wse = math.sqrt(s1**2 / n1 + s2**2 / n2)
+            wdf = (s1**2 / n1 + s2**2 / n2) ** 2 / ((s1**2 / n1) ** 2 / (n1 - 1) + (s2**2 / n2) ** 2 / (n2 - 1))
+            wt = diff / wse
+            wp = 2 * st.t.sf(abs(wt), wdf)
+            wlo, whi = _ci(diff, wse, wdf)
+            welch = {"t": wt, "df": wdf, "p": wp, "ci": [wlo, whi], "se": wse}
+            lines += ["", f"Levene's test for equal variances: F = {lev.statistic:.3f}, p = {lev.pvalue:.3f}. The variances differ, so Welch's t test is reported:",
+                      f"Welch's t({wdf:.2f}) = {wt:.4f}   Pr(|T| > |t|) = {wp:.4f}   95% CI of diff [{fmt.g(wlo).strip()}, {fmt.g(whi).strip()}]"]
+            notes.append(f"Levene's test shows unequal variances (p = {fmt.apa_p(lev.pvalue)}), so Welch's t-test (which does not assume equal variances) is the result to report.")
+        else:
+            lines += ["", f"Levene's test for equal variances: F = {lev.statistic:.3f}, p = {lev.pvalue:.3f}" + ("" if unequal else ". Equal variances can be assumed.")]
+    if n1 > 2 and n2 > 2 and max(n1, n2) <= 5000:
+        sw_a, sw_b = st.shapiro(a), st.shapiro(b)
+        checks.update(shapiro_p=[float(sw_a.pvalue), float(sw_b.pvalue)])
+        if min(n1, n2) < 30 and min(sw_a.pvalue, sw_b.pvalue) < 0.05:
+            notes.append(f"Scores look non-normal in at least one small group (Shapiro-Wilk p = {fmt.apa_p(min(sw_a.pvalue, sw_b.pvalue))}). Check with the Mann-Whitney test: ranksum {y}, by({g}).")
+    rt_, rdf, rp, (rlo, rhi) = (welch["t"], welch["df"], welch["p"], welch["ci"]) if welch else (t, df_, p2, (lo, hi))
     rows = [[la, f"{n1:,}", fmt.apa_num(m1), fmt.apa_num(s1)], [lb, f"{n2:,}", fmt.apa_num(m2), fmt.apa_num(s2)]]
-    note = f"t({fmt.apa_num(df_, 0 if not unequal else 2)}) = {fmt.apa_num(t)}, p {('< .001' if p2 < 0.001 else '= ' + fmt.apa_p(p2))}; mean difference = {fmt.apa_num(diff)}, 95% CI [{fmt.apa_num(lo)}, {fmt.apa_num(hi)}]; Cohen's d = {fmt.apa_num(d)}."
+    note = f"{'Welch' + chr(39) + 's ' if welch else ''}t({fmt.apa_num(rdf, 2 if (welch or unequal) else 0)}) = {fmt.apa_num(rt_)}, p {('< .001' if rp < 0.001 else '= ' + fmt.apa_p(rp))}; mean difference = {fmt.apa_num(diff)}, 95% CI [{fmt.apa_num(rlo)}, {fmt.apa_num(rhi)}]; Cohen's d = {fmt.apa_num(d)}."
     t_ = Table(f"{nice(ds, y)} by {nice(ds, g)}", [nice(ds, g), "n", "M", "SD"], rows, note=note)
-    return Result(log="\n".join(lines), tables=[t_], notes=notes, summary={"test": "two-sample t", "groups": [la, lb], "n": [n1, n2], "means": [m1, m2], "sd": [s1, s2], "diff": diff, "t": t, "df": df_, "p": p2, "ci": [lo, hi], "cohens_d": d, "unequal": unequal})
+    return Result(log="\n".join(lines), tables=[t_], notes=notes, summary={"test": "Welch two-sample t (unequal variances)" if (welch or unequal) else "two-sample t", "groups": [la, lb], "n": [n1, n2], "means": [m1, m2], "sd": [s1, s2], "diff": diff, "t": rt_, "df": rdf, "p": rp, "ci": [rlo, rhi], "cohens_d": d, "hedges_g": g_, "unequal": bool(unequal or welch), **({"pooled_t": t, "pooled_df": df_, "pooled_p": p2} if welch else {}), "checks": checks})
 
 
 def _ttest_one(ds, cmd, y, mu, head) -> Result:
@@ -512,7 +541,7 @@ def _ttest_one(ds, cmd, y, mu, head) -> Result:
     p2 = 2 * st.t.sf(abs(t), n - 1)
     lo, hi = _ci(m, se, n - 1)
     note = f"t({n - 1}) = {fmt.apa_num(t)}, p {('< .001' if p2 < 0.001 else '= ' + fmt.apa_p(p2))}; test value = {fmt.g(mu).strip()}; 95% CI of the mean [{fmt.apa_num(lo)}, {fmt.apa_num(hi)}]; d = {fmt.apa_num((m - mu) / s)}."
-    return Result(log="\n".join(lines), tables=[Table(f"One-sample t-test: {nice(ds, y)}", ["Variable", "n", "M", "SD"], [[nice(ds, y), f"{n:,}", fmt.apa_num(m), fmt.apa_num(s)]], note=note)], summary={"test": "one-sample t", "n": n, "mean": m, "sd": s, "mu": mu, "t": t, "df": n - 1, "p": p2})
+    return Result(log="\n".join(lines), tables=[Table(f"One-sample t-test: {nice(ds, y)}", ["Variable", "n", "M", "SD"], [[nice(ds, y), f"{n:,}", fmt.apa_num(m), fmt.apa_num(s)]], note=note)], summary={"test": "one-sample t", "n": n, "mean": m, "sd": s, "mu": mu, "t": t, "df": n - 1, "p": p2, "ci": [lo, hi], "cohens_d": (m - mu) / s if s else float("nan")})
 
 
 def _ttest_paired(ds, cmd, a, b, head) -> Result:
@@ -527,9 +556,16 @@ def _ttest_paired(ds, cmd, a, b, head) -> Result:
     lines += _ttest_tail(f"     mean(diff) = mean({a} - {b})", t, n - 1, "mean(diff) = 0", "Degrees of freedom")
     p2 = 2 * st.t.sf(abs(t), n - 1)
     lo, hi = _ci(d.mean(), se, n - 1)
-    note = f"t({n - 1}) = {fmt.apa_num(t)}, p {('< .001' if p2 < 0.001 else '= ' + fmt.apa_p(p2))}; mean difference = {fmt.apa_num(d.mean())}, 95% CI [{fmt.apa_num(lo)}, {fmt.apa_num(hi)}]."
+    dz = d.mean() / d.std() if d.std() else float("nan")
+    lines += ["", f"Effect size: Cohen's d (paired, d_z) = {dz:.3f}"]
+    notes = []
+    if 2 < n <= 5000:
+        swp = float(st.shapiro(d).pvalue)
+        if n < 30 and swp < 0.05:
+            notes.append(f"The differences look non-normal in a small sample (Shapiro-Wilk p = {fmt.apa_p(swp)}). Check with the Wilcoxon signed-rank test: signrank {a} = {b}.")
+    note = f"t({n - 1}) = {fmt.apa_num(t)}, p {('< .001' if p2 < 0.001 else '= ' + fmt.apa_p(p2))}; mean difference = {fmt.apa_num(d.mean())}, 95% CI [{fmt.apa_num(lo)}, {fmt.apa_num(hi)}]; Cohen's d_z = {fmt.apa_num(dz)}."
     rows = [[nice(ds, a), f"{n:,}", fmt.apa_num(x.mean()), fmt.apa_num(x.std())], [nice(ds, b), f"{n:,}", fmt.apa_num(y.mean()), fmt.apa_num(y.std())]]
-    return Result(log="\n".join(lines), tables=[Table("Paired-samples t-test", ["Measure", "n", "M", "SD"], rows, note=note)], summary={"test": "paired t", "n": n, "mean_diff": d.mean(), "t": t, "df": n - 1, "p": p2})
+    return Result(log="\n".join(lines), tables=[Table("Paired-samples t-test", ["Measure", "n", "M", "SD"], rows, note=note)], notes=notes, summary={"test": "paired t", "n": n, "mean_diff": d.mean(), "sd_diff": d.std(), "t": t, "df": n - 1, "p": p2, "ci": [lo, hi], "cohens_dz": dz})
 
 
 # ───────────── one-way ANOVA ─────────────
@@ -572,14 +608,19 @@ def oneway(ds: Dataset, cmd: Command) -> Result:
     ]
     valid = [x for x in groups if len(x) > 1 and x.var() > 0]
     notes = []
+    checks: dict = {}
     if len(valid) == k:
         bt = st.bartlett(*groups)
-        lines += ["", f"Bartlett's equal-variances test: chi2({k - 1}) = {bt.statistic:>8.4f}    Prob>chi2 = {bt.pvalue:.3f}"]
-        if bt.pvalue < 0.05:
-            notes.append(f"Group variances differ (Bartlett p = {bt.pvalue:.3f}); consider the Kruskal–Wallis test (kwallis) as a check.")
+        lv = st.levene(*groups, center="mean")
+        lines += ["", f"Bartlett's equal-variances test: chi2({k - 1}) = {bt.statistic:>8.4f}    Prob>chi2 = {bt.pvalue:.3f}",
+                  f"Levene's test for equal variances: F({k - 1}, {N - k}) = {lv.statistic:.3f}    p = {lv.pvalue:.3f}"]
+        checks.update(bartlett_chi2=float(bt.statistic), bartlett_p=float(bt.pvalue), levene_F=float(lv.statistic), levene_p=float(lv.pvalue), equal_variances=bool(lv.pvalue >= 0.05))
+        if lv.pvalue < 0.05:
+            notes.append(f"Group variances differ (Levene's test p = {fmt.apa_p(lv.pvalue)}). Use Games-Howell comparisons (oneway {y} {g}, gameshowell), and check the result with the Kruskal-Wallis test (kwallis {y}, by({g})).")
     comps = []
-    if cmd.opt("bonferroni") or cmd.opt("scheffe") or cmd.opt("sidak"):
-        method = "Bonferroni" if cmd.opt("bonferroni") else "Scheffe" if cmd.opt("scheffe") else "Sidak"
+    want_tukey, want_gh = bool(cmd.opt("tukey")), bool(cmd.opt("gameshowell", "games"))
+    if cmd.opt("bonferroni") or cmd.opt("scheffe") or cmd.opt("sidak") or want_tukey or want_gh:
+        method = "Bonferroni" if cmd.opt("bonferroni") else "Scheffe" if cmd.opt("scheffe") else "Sidak" if cmd.opt("sidak") else "Tukey HSD" if want_tukey else "Games-Howell"
         npairs = k * (k - 1) / 2
         lines += ["", f"{'Comparison of ' + (ds.label(y) or y) + ' by ' + (ds.label(g) or g):^72}".rstrip(), f"{'(' + method + ')':^72}".rstrip()]
         labs = [level_label(ds, g, lv) for lv in levels]
@@ -593,7 +634,13 @@ def oneway(ds: Dataset, cmd: Command) -> Result:
                 se = math.sqrt(msw * (1 / len(groups[i]) + 1 / len(groups[j])))
                 tval = diff / se
                 p_raw = 2 * st.t.sf(abs(tval), dfw)
-                if method == "Bonferroni":
+                if method == "Tukey HSD":
+                    padj = float(st.studentized_range.sf(abs(tval) * math.sqrt(2), k, dfw))
+                elif method == "Games-Howell":
+                    vi, vj = groups[i].var() / len(groups[i]), groups[j].var() / len(groups[j])
+                    gdf = (vi + vj) ** 2 / (vi**2 / (len(groups[i]) - 1) + vj**2 / (len(groups[j]) - 1))
+                    padj = float(st.studentized_range.sf(abs(diff) / math.sqrt((vi + vj) / 2), k, gdf))
+                elif method == "Bonferroni":
                     padj = min(1.0, p_raw * npairs)
                 elif method == "Sidak":
                     padj = min(1.0, 1 - (1 - p_raw) ** npairs)
@@ -606,11 +653,16 @@ def oneway(ds: Dataset, cmd: Command) -> Result:
             lines.append(f"{'':8} |" + "".join(ps))
             lines.append(f"{'':8} |")
     eta2 = ssb / (ssb + ssw) if (ssb + ssw) else float("nan")
+    omega2 = max(0.0, (ssb - dfb * msw) / (ssb + ssw + msw)) if (ssb + ssw + msw) else float("nan")
+    lines += ["", f"Effect size: eta-squared = {eta2:.3f}, omega-squared = {omega2:.3f}"]
+    if comps:
+        comps_sig = [c for c in comps if c["p"] < 0.05]
+        lines.append(f"{len(comps_sig)} of {len(comps)} pairs differ at p < .05 ({method}).")
     rows = [[level_label(ds, g, lv), f"{len(x):,}", fmt.apa_num(x.mean()), fmt.apa_num(x.std())] for lv, x in zip(levels, groups)]
-    note = f"F({dfb}, {dfw}) = {fmt.apa_num(F)}, p {('< .001' if pv < 0.001 else '= ' + fmt.apa_p(pv))}, η² = {fmt.apa_r(eta2)}."
+    note = f"F({dfb}, {dfw}) = {fmt.apa_num(F)}, p {('< .001' if pv < 0.001 else '= ' + fmt.apa_p(pv))}, η² = {fmt.apa_r(eta2)}, ω² = {fmt.apa_r(omega2)}."
     tables = [Table(f"{nice(ds, y)} by {nice(ds, g)}", [nice(ds, g), "n", "M", "SD"], rows, note=note)]
     tables.append(Table("Analysis of variance", ["Source", "SS", "df", "MS", "F", "p"], [["Between groups", fmt.apa_num(ssb), str(dfb), fmt.apa_num(msb), fmt.apa_num(F), fmt.apa_p(pv)], ["Within groups", fmt.apa_num(ssw), str(dfw), fmt.apa_num(msw), "", ""], ["Total", fmt.apa_num(ssb + ssw), str(N - 1), "", "", ""]]))
-    return Result(log="\n".join(lines), tables=tables, notes=notes, summary={"test": "one-way ANOVA", "F": F, "df": [dfb, dfw], "p": pv, "eta2": eta2, "groups": [{"group": r[0], "n": len(x), "mean": x.mean(), "sd": x.std()} for r, x in zip(rows, groups)], "comparisons": comps})
+    return Result(log="\n".join(lines), tables=tables, notes=notes, summary={"test": "one-way ANOVA", "F": F, "df": [dfb, dfw], "p": pv, "eta2": eta2, "omega2": omega2, "posthoc": method if comps else None, "checks": checks, "groups": [{"group": r[0], "n": len(x), "mean": x.mean(), "sd": x.std()} for r, x in zip(rows, groups)], "comparisons": comps})
 
 
 # ───────────── correlation ─────────────

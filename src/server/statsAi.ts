@@ -30,10 +30,10 @@ const SYNTAX = `Supported commands (Stata syntax; anything else is unavailable):
 describe [varlist] | codebook [varlist] | list [varlist] [if] [in] | count [if]
 summarize [varlist] [if] [, detail]
 tabulate var [if] [, missing]                       one-way frequencies
-tabulate row col [if] [, row col cell chi2 exact V missing nofreq]   cross-tab
+tabulate row col [if] [, row col cell chi2 exact expected V missing nofreq]   cross-tab (Fisher's exact is added automatically when expected counts are small)
 tab1 varlist | tab2 varlist [, chi2 ...]
-ttest var == # | ttest var, by(group) [unequal] | ttest var1 == var2   (paired)
-oneway y group [, tabulate bonferroni scheffe sidak]
+ttest var == # | ttest var, by(group) [unequal] | ttest var1 == var2   (paired)   (Levene's test, Cohen's d and, when variances differ, Welch's test are added automatically)
+oneway y group [, tabulate bonferroni scheffe sidak tukey gameshowell]   (Levene's and Bartlett's tests and eta/omega squared are printed automatically)
 anova y factor1 factor2 [factor1#factor2]
 correlate varlist | pwcorr varlist [, sig obs star(.05)] | spearman varlist
 ranksum y, by(group) | kwallis y, by(group) | signrank var == #  (or var1 = var2)
@@ -88,7 +88,7 @@ const RULES = `Rules:
 - Treat categorical variables (kind "categorical", or with value labels) with i. in regressions.
 - Text variables (kind "text") cannot go into regressions, oneway, anova or correlations directly: encode them first (encode sex, gen(sex_n)) and use the new variable. tabulate, ttest by() and ranksum by() accept text directly.
 - If a variable has obvious missing-value codes (for example 99999 or 999 well outside the rest), add an mvdecode line first, unless an earlier command already did.
-- Pick the test that fits the data: a binary 0/1 outcome means logit/logistic, a count means poisson, two groups means ttest (ranksum if clearly skewed or ordinal), three or more groups means oneway (kwallis for ordinal), two categorical variables means tabulate with chi2.
+- Pick the test that fits the data: a binary 0/1 outcome means logit/logistic, a count means poisson, two groups means ttest (ranksum if clearly skewed or ordinal), three or more groups means oneway (kwallis for ordinal), two categorical variables means tabulate with chi2. When they ask which groups differ after an ANOVA, use oneway y g, tabulate tukey (gameshowell if group variances clearly differ).
 - For a cross-tab, add row percentages when the first variable is the explanatory one.
 - If the dataset has a weight variable (names like wt, weight, pweight, wgt, or labels mentioning weight) and the user asks for population estimates, use it: [pw=] for mean, proportion and models; [aw=] for summarize, tabulate and graphs.
 - For "compare the mean of y across groups" use tabulate x, summarize(y) (add a t-test or oneway only if they ask whether the difference is significant). For "controlling for z" with categories use by z: tabulate y x, col chi2 or tabulate x z, summarize(y) means; with a model use regress or logit and margins.
@@ -212,6 +212,25 @@ export function apaRound(value: unknown, key = ""): unknown {
   return Number(value.toPrecision(2));
 }
 
+/** Command words the engine runs (with Stata abbreviations); suggestions using anything else are dropped. */
+const KNOWN = "alpha anova ci cluster codebook collapse correlate count describe destring display drop duplicates egen encode estat factor generate glm graph gsort histogram ivregress kdensity keep kwallis label lambda lincom list logistic logit lroc margins marginsplot mean mediate misstable mixed mlogit mvdecode nbreg ologit oneway oprobit pca poisson power predict probit proportion prtest pwcorr qnorm qreg ranksum recode regress rename replace reshape rotate sample scatter set signrank somersd sort spearman stcox sts stset summarize svyset swilk tab1 tab2 tabstat tabulate test testparm tobit ttest twoway version xtile xtreg xtset svy by bysort".split(" ");
+const ABBREV: Record<string, string> = { tab: "tabulate", ta: "tabulate", su: "summarize", sum: "summarize", reg: "regress", gen: "generate", g: "generate", cor: "correlate", d: "describe", l: "list", la: "label", ren: "rename", prop: "proportion" };
+
+export function knownCommand(line: string) {
+  const w = line.trim().replace(/^(svy|by [^:]+|bysort [^:]+)\s*:\s*/i, "").split(/[\s,]+/)[0]?.toLowerCase() ?? "";
+  if (!w) return false;
+  return KNOWN.includes(w) || w in ABBREV || (w.length >= 3 && KNOWN.some((k) => k.startsWith(w)));
+}
+
+/** Keeps a suggestion only if every command in it is one the engine runs. Text without a command is kept. */
+export function suggestionRuns(item: string) {
+  const at = item.lastIndexOf(": ");
+  if (at < 0) return true;
+  const cmds = item.slice(at + 2).split(/,?\s+then\s+|;\s*|\s+and then\s+/i).map((c) => c.trim().replace(/[.)]+$/, "")).filter(Boolean);
+  const prose = (c: string) => /^[A-Z]/.test(c) || /\b(is|are|was|were|the|not|this|that|it|be|of|may|can|should)\b/i.test(c);
+  return cmds.every((c) => !/^[a-z]/i.test(c) || prose(c) || knownCommand(c));
+}
+
 export type Interpretation = {
   finding: string;
   methods?: string;
@@ -227,10 +246,12 @@ The numbers in the summaries are already rounded for reporting: copy them exactl
 Fill the explain tool:
 - finding: the answer to their question in two or three plain sentences a non-statistician understands, with the direction and size of the key effects in real units (use the variable labels, not raw names).
 - effect: how big the effect is in practice. Name the effect size given (Cohen's d, eta squared, R squared, Cramer's V, odds ratio, incidence-rate ratio, correlation) and call it small, medium or large by the usual conventions (d .2/.5/.8; r .1/.3/.5; eta squared .01/.06/.14; V depends on df; OR about 1.5/2.5/4.3). Separate statistical significance from practical importance. Omit if no effect size applies.
-- assumptions: up to four short items. State which assumptions this method needs, which the output already checked (quote the notes), and the exact Stata command to check the rest (e.g. "Normality of residuals: predict e, residuals then swilk e"). Only commands from this workspace: predict, estat hettest, estat vif, estat ic, swilk, histogram, graph box, kdensity, qnorm, lroc, estat classification, misstable summarize.
+- assumptions: up to four short items. State which assumptions this method needs and what the checks already run show: each summary's "checks" object and the notes hold assumption tests the engine ran automatically (levene_p, bartlett_p, shapiro_p, min_expected, expected_counts_ok). Report those results with their numbers and never say a check was not reported when it is in checks or notes. Give the exact command only for checks that were not run (e.g. "Normality of residuals: predict e, residuals then swilk e"). Only commands from this workspace: predict, estat hettest, estat vif, estat ic, swilk, histogram, graph box, kdensity, qnorm, lroc, estat classification, misstable summarize, tabulate ..., chi2 expected.
 - limitations: up to three short items that matter for these data (observational data and causation, missing observations dropped, small groups, multiple tests, a non-significant result is not proof of no effect, weights not used).
-- next: up to three short suggestions of a sensible next analysis, each with its Stata command (only commands from this workspace: the analysis commands already used, plus ttest ..., unequal, testparm, test, lincom, margins, qreg, glm, mediate, tabstat, pwcorr, graph box, kdensity).
+- next: up to three short suggestions of a sensible next analysis, each written as "what it does: command" (only commands from this workspace: the analysis commands already used, plus ttest ..., unequal, ranksum, kwallis, signrank, oneway ..., tukey or gameshowell, testparm, test, lincom, margins, qreg, glm, mediate, tabstat, pwcorr, tabulate ..., exact, graph box, kdensity).
 - writeup: the results paragraph in APA 7 style, ready to paste: test, statistic with df, p, effect size and confidence interval where given, in past tense, one or two paragraphs. No headings or bullets in the writeup.
+- Report the result the engine marks as the one to report: if a summary's test is Welch's t-test, report Welch (not the pooled test); if fisher_p is given because expected counts were small, report Fisher's exact test.
+- The commands ran in the order shown, so data changes from earlier commands (summary.data_change, such as missing-value codes set to missing) already apply to every later command. Do not warn about a problem an earlier command already fixed.
 Plain words throughout; no hedging filler; finish every sentence.`;
 
 const FULL_EXTRA = `
@@ -268,7 +289,7 @@ export async function interpret(input: string, results: { command: string; summa
   const x = (call?.input ?? null) as Partial<Interpretation> | null;
   if (x?.finding && x.writeup) {
     const list = (v: unknown) => (Array.isArray(v) ? v.map(String).map((t) => t.trim()).filter(Boolean).slice(0, 4) : undefined);
-    return { finding: x.finding.trim(), methods: x.methods?.trim().replace(/^statistical analys[ie]s\.?\s*/i, "") || undefined, effect: x.effect?.trim() || undefined, assumptions: list(x.assumptions), limitations: list(x.limitations), next: list(x.next), writeup: x.writeup.trim() };
+    return { finding: x.finding.trim(), methods: x.methods?.trim().replace(/^statistical analys[ie]s\.?\s*/i, "") || undefined, effect: x.effect?.trim() || undefined, assumptions: list(x.assumptions)?.filter(suggestionRuns), limitations: list(x.limitations), next: list(x.next)?.filter(suggestionRuns), writeup: x.writeup.trim() };
   }
   const text = out.content.filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
   return text ? { finding: text, writeup: text } : null;

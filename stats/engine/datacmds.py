@@ -232,17 +232,18 @@ def mvdecode(ds: Dataset, cmd: Command) -> Result:
     if not isinstance(mv, str):
         raise StataError("mvdecode needs mv(): e.g. mvdecode income, mv(98 99)")
     codes = [float(x) for x in re.split(r"[\s|=.]+", mv) if x.strip() and re.match(r"^-?\d+(\.\d+)?$", x)]
-    lines = []
+    lines, done = [], {}
     for v in expand_varlist(cmd.args, ds.df):
         s = ds.df[v]
         if not is_numeric(s):
             continue
         hit = s.isin(codes)
         k = int(hit.sum())
+        done[v] = k
         if k:
             ds.df[v] = s.astype(float).mask(hit)
             lines.append(f"{fmt.name(v)}: {k:,} missing value{'' if k == 1 else 's'} generated")
-    return Result(log="\n".join(lines), changes_data=True)
+    return Result(log="\n".join(lines), changes_data=True, summary={"data_change": f"codes {', '.join(f'{c:g}' for c in codes)} now treated as missing", "set_to_missing": done})
 
 
 def encode(ds: Dataset, cmd: Command) -> Result:

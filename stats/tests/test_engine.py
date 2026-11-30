@@ -109,7 +109,11 @@ def test_ttests(ds):
     a = ds.df.loc[ds.df.urban == 0, "income"].dropna()
     b = ds.df.loc[ds.df.urban == 1, "income"].dropna()
     ref = stats.ttest_ind(a, b)
-    assert math.isclose(s["t"], ref.statistic) and math.isclose(s["p"], ref.pvalue)
+    refw0 = stats.ttest_ind(a, b, equal_var=False)
+    # the pooled test is always in the output; when Levene's test rejects, Welch's test becomes the reported one
+    assert math.isclose(s.get("pooled_t", s["t"]), ref.statistic) and math.isclose(s.get("pooled_p", s["p"]), ref.pvalue)
+    if s["checks"]["levene_p"] < 0.05:
+        assert math.isclose(s["t"], refw0.statistic) and s["unequal"]
     w = one(ds, "ttest income, by(urban) unequal")["summary"]
     refw = stats.ttest_ind(a, b, equal_var=False)
     assert math.isclose(w["t"], refw.statistic) and math.isclose(w["p"], refw.pvalue)
@@ -215,3 +219,31 @@ def test_stata_file_notes_point_out_what_needs_fixing(tmp_path):
     assert "destring family_count, replace" in notes
     assert "encode gender" in notes
     assert not pd.api.types.is_numeric_dtype(d.df["gender"])  # the file itself is left exactly as it is
+
+
+def test_posthoc_and_effect_sizes(ds):
+    from statsmodels.stats.multicomp import pairwise_tukeyhsd
+    s = one(ds, "oneway wellbeing region, tukey")["summary"]
+    sub = ds.df[["wellbeing", "region"]].dropna()
+    ref = pairwise_tukeyhsd(sub.wellbeing, sub.region)
+    ours = sorted(round(c["p"], 3) for c in s["comparisons"])
+    theirs = sorted(round(float(p), 3) for p in ref.pvalues)
+    assert ours == theirs
+    assert s["posthoc"] == "Tukey HSD" and 0 <= s["omega2"] <= s["eta2"]
+    assert "levene_p" in s["checks"] and "bartlett_p" in s["checks"]
+    gh = one(ds, "oneway wellbeing region, gameshowell")["summary"]
+    assert gh["posthoc"] == "Games-Howell" and len(gh["comparisons"]) == 10
+
+
+def test_paired_and_one_sample_effect_sizes(ds):
+    p = one(ds, "ttest age == hhsize")["summary"]
+    assert "cohens_dz" in p and len(p["ci"]) == 2
+    o = one(ds, "ttest wellbeing == 50")["summary"]
+    assert "cohens_d" in o
+
+
+def test_chi2_auto_exact_and_expected(ds):
+    r = one(ds, "tabulate region food_insecure, chi2 expected")
+    assert "Expected counts" in r["log"] and r["summary"]["checks"]["expected_counts_ok"]
+    t = one(ds, "tabulate region food_insecure in 1/25, chi2")
+    assert "fisher_p" in t["summary"] and "Fisher" in t["log"]
