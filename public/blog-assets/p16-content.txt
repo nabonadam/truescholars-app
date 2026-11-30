@@ -1,0 +1,148 @@
+<!-- wp:paragraph -->
+<p>Most literature reviews that feel messy were never outlined. The writer read a lot, took notes, and started writing from paper one. The result reads like a list of summaries, and no amount of editing fixes it, because the problem is the structure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A good outline takes an hour or two and saves days. This guide shows the three common ways to organise a review, a template you can copy, and a worked example.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What the outline needs to do</a></li><li><a href="#ways" style="color:#0f3d2a">Three ways to organise a review</a></li><li><a href="#template" style="color:#0f3d2a">A template you can copy</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#write" style="color:#0f3d2a">Turning the outline into writing</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What the outline needs to do</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Your outline should make an argument visible before you write a sentence. Read top to bottom, it should already say: here is what we know, here is where it is contested or thin, and here is why my study is needed. If your outline headings are author names or paper titles, start again.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"ways"} -->
+<h2 class="wp-block-heading" id="ways">Three ways to organise a review</h2>
+<!-- /wp:heading -->
+
+{{FIG|ways|Three ways to organise a literature review: thematic, chronological, methodological|Thematic suits most theses. The others work for particular questions.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Structure</th><th>How it works</th><th>Best for</th></tr></thead><tbody><tr><td>Thematic</td><td>Sections by theme or debate, each drawing on many studies</td><td>Most theses and articles. The default choice</td></tr><tr><td>Chronological</td><td>How thinking developed over time</td><td>Fields where ideas or policies clearly shifted</td></tr><tr><td>Methodological</td><td>Grouped by how studies were done</td><td>When results differ by method, or your contribution is a new method</td></tr><tr><td>Theoretical</td><td>Grouped by theory or framework</td><td>Reviews comparing explanations for the same thing</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>You can combine them. A thematic review often has a short chronological opening to set the scene, or a methodological note inside one theme.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"template"} -->
+<h2 class="wp-block-heading" id="template">A template you can copy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Introduction:</strong> the topic, why it matters, the scope of the review (what is in and out), and how it is organised.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Background or key concepts:</strong> define terms and the main theory or framework, briefly.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Theme 1:</strong> claim, evidence, disagreement, so what.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Theme 2:</strong> claim, evidence, disagreement, so what.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Theme 3:</strong> claim, evidence, disagreement, so what.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Gaps and limitations of the literature:</strong> what is missing or weak, pulled together across themes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Conclusion and link to your study:</strong> the gap your research fills and your research questions.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Write each theme heading as a claim, not a topic.</strong> "Peer support" tells the reader nothing. "Peers, not staff, are students' first source of help" tells them your argument before they read a word.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Topic: why first year university students do not use lecturers' office hours.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|example|Example literature review outline with claim-style headings|An outline where the headings alone tell the story.}}
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Introduction:</strong> help-seeking predicts success; office hours are under-used; scope is undergraduate studies since 2010.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Key concepts:</strong> academic help-seeking, adaptive versus avoidant help-seeking.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Peers, not staff, are the first source of help</strong> (Lee 2019; Mensah 2021; Owusu 2022), with one dissenting large survey (Chen 2023).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Office hours feel evaluative, especially to first-generation students</strong> (interview studies), though survey evidence is mixed.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Practical barriers such as work schedules matter as much as attitudes</strong>, but are rarely measured.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Gaps:</strong> few longitudinal studies; almost no research on online or messaging-based help; most evidence from the US and UK.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Conclusion:</strong> this study follows first year students in Ghana across a year, including online help channels.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"write"} -->
+<h2 class="wp-block-heading" id="write">Turning the outline into writing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Map every paper in your <a href="/literature-review-synthesis-matrix/">synthesis matrix</a> to at least one section before writing. Papers that fit nowhere may not belong.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Write the theme sections first and the introduction last, once you know what you are introducing.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Keep each paragraph to one point, starting with a claim and using several studies as evidence.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>End the review by pointing clearly to your research questions. Our guide to <a href="/find-research-gaps-with-ai/">finding research gaps</a> covers how.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>If you want a head start, the <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> builds an outline from your papers' themes, showing where studies agree, contradict and leave gaps. You approve or change the outline, and only then does it draft concise paragraphs, each sentence showing its sources and anything unsupported flagged.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How long should a literature review be?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It depends on the format. In a journal article it may be a few paragraphs; in a thesis, often a full chapter. Check your programme's guidance and recent theses in your department.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many themes should I have?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Usually three to five. More than that often means some themes are really sub-points of others.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I change the outline later?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes, and you probably will. The outline is a working tool. Update it as your reading changes your thinking.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/literature-review-synthesis-matrix/">How to make a synthesis matrix</a> · <a href="/find-research-gaps-with-ai/">How to find research gaps</a></p>
+<!-- /wp:paragraph -->

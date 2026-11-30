@@ -1,0 +1,161 @@
+<!-- wp:paragraph -->
+<p>More and more universities and journals now accept some use of AI in research, but almost all of them expect you to say how you used it. The trouble is that the rules are new, they keep changing, and "disclose your AI use" does not tell you what to actually write.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide covers the difference between disclosing and citing AI, the current APA format, where a statement goes in a thesis, and examples you can adapt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#diff" style="color:#0f3d2a">Disclosing versus citing</a></li><li><a href="#rules" style="color:#0f3d2a">Step one: check your rules</a></li><li><a href="#apa" style="color:#0f3d2a">How to cite AI in APA style</a></li><li><a href="#statement" style="color:#0f3d2a">Writing an AI use statement</a></li><li><a href="#where" style="color:#0f3d2a">Where it goes in your thesis</a></li><li><a href="#record" style="color:#0f3d2a">Keep a record</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"diff"} -->
+<h2 class="wp-block-heading" id="diff">Disclosing versus citing</h2>
+<!-- /wp:heading -->
+
+{{FIG|diff|Difference between disclosing AI use and citing AI output|Most theses need a disclosure. You only cite AI when you quote or build on a specific output.}}
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Disclosing</strong> means explaining how AI was used in your work, for example to screen abstracts, summarise papers or edit grammar. Almost every policy asks for this.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Citing</strong> means referencing AI output you quote, paraphrase or rely on, like any other source. You only need it when AI output appears in, or directly shapes, your text.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"rules"} -->
+<h2 class="wp-block-heading" id="rules">Step one: check your rules</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Before anything else, find your university's AI policy, your department's guidance and, for articles, the journal's author instructions. They may allow some uses and ban others, and their wording on disclosure takes priority over any general guide, including this one. If the rules are unclear, ask your supervisor in writing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">How to cite AI in APA style</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>APA <a href="https://apastyle.apa.org/blog/cite-generative-ai-references" target="_blank" rel="noopener">updated its guidance in September 2025</a>, moving from citing the tool in general towards citing the specific chat you used, where it can be shared.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Citing a specific chat</h3>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>AI company. (Year, Month Day). Title of chat in italics [Generative AI chat].
+    Tool name or model. URL of the shared chat
+
+Example:
+OpenAI. (2026, March 4). Synonyms for help-seeking [Generative AI chat].
+    ChatGPT. https://chatgpt.com/share/...</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Citing a tool used across a project</h3>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>AI company. (Year). Tool name [Description, e.g., Large language model]. URL
+
+In text: (OpenAI, 2026)</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>For long outputs, many guides suggest putting the full chat or prompts in an appendix. MLA and Chicago have their own formats, so follow the style your department uses.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Never cite AI as a source of facts about the literature.</strong> If a chatbot tells you what a study found, cite the study after you have read it, not the chatbot. Citing AI does not make an unverified claim acceptable.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"statement"} -->
+<h2 class="wp-block-heading" id="statement">Writing an AI use statement</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A good statement is specific: which tool, for which tasks, and how you checked the output. Two examples:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>I used [tool name] to suggest search terms and to screen titles and abstracts against my inclusion criteria. All inclusion decisions were checked and made by me. I used [tool name] to draft summaries of included studies; every summary was checked against the original paper, and all references were verified through their DOIs. The analysis, interpretation and writing are my own.</p>
+<!-- /wp:paragraph --><cite>Example for a literature review chapter</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>I used [tool name] for grammar and clarity suggestions on drafts of chapters 2 and 5. I accepted or rejected each suggestion individually. No AI tool was used to generate content, analyse data or locate sources.</p>
+<!-- /wp:paragraph --><cite>Example for editing only</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"anchor":"where"} -->
+<h2 class="wp-block-heading" id="where">Where it goes in your thesis</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Methods chapter:</strong> where AI shaped your research process, such as screening, extraction, transcription or coding.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Acknowledgements or a declaration page:</strong> where your university asks for a general AI declaration.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Appendix:</strong> prompts, chat logs or a table of AI use by chapter, if long.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>In text and reference list:</strong> only when you quote or build on specific AI output.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"record"} -->
+<h2 class="wp-block-heading" id="record">Keep a record</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The easiest disclosure is one you can back up. As you work, keep a short log: date, tool, task, and how you checked it. Save important prompts and outputs. If an examiner asks, you can show exactly what you did.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Tools that keep evidence attached make this easier. In the <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a>, every extracted point and every drafted sentence is linked to a quote and page in your papers, and every paper is checked against Crossref, so you can describe and show precisely how AI supported your review. The <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> and <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> work the same way, with codes tied to quotes and every analysis saved as a do-file.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do I need to disclose Grammarly or spell check?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Basic spell checking usually not. AI rewriting features often yes. Policies differ, so check yours, and disclose when unsure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can AI be listed as a co-author?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No. Major publishing guidance, including COPE's, says AI tools cannot be authors because they cannot take responsibility for the work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Will disclosing AI use lower my grade?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Allowed, well documented use should not. Undisclosed use that is later discovered is a much bigger risk.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/can-i-use-chatgpt-for-literature-review/">Can I use ChatGPT to write my literature review?</a> · <a href="/check-if-a-reference-is-real/">How to check if a reference is real</a></p>
+<!-- /wp:paragraph -->

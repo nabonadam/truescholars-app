@@ -1,0 +1,145 @@
+<!-- wp:paragraph -->
+<p>AI summaries are one of the most useful things AI can do for a researcher. Paste in a 30 page paper and get the gist in a minute. The problem is that a generic summary tells you what the paper is about, not what you need from it. It often leaves out the sample, the limitations and the one table that matters for your question, and sometimes it describes the introduction's claims as if they were the paper's findings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide shows how to get AI summaries you can trust and actually use: the right questions to ask, a reusable prompt, and a quick way to check the result.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#miss" style="color:#0f3d2a">What a generic summary misses</a></li><li><a href="#ask" style="color:#0f3d2a">Ask questions, not "summarise this"</a></li><li><a href="#prompt" style="color:#0f3d2a">A prompt you can reuse</a></li><li><a href="#check" style="color:#0f3d2a">Check the summary in five minutes</a></li><li><a href="#use" style="color:#0f3d2a">From summaries to your review</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"miss"} -->
+<h2 class="wp-block-heading" id="miss">What a generic summary misses</h2>
+<!-- /wp:heading -->
+
+{{FIG|generic|A generic AI summary compared with a structured research summary|A generic summary describes the paper. A research summary extracts what you will actually use.}}
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>The sample and setting.</strong> Who, how many, where and when. Without this you cannot compare studies.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The actual result, with numbers.</strong> "Found a positive effect" is not the same as a small effect in one subgroup.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Limitations.</strong> Generic summaries often skip them, yet they decide how much weight a study deserves.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Where each claim comes from.</strong> Background claims in the introduction are not findings, but they get blended together.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"ask"} -->
+<h2 class="wp-block-heading" id="ask">Ask questions, not "summarise this"</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The fix is to give the AI your purpose. Instead of asking for a summary, ask the questions you would ask if you were reading carefully:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>What question does the paper try to answer, and why does it matter?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>What design, data and sample did it use?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>What are the main findings, with the key numbers?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>What do the authors say the limitations are?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>How does this paper relate to my question: [your question]?</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"prompt"} -->
+<h2 class="wp-block-heading" id="prompt">A prompt you can reuse</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>Using only the attached paper, answer these questions.
+Quote the sentence and give the page number for every answer.
+1. Research question and aim
+2. Design, data, sample (size, population, country, years)
+3. Main findings, with key numbers
+4. Limitations stated by the authors
+5. Any limitations the authors do not mention but a reviewer might
+6. Relevance to my question: [your question]
+If the paper does not report something, write "not reported".
+Keep background claims separate from the paper's own findings.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Two parts of this prompt do most of the work: <strong>"using only the attached paper"</strong> stops the AI filling gaps from memory, and <strong>quotes with page numbers</strong> make every answer checkable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"check"} -->
+<h2 class="wp-block-heading" id="check">Check the summary in five minutes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Spot check two quotes.</strong> Find them on the stated pages. If one is wrong, check them all.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Check the numbers</strong> against the results table, not the abstract.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Read the limitations section yourself.</strong> It is short and tells you a lot.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Ask for the opposite.</strong> "What would a critical reviewer say about this paper's conclusions?" often surfaces weaknesses the summary smoothed over.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Read your core papers in full.</strong> AI summaries are great for triage and for the long tail of a review. For the five to ten papers your argument rests on, read them yourself. Your supervisor will ask about them.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"use"} -->
+<h2 class="wp-block-heading" id="use">From summaries to your review</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Structured summaries slot straight into a <a href="/literature-review-synthesis-matrix/">synthesis matrix</a>, one row per paper, so you can compare studies side by side and find your themes. That comparison is where a literature review comes from.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> does this for every paper you upload. It reads each one in full, not just the abstract, and records the key points with a quote and page you can open and check. Then it lines the papers up by theme to show where they agree, where they contradict and where the gaps are, ready for you to build your review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can AI summarise a paper I can only see the abstract of?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It can summarise the abstract, but abstracts leave out limitations and details. Get the full text through your library, the author's page or an open access copy before relying on it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is it plagiarism to use an AI summary in my review?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Copying AI wording into your review as your own writing can break your institution's rules. Use summaries as notes, then write your own synthesis and cite the original papers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Which AI is best at summarising papers?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Tools that read the full PDF and point to the passages behind each answer are more reliable than tools working from memory. The prompt and the checking matter more than the brand.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/literature-review-synthesis-matrix/">How to make a synthesis matrix</a> · <a href="/best-ai-tools-literature-review/">Best AI tools for literature review</a></p>
+<!-- /wp:paragraph -->

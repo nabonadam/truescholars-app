@@ -1,0 +1,134 @@
+<!-- wp:paragraph -->
+<p>Search "best AI for research" and you will find lists of thirty tools, most of them with similar names and similar promises. The truth is simpler. There are only a few kinds of AI research tools, each good at one stage of a literature review. Pick one good tool per stage you struggle with and you are done.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide groups the best-known tools by what they actually do, says honestly where each one is strong, and shows how to combine them. It includes our own tool, and says where others do a better job.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#kinds" style="color:#0f3d2a">The five kinds of AI research tools</a></li><li><a href="#find" style="color:#0f3d2a">Finding papers</a></li><li><a href="#map" style="color:#0f3d2a">Mapping connections</a></li><li><a href="#read" style="color:#0f3d2a">Reading and asking questions of papers</a></li><li><a href="#check" style="color:#0f3d2a">Checking citations</a></li><li><a href="#write" style="color:#0f3d2a">Synthesis and writing with sources</a></li><li><a href="#choose" style="color:#0f3d2a">How to choose</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"kinds"} -->
+<h2 class="wp-block-heading" id="kinds">The five kinds of AI research tools</h2>
+<!-- /wp:heading -->
+
+{{FIG|kinds|Five kinds of AI research tools mapped to the stages of a literature review|Most people need one tool from two or three of these groups, not all of them.}}
+
+<!-- wp:heading {"anchor":"find"} -->
+<h2 class="wp-block-heading" id="find">Finding papers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>These tools let you type a research question in plain language and return real papers from scholarly databases, often with a short explanation of why each one is relevant.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar Labs</a>: Google Scholar added an AI search mode in November 2025 that takes detailed questions and explains how each paper it finds addresses them. It is free and searches the index most researchers already use. It was released as an experimental feature, so availability can vary.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://elicit.com/" target="_blank" rel="noopener">Elicit</a>: question-led search across a large paper index, with strong data extraction into tables. Good for empirical studies and evidence reviews.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://consensus.app/" target="_blank" rel="noopener">Consensus</a>: built around answering yes or no style research questions with a summary of what studies find. Useful for a quick read on where evidence points.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.semanticscholar.org/" target="_blank" rel="noopener">Semantic Scholar</a>: a free scholarly search engine from the Allen Institute for AI, with useful summaries and citation data.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"map"} -->
+<h2 class="wp-block-heading" id="map">Mapping connections</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Start with a few papers you know are important and these tools show what is connected: what they cite, what cites them, and similar work. Great for snowballing and spotting key authors.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.researchrabbit.ai/" target="_blank" rel="noopener">Research Rabbit</a>: visual citation networks from seed papers, with a free plan.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.litmaps.com/" target="_blank" rel="noopener">Litmaps</a> and <a href="https://www.connectedpapers.com/" target="_blank" rel="noopener">Connected Papers</a>: similar mapping tools with different visual styles.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"read"} -->
+<h2 class="wp-block-heading" id="read">Reading and asking questions of papers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>These let you upload PDFs and ask questions across them. The best ones point to the exact passage behind each answer. <a href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a> from Google is a popular free option. Many reference managers and PDF readers have added similar features.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>The one rule for every tool:</strong> an AI answer is only as good as the sources it can show you. If a tool gives you a confident claim without a link to a real paper and a passage you can check, treat it as a lead, not a fact.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"check"} -->
+<h2 class="wp-block-heading" id="check">Checking citations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://scite.ai/" target="_blank" rel="noopener">Scite</a> shows how a paper has been cited by later work, including whether later studies support or dispute it. That is useful for judging whether a famous finding still holds. Our guide on <a href="/check-if-a-reference-is-real/">checking whether a reference is real</a> covers free ways to verify sources.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"write"} -->
+<h2 class="wp-block-heading" id="write">Synthesis and writing with sources</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is the stage most tools skip and most students struggle with: turning a pile of papers into a coherent review. General chatbots will write fluent text, but they tend to summarise paper by paper and can attach claims to the wrong source.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> at The True Scholars is built for this stage. You upload your papers, or a vetted expert finds them for your question. Every paper is checked against Crossref and read in full. Each extracted point comes with a quote and page. It maps themes across your papers, showing where they agree, contradict and leave gaps, then drafts a review from an outline you approve, with every sentence showing its sources and anything unsupported flagged. It does not try to be a discovery engine, so pair it with a search or mapping tool above.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"choose"} -->
+<h2 class="wp-block-heading" id="choose">How to choose</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>If you are stuck on...</th><th>Start with</th></tr></thead><tbody><tr><td>Not knowing where to start or what terms to use</td><td>Google Scholar Labs or Elicit</td></tr><tr><td>Finding everything around a few key papers</td><td>Research Rabbit, Litmaps or Connected Papers</td></tr><tr><td>Getting through a stack of PDFs</td><td>A PDF question tool such as NotebookLM, or the Literature Review tool</td></tr><tr><td>Knowing whether a finding still holds up</td><td>Scite</td></tr><tr><td>Turning papers into a review with sources</td><td>The Literature Review tool</td></tr><tr><td>A formal systematic review with two screeners</td><td>Covidence or Rayyan</td></tr></tbody></table><figcaption class="wp-element-caption">Features and prices change often. Check each tool's own site.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is ChatGPT good for research?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It is good for brainstorming, explaining concepts and editing your writing. It is not a reliable source of references on its own. Use tools that search real databases for finding papers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Are there free AI tools for literature reviews?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes. Google Scholar Labs, Semantic Scholar, NotebookLM and the free plans of Research Rabbit and Elicit cover a lot of ground. Paid plans mostly add volume and extra features.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Will using these tools count as cheating?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Using AI to find and organise sources is widely accepted. Submitting AI-written text as your own usually is not. See <a href="/can-i-use-chatgpt-for-literature-review/">Can I use ChatGPT to write my literature review?</a> for details.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/research-rabbit-vs-elicit/">Research Rabbit vs Elicit vs The True Scholars</a> · <a href="/ai-literature-review/">Using AI for a literature review without losing your sources</a></p>
+<!-- /wp:paragraph -->

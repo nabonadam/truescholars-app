@@ -1,0 +1,156 @@
+<!-- wp:paragraph -->
+<p>A fake reference in a thesis or a paper is one of the fastest ways to lose a reader's trust. AI has made the problem much more common: chatbots can produce references that look perfect, with real author names, real journal titles and believable page numbers, for papers that were never written. In <a href="https://doi.org/10.1038/s41598-023-41032-5" target="_blank" rel="noopener">one study</a>, 18 percent of references from GPT-4 and 55 percent from GPT-3.5 did not exist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The good news is that checking a reference takes about a minute once you know where to look. Here is the routine.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#quick" style="color:#0f3d2a">The one-minute check</a></li><li><a href="#doi" style="color:#0f3d2a">Check the DOI</a></li><li><a href="#nodoi" style="color:#0f3d2a">If there is no DOI</a></li><li><a href="#claim" style="color:#0f3d2a">Check it says what you think it says</a></li><li><a href="#retracted" style="color:#0f3d2a">Check it has not been retracted</a></li><li><a href="#signs" style="color:#0f3d2a">Warning signs of a fake reference</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+{{FIG|steps|Four step routine for checking whether a reference is real|Exists, matches, supports your claim, still stands.}}
+
+<!-- wp:heading {"anchor":"quick"} -->
+<h2 class="wp-block-heading" id="quick">The one-minute check</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Does it exist?</strong> Find it through its DOI or a database search.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Do the details match?</strong> Authors, year, title, journal, volume and pages.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Does it say what you claim?</strong> Open it and find the passage.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Does it still stand?</strong> Check it has not been retracted.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"doi"} -->
+<h2 class="wp-block-heading" id="doi">Check the DOI</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Most journal articles published in the last 20 years have a DOI (Digital Object Identifier), a permanent ID such as <code>10.1038/s41598-023-41032-5</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Paste it after <code>https://doi.org/</code> in your browser. A real DOI takes you to the publisher's page for that exact paper.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Or search it on <a href="https://search.crossref.org/" target="_blank" rel="noopener">Crossref Search</a>, which returns the official record: title, authors, journal and date.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Compare everything.</strong> Fake references often reuse a real DOI that points to a completely different paper. If the title on the landing page does not match, the reference is wrong.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"nodoi"} -->
+<h2 class="wp-block-heading" id="nodoi">If there is no DOI</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Search the exact title in quotation marks on <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Check the journal's own website: go to the stated year and volume and look at the table of contents.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>For books, search <a href="https://www.worldcat.org/" target="_blank" rel="noopener">WorldCat</a> or your library catalogue.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>For reports, check the organisation's publications page.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>If you cannot find a reference in two or three of these places, assume it does not exist, no matter how real it looks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"claim"} -->
+<h2 class="wp-block-heading" id="claim">Check it says what you think it says</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is the step people skip, and it catches the more subtle errors: a real paper cited for a claim it does not make. AI tools and even published papers do this. Open the paper and find the sentence or table that supports your point. Note the page number. If you can only find support in the abstract or the introduction, check whether it is the paper's own finding or something it cites from elsewhere, in which case cite the original.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"retracted"} -->
+<h2 class="wp-block-heading" id="retracted">Check it has not been retracted</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Papers are sometimes withdrawn because of errors or misconduct. The <a href="https://retractionwatch.com/retraction-watch-database-user-guide/" target="_blank" rel="noopener">Retraction Watch Database</a> tracks them, and since Crossref acquired it in 2023 it has been free and open. You can search it by DOI or title. Retractions also show in Crossref's records, and some reference managers such as Zotero flag retracted papers in your library.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"signs"} -->
+<h2 class="wp-block-heading" id="signs">Warning signs of a fake reference</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>The DOI leads to a different paper, or nowhere.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>The title is very generic, or suspiciously perfect for your exact argument.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>The volume and page numbers do not exist for that journal and year.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Real authors who work in the field, but you cannot find this paper on their profile or publication list.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>No other paper ever cites it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It came from a chatbot that was not connected to a search tool.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Build checking into your workflow, not the night before submission.</strong> Save every source in a reference manager with its DOI when you first find it, and only cite papers you have opened.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"tool"} -->
+<h2 class="wp-block-heading" id="tool">Let the tool do the first check</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> checks every paper against Crossref when you add it, so fake or mismatched references are caught at the start. Each point it extracts carries a quote and page from the paper itself, which makes step three, checking the claim, a single click instead of a search through a PDF.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Why does ChatGPT make up references?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>General chatbots generate text that is statistically likely, not text looked up from a database. A reference is just a pattern of names, years and titles, so it can produce one that looks right without it existing. Tools connected to real scholarly search do much better.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">I already cited a reference that turned out to be fake. What now?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Remove it, find a real source for the claim or rewrite the claim, and tell your supervisor or editor if the work has already been submitted. It is far better to correct it yourself than to have a reviewer find it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do all papers have DOIs?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No. Older papers, some books, reports and many conference papers do not. Use title searches and catalogues for those.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/can-i-use-chatgpt-for-literature-review/">Can I use ChatGPT to write my literature review?</a> · <a href="/ai-literature-review/">Using AI for a literature review without losing your sources</a></p>
+<!-- /wp:paragraph -->
