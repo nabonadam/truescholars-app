@@ -1,0 +1,152 @@
+<!-- wp:paragraph -->
+<p>It is the question almost every student asks at some point, usually late at night with a deadline close: can I just get ChatGPT to write my literature review? The honest answer has two parts. Technically, yes, it will produce something that looks like a literature review in seconds. Practically, handing that in is one of the riskiest things you can do with your degree.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains why, where the line usually sits between acceptable and unacceptable AI use, and a better way to get most of the speed without the risk.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#short" style="color:#0f3d2a">The short answer</a></li><li><a href="#wrong" style="color:#0f3d2a">What goes wrong when AI writes the review</a></li><li><a href="#allowed" style="color:#0f3d2a">What is usually allowed, and what is not</a></li><li><a href="#better" style="color:#0f3d2a">A better way: AI as assistant, you as author</a></li><li><a href="#disclose" style="color:#0f3d2a">How to disclose AI use</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"short"} -->
+<h2 class="wp-block-heading" id="short">The short answer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Asking ChatGPT to write the review and submitting it:</strong> almost always treated as academic misconduct, and very likely to contain errors that expose it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Using AI to help you search, read, organise and edit:</strong> increasingly accepted when your institution allows it and you disclose it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The deciding question:</strong> did you do the reading and the thinking, and can you show the source behind every claim?</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+{{FIG|spectrum|A spectrum of AI use in a literature review from generally acceptable to misconduct|Where common uses usually fall. Your institution's policy is the final word.}}
+
+<!-- wp:heading {"anchor":"wrong"} -->
+<h2 class="wp-block-heading" id="wrong">What goes wrong when AI writes the review</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">1. The references are often wrong or invented</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>General chatbots generate text that sounds right. They do not look references up unless they are connected to a search tool, and even then they can mix details up. In <a href="https://doi.org/10.1038/s41598-023-41032-5" target="_blank" rel="noopener">Walters and Wilder (2023)</a>, 55 percent of references from GPT-3.5 and 18 percent from GPT-4 did not exist. When <a href="https://doi.org/10.1007/s11914-023-00852-0" target="_blank" rel="noopener">Kacena and colleagues (2024)</a> tested writing scientific review articles, they found that with the AI-only approach, up to 70 percent of the references cited were inaccurate. Examiners and supervisors check references. One fake citation is often enough to trigger an investigation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">2. The synthesis is shallow</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A good literature review is an argument: here is what we know, here is where studies disagree and why, and here is the gap your project fills. AI-written reviews tend to summarise one source after another in smooth, confident paragraphs. They rarely weigh evidence, notice that two studies used different measures, or say anything a supervisor has not read a hundred times.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">3. It is not your work</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Most university policies treat submitting AI-generated text as your own as a form of plagiarism or unauthorised assistance, the same way they would treat paying someone else to write it. AI detectors are unreliable, but that cuts both ways: the real risk is not a detector, it is a viva or a supervisor asking you to explain a paragraph you did not write.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"allowed"} -->
+<h2 class="wp-block-heading" id="allowed">What is usually allowed, and what is not</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Use</th><th>Usually</th><th>Why</th></tr></thead><tbody><tr><td>Brainstorming search terms and synonyms</td><td>Allowed</td><td>You still run the searches and choose the papers</td></tr><tr><td>Searching with AI tools built on real databases</td><td>Allowed</td><td>Results link to real records you can check</td></tr><tr><td>Summarising papers you have read</td><td>Allowed with care</td><td>Check every summary against the paper</td></tr><tr><td>Filling a table of methods, samples and findings</td><td>Allowed with care</td><td>You verify each cell</td></tr><tr><td>Grammar, clarity and structure feedback on your draft</td><td>Usually allowed</td><td>The ideas and argument stay yours</td></tr><tr><td>Generating paragraphs you paste in as your writing</td><td>Often not allowed</td><td>The writing is not yours; disclosure rules apply</td></tr><tr><td>Asking a chatbot for sources and citing them unchecked</td><td>Not allowed in practice</td><td>High risk of fabricated or misattributed references</td></tr><tr><td>Submitting an AI-written review as your own</td><td>Misconduct</td><td>Plagiarism or unauthorised assistance</td></tr></tbody></table><figcaption class="wp-element-caption">A general guide. Policies differ between universities, departments and journals, so check yours.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"better"} -->
+<h2 class="wp-block-heading" id="better">A better way: AI as assistant, you as author</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The researchers who get real value from AI use it to remove the slow, mechanical parts of a review while keeping the judgement for themselves. A workflow that works:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Write your question and inclusion criteria first.</strong> AI can help you sharpen them, but you decide.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Search real databases</strong> such as Google Scholar, Scopus or PubMed, or AI search tools that link to real records.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Read your key papers yourself.</strong> Use AI to summarise and extract details from papers you supply, never from memory.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Build a synthesis matrix</strong> so you can compare studies side by side. Our <a href="/literature-review-synthesis-matrix/">synthesis matrix guide</a> shows how.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Write the argument yourself,</strong> theme by theme, with citations in place as you go.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Use AI to check your draft:</strong> claims without a citation, repetition, unclear sentences.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Verify every reference</strong> through its DOI before you submit.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>This is exactly the workflow the <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> at The True Scholars is built around. You upload the papers you have, or a vetted expert finds them for your question. Every paper is checked against Crossref and read in full. Every point it extracts is tied to a quote and a page you can open. It maps where studies agree and contradict, gives you an outline to approve, and drafts paragraphs where every sentence shows its sources and anything unsupported is flagged. You review, rewrite and own the final text.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"disclose"} -->
+<h2 class="wp-block-heading" id="disclose">How to disclose AI use</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If your institution allows AI assistance, a short, specific statement is best. For example:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>I used [tool] to help screen titles and abstracts and to draft summaries of included studies. I checked every summary and extracted detail against the original papers and verified all references. The synthesis, argument and final text are my own.</p>
+<!-- /wp:paragraph --><cite>Example AI use statement</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Keep your prompts, search logs and extraction table. They make the statement easy to back up if anyone asks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Will my university know I used ChatGPT?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Detectors are unreliable and many universities no longer rely on them. But fabricated references, generic arguments and an inability to discuss your own text in person are very reliable signs. The safest position is to use AI openly within your policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I use AI to paraphrase papers so I don't plagiarise?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Paraphrasing tools do not fix plagiarism. If the ideas come from a source, you still need to cite it, and the review still needs your own synthesis rather than reworded summaries.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is it okay to use AI for a systematic review?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>AI can help with screening and data extraction, but formal reviews have reporting standards such as PRISMA. Report what the tool did, keep human checks at each stage, and follow your journal's guidance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/ai-literature-review/">Using AI for a literature review without losing your sources</a> · <a href="/literature-review-synthesis-matrix/">How to make a synthesis matrix</a></p>
+<!-- /wp:paragraph -->

@@ -1,0 +1,167 @@
+<!-- wp:paragraph -->
+<p>"What is the gap in the literature?" is the question every supervisor, reviewer and examiner will ask. A clear gap is what turns a literature review from a summary into a justification for your study. Yet many students write "little research has been done on this" and hope nobody checks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains the main types of research gaps, how to spot each one in the papers you have read, how AI can speed up the search for them without inventing them, and how to write your gap statement convincingly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What a research gap really is</a></li><li><a href="#types" style="color:#0f3d2a">Seven types of research gaps</a></li><li><a href="#where" style="color:#0f3d2a">Where gaps hide in the papers you read</a></li><li><a href="#ai" style="color:#0f3d2a">Using AI to find gaps, safely</a></li><li><a href="#statement" style="color:#0f3d2a">Writing a strong gap statement</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What a research gap really is</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A research gap is a question that the existing literature has not answered well enough, and that matters. Both parts count. Something can be unstudied simply because it is not important. A good gap is specific, supported by evidence from your review, and connected to a reason someone should care.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"types"} -->
+<h2 class="wp-block-heading" id="types">Seven types of research gaps</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A widely used taxonomy from <a href="https://pressbooks.pub/lr2026/?p=465" target="_blank" rel="noopener">Miles (2017)</a>, building on earlier models by Robinson and colleagues and by Müller-Bloch and Kranz, sets out seven types. Knowing them helps you see gaps you might otherwise miss.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|types|Seven types of research gaps with a short example of each|Adapted from Miles (2017). Many strong studies address more than one type.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Gap</th><th>What it means</th><th>Example</th></tr></thead><tbody><tr><td>Evidence gap</td><td>Findings contradict each other or a widely accepted conclusion</td><td>Studies disagree on whether remittances reduce or increase migration</td></tr><tr><td>Knowledge gap</td><td>A question has not been studied, or not studied enough</td><td>No published work on how farmers in a region adapt to coastal erosion</td></tr><tr><td>Practical-knowledge gap</td><td>What professionals do differs from what research recommends</td><td>Nurses skip a protocol the evidence strongly supports</td></tr><tr><td>Methodological gap</td><td>Results depend on method, or a method has not been applied</td><td>All studies are cross-sectional surveys; none follow households over time</td></tr><tr><td>Empirical gap</td><td>A claim or theory has not been tested with data</td><td>A popular framework has been discussed but never measured</td></tr><tr><td>Theoretical gap</td><td>A theory has not been applied, or does not explain the findings</td><td>Findings on staying behind are not explained by standard migration theory</td></tr><tr><td>Population gap</td><td>A group or place is under-represented</td><td>Evidence comes mostly from high-income countries</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"where"} -->
+<h2 class="wp-block-heading" id="where">Where gaps hide in the papers you read</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Limitations sections.</strong> Authors often tell you exactly what they could not do.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Future research sections.</strong> Direct suggestions, though check whether someone has since done it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Your synthesis matrix.</strong> Read down the sample and design columns. If every study is from one country or uses one method, that is a gap. Our <a href="/literature-review-synthesis-matrix/">synthesis matrix guide</a> shows how to build one.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Contradictions.</strong> Two credible studies with opposite findings often point to an unmeasured factor.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Recent reviews.</strong> Systematic and scoping reviews often end with an explicit list of gaps.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"ai"} -->
+<h2 class="wp-block-heading" id="ai">Using AI to find gaps, safely</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>AI is genuinely useful here, as long as it works from papers you have actually collected. Used that way, it can read across many studies faster than you and point out patterns worth checking. Used from memory, it will happily invent a gap that has already been filled, or cite papers that do not exist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Collect your papers first</strong> through real database searches.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Extract limitations and future research suggestions</strong> from each paper into a table, with page numbers.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Ask AI to compare across studies,</strong> not to recall the field. For example:</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>Using only the attached studies, list:
+1. Findings where studies disagree, with the papers on each side.
+2. Populations, settings or time periods that are missing.
+3. Methods that every study used, and methods none used.
+4. Limitations or future research suggestions that appear in more than one paper.
+Cite the paper and page for every point. Do not use any other source.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:list {"ordered":true,"start":4} -->
+<ol start="4" class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Check whether each candidate gap is real.</strong> Search again for the specific question. A gap from 2019 may have been filled in 2024.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Decide which gap is yours.</strong> AI can list possibilities. Only you can judge which one matters and fits your skills, time and access.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Red flag:</strong> if an AI tells you "no studies have examined X" without having been given a set of papers to check, treat it as a guess. Absence of evidence in a chatbot's answer is not evidence of absence in the literature.</div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> is designed for this step. It reads each of your papers in full, maps themes across them, and shows where studies agree, where they contradict and where the gaps are, with every point tied to a quote and page you can check. If you do not have the papers yet, a vetted expert can find the right literature for your question, with every paper checked against Crossref.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"statement"} -->
+<h2 class="wp-block-heading" id="statement">Writing a strong gap statement</h2>
+<!-- /wp:heading -->
+
+{{FIG|statement|Structure of a research gap statement: what we know, what we do not know, why it matters, what this study does|Four moves, usually in one or two paragraphs.}}
+
+<!-- wp:paragraph -->
+<p>A convincing gap statement makes four moves:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>What we know:</strong> summarise the established findings, with citations.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>What we do not know:</strong> name the gap precisely and show the evidence for it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Why it matters:</strong> the theoretical, practical or policy consequence of leaving it open.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>What this study does:</strong> how your project addresses it.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Research on climate-related migration in West Africa has focused largely on who moves and why (citations). Far less attention has been paid to households that want to move but cannot, and the few studies that consider them rely on single-round surveys (citations). Without understanding this involuntary immobility, adaptation policies risk overlooking the most constrained households. This study uses repeated interviews in two contrasting environmental settings to examine how immobility is produced over time.</p>
+<!-- /wp:paragraph --><cite>Example gap statement</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Notice how specific it is. It names a population gap and a methodological gap, backs both with citations, and says why they matter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can a research gap just be a new country or population?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It can, but it is stronger when you explain why that setting might produce different results. "It has not been studied in Ghana" is weaker than "Ghana's land tenure system may change how this works."</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many gaps should I identify?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Focus on one main gap your study addresses, sometimes with a secondary one. A long list of gaps can make your contribution look vague.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Where does the gap go in a thesis?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It is usually introduced in your introduction, developed at the end of your literature review, and revisited in your discussion when you explain what your findings add.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/literature-review-synthesis-matrix/">How to make a literature review synthesis matrix</a> · <a href="/ai-literature-review/">Using AI for a literature review without losing your sources</a></p>
+<!-- /wp:paragraph -->

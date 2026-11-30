@@ -1,0 +1,176 @@
+<!-- wp:paragraph -->
+<p>The most common feedback on a literature review is some version of "this is a summary, not a synthesis." It usually means each paragraph describes one paper, and the reader has to work out how they relate. The fix is not better sentences. It is better organisation before you write, and the simplest tool for that is a synthesis matrix.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide shows what a synthesis matrix is, which columns to use, how AI can fill it faster without filling it with errors, and how to turn it into paragraphs that actually synthesise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What a synthesis matrix is</a></li><li><a href="#columns" style="color:#0f3d2a">The columns to include</a></li><li><a href="#build" style="color:#0f3d2a">Step by step: building it with AI</a></li><li><a href="#themes" style="color:#0f3d2a">From matrix to themes</a></li><li><a href="#write" style="color:#0f3d2a">From themes to paragraphs</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What a synthesis matrix is</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A synthesis matrix is a table with one row per study and one column per thing you want to compare: design, sample, setting, key findings, limitations, and how each study relates to your themes. Libraries such as <a href="https://libguides.cmich.edu/lit_review/LR_synthesize" target="_blank" rel="noopener">Central Michigan University's</a> recommend it because it moves you from reading sources one at a time to seeing patterns across them.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|matrix|Example literature review synthesis matrix with studies as rows and themes as columns|Read across a row to understand a study. Read down a column to see a theme across the literature.}}
+
+<!-- wp:paragraph -->
+<p>The trick is that you read it in two directions. Across a row, you see one study. <strong>Down a column</strong>, you see what the whole literature says about one thing. That second direction is where synthesis comes from.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"columns"} -->
+<h2 class="wp-block-heading" id="columns">The columns to include</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Column</th><th>What goes in it</th><th>Why it matters</th></tr></thead><tbody><tr><td>Citation</td><td>Author, year, DOI</td><td>So every cell traces back to a source</td></tr><tr><td>Aim or question</td><td>What the study set out to do</td><td>Helps you group similar studies</td></tr><tr><td>Design and method</td><td>Survey, RCT, interviews, secondary data</td><td>Explains why results differ</td></tr><tr><td>Sample and setting</td><td>Who, how many, where, when</td><td>Shows which populations are missing</td></tr><tr><td>Key findings</td><td>Main results, with page numbers</td><td>The evidence for your themes</td></tr><tr><td>Theme columns</td><td>How the study speaks to each of your themes</td><td>Where the synthesis happens</td></tr><tr><td>Limitations</td><td>What the authors or you see as weaknesses</td><td>Lets you weigh evidence, not just count it</td></tr><tr><td>Your notes</td><td>Agreements, contradictions, questions</td><td>Your thinking, which becomes your argument</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Always record page numbers.</strong> A finding without a page is a finding you will have to search for again when your supervisor asks, usually the week before submission.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"build"} -->
+<h2 class="wp-block-heading" id="build">Step by step: building it with AI</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Collect your included papers as PDFs</strong> in a reference manager such as Zotero. AI should only ever work from papers you supply.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Set up your columns</strong> before you start. Add theme columns once you have read enough to see likely themes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Ask AI to extract one paper at a time</strong> into the standard columns, quoting the sentence and page for each finding.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Verify every cell</strong> against the paper. This is quicker than extracting by hand, but it is not optional. Numbers and sample details are where AI errors hide.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Fill the theme columns yourself,</strong> or with AI suggestions you check. This is interpretation, and it is your job.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Write a note in the last column</strong> for each study: does it agree with others, contradict them, or add something new?</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>A prompt that works well with any AI assistant that can read a PDF:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>Using only the attached paper, fill these fields: aim, design, sample
+(size, population, country), key findings, limitations.
+For every finding, quote the sentence and give the page number.
+If the paper does not report something, write "not reported".
+Do not use any other source.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"themes"} -->
+<h2 class="wp-block-heading" id="themes">From matrix to themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Now read down your columns. For each theme, ask:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Where do studies agree?</strong> That is your established knowledge.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Where do they disagree?</strong> Look across the design and sample columns for an explanation. Different populations? Different measures?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>What is missing?</strong> Empty cells and missing populations often point to your research gap. Our guide on <a href="/find-research-gaps-with-ai/">finding research gaps</a> goes deeper.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>How strong is the evidence?</strong> Five small cross-sectional surveys are not the same as two large longitudinal studies.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"write"} -->
+<h2 class="wp-block-heading" id="write">From themes to paragraphs</h2>
+<!-- /wp:heading -->
+
+{{FIG|paragraph|How one paragraph is built from one column of the synthesis matrix|A synthesis paragraph starts with a claim and uses several studies as evidence.}}
+
+<!-- wp:paragraph -->
+<p>Write one or more paragraphs per theme. A reliable structure:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Claim:</strong> a sentence stating what the literature shows about this theme.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Evidence:</strong> the studies that support it, grouped, not listed one by one.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Complication:</strong> studies that disagree, and why they might.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>So what:</strong> what this means for your question.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Compare these two openings:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Mensah (2021) found that students relied on peers. Lee (2019) also found peer support was important. Owusu (2022) studied first year students.</p>
+<!-- /wp:paragraph --><cite>Summary (weak)</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Peers are consistently the first source of academic help for undergraduates (Lee, 2019; Mensah, 2021; Owusu, 2022), although this reliance appears strongest in the first year and weakens as students build relationships with staff (Owusu, 2022).</p>
+<!-- /wp:paragraph --><cite>Synthesis (strong)</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"anchor":"tool"} -->
+<h2 class="wp-block-heading" id="tool">Let a tool build the matrix with you</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> does the slow parts of this process for you while keeping the evidence visible. It reads each paper in full and extracts the key points with a quote and page for every one. It maps themes across papers, showing where studies agree, where they contradict and where the gaps are. Then it builds an outline for you to approve and drafts paragraphs in the claim and evidence style above, with every sentence showing its sources and anything unsupported flagged.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is a synthesis matrix the same as an annotated bibliography?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No. An annotated bibliography describes sources one at a time. A matrix lines them up so you can compare them, which is what synthesis needs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Excel, Word or a dedicated tool?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Excel or Google Sheets is fine for most projects and makes sorting easy. Use a dedicated tool when you have dozens of papers or want extraction linked to the source pages.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many papers can one matrix handle?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Spreadsheets cope with hundreds of rows. The limit is your reading. For large reviews, keep the core columns short and add detail only for the studies central to your argument.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/can-i-use-chatgpt-for-literature-review/">Can I use ChatGPT to write my literature review?</a> · <a href="/find-research-gaps-with-ai/">How to find research gaps with AI</a></p>
+<!-- /wp:paragraph -->
