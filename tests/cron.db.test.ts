@@ -41,6 +41,38 @@ describe("the hourly job", () => {
     expect(await titles(client.id)).toEqual(["Your Literature Review free trial ends tomorrow"]);
   });
 
+  it("says a trial has ended, follows up 3 days later, and never repeats", async () => {
+    const start = new Date();
+    await toolAccessFor(db, "lit", client, start);
+    const trialEnd = start.getTime() + 48 * H;
+    await runHourly(db, new Date(trialEnd + 2 * H));
+    await runHourly(db, new Date(trialEnd + 5 * H));
+    expect(await titles(client.id)).toContain("Your free trial of Literature Review has ended");
+    await runHourly(db, new Date(trialEnd + 80 * H));
+    await runHourly(db, new Date(trialEnd + 90 * H));
+    const t = await titles(client.id);
+    expect(t.filter((x) => x === "Your work in Literature Review is still saved")).toHaveLength(1);
+    expect(t.filter((x) => x === "Your free trial of Literature Review has ended")).toHaveLength(1);
+    await runHourly(db, new Date(trialEnd + 200 * H)); // long after: nothing more
+    expect(await titles(client.id)).toHaveLength(t.length);
+  });
+
+  it("groups an all-tools plan ending into one message, and skips anyone who renewed", async () => {
+    const start = new Date(Date.now() - 30 * 24 * H);
+    const end = new Date(Date.now() - 3 * H);
+    for (const tool of ["lit", "qual"] as const) await db.insert(schema.toolAccess).values({ userId: client.id, tool, trialStartedAt: start, accessUntil: end });
+    await db.insert(schema.statAccess).values({ userId: client.id, trialStartedAt: start, accessUntil: end });
+    await runHourly(db);
+    const ended = (await titles(client.id)).filter((x) => x.endsWith("plan has ended"));
+    expect(ended).toEqual(["Your Statistics Assistant, Qualitative Studio and Literature Review plan has ended"]);
+
+    // the expert's plan ended too, but they renewed one tool: no win-back
+    await db.insert(schema.toolAccess).values({ userId: expert, tool: "lit", trialStartedAt: start, accessUntil: end });
+    await db.insert(schema.toolAccess).values({ userId: expert, tool: "qual", trialStartedAt: start, accessUntil: new Date(Date.now() + 20 * 24 * H) });
+    await runHourly(db);
+    expect((await titles(expert)).filter((x) => x.includes("has ended"))).toEqual([]);
+  });
+
   it("nudges an unpaid client after 2 days, tells admins after 5, and warns the expert of the deadline", async () => {
     const id = await createReview(db, client.id, { title: "Rainfall", researchQuestion: "How do farmers adapt to rainfall variability?" });
     await requestRetrieval(db, client.id, id, { brief: {}, days: 3 });

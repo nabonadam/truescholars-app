@@ -38,7 +38,7 @@ const THROTTLED = new Set<NotificationKind>(["MESSAGE", "NEW_PROPOSAL", "STUDY_R
  */
 export async function notify(
   db: DB,
-  p: { userId: string; kind: NotificationKind; title: string; body?: string; link: string; orderId?: string },
+  p: { userId: string; kind: NotificationKind; title: string; body?: string; link: string; orderId?: string; cta?: string },
 ) {
   try {
     let shouldEmail = true;
@@ -64,7 +64,7 @@ export async function notify(
         await sendEmail({
           to: u.email,
           subject: p.title,
-          html: renderEmail({ title: p.title, body: p.body, ctaLabel: CTA[p.kind], ctaUrl: `${base}${p.link}` }),
+          html: renderEmail({ title: p.title, body: p.body, ctaLabel: p.cta ?? CTA[p.kind], ctaUrl: `${base}${p.link}` }),
         });
       }
     }

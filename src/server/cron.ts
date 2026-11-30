@@ -42,23 +42,57 @@ async function adminIds(db: DB) {
 const NAMES = { stats: "Statistics Assistant", qual: TOOLS.qual.name, lit: TOOLS.lit.name } as const;
 const PATHS = { stats: "/tools/stats", qual: TOOLS.qual.path, lit: TOOLS.lit.path } as const;
 
-/** "Your free trial ends tomorrow" and "your access ends in 3 days". */
+/**
+ * Trial and plan reminders, one email each, never repeated:
+ * - the day before a free trial ends, and 3 days before a paid plan ends;
+ * - on the day access ends ("ended"), and 3 days later if they still haven't paid ("still saved").
+ * Ended and follow-up messages are grouped per person, so an all-tools plan sends one email, not three.
+ */
 async function accessReminders(db: DB, now: Date) {
   let sent = 0;
   const rows = [
     ...(await db.select({ userId: statAccess.userId, start: statAccess.trialStartedAt, until: statAccess.accessUntil }).from(statAccess)).map((r) => ({ ...r, tool: "stats" as const, trial: statsTrialDays() })),
     ...(await db.select({ userId: toolAccess.userId, start: toolAccess.trialStartedAt, until: toolAccess.accessUntil, tool: toolAccess.tool }).from(toolAccess)).map((r) => ({ ...r, tool: r.tool as "qual" | "lit", trial: toolTrialDays() })),
   ];
+  // anyone with access to a tool right now is a current customer: no win-back emails about other tools
+  const active = new Set(rows.filter((r) => r.until && r.until > now).map((r) => r.userId));
+  const later: Map<string, { userId: string; stage: "trial-ended" | "plan-ended" | "trial-followup" | "plan-followup"; at: Date; tools: (keyof typeof NAMES)[] }> = new Map();
+  const queue = (userId: string, stage: "trial-ended" | "plan-ended" | "trial-followup" | "plan-followup", at: Date, tool: keyof typeof NAMES) => {
+    const k = `${stage}:${userId}:${at.toISOString().slice(0, 10)}`;
+    const g = later.get(k) ?? { userId, stage, at, tools: [] };
+    if (!g.tools.includes(tool)) g.tools.push(tool);
+    later.set(k, g);
+  };
   for (const r of rows) {
     const trialEnd = new Date(r.start.getTime() + r.trial * DAY);
     const paid = r.until && r.until > trialEnd ? r.until : null;
     const name = NAMES[r.tool];
     if (!paid && trialEnd > now && trialEnd.getTime() - now.getTime() <= DAY) {
-      if (await once(db, `trial:${r.tool}:${r.userId}:${r.start.toISOString()}`, () => notify(db, { userId: r.userId, kind: "TOOL_ACCESS", title: `Your ${name} free trial ends tomorrow`, body: "Your work and downloads are always kept. Choose a plan to keep using it.", link: `${PATHS[r.tool]}/upgrade` }))) sent++;
+      if (await once(db, `trial:${r.tool}:${r.userId}:${r.start.toISOString()}`, () => notify(db, { userId: r.userId, kind: "TOOL_ACCESS", title: `Your ${name} free trial ends tomorrow`, body: "Your work and downloads are always kept. Choose a plan to keep using it.", link: `${PATHS[r.tool]}/upgrade`, cta: "Choose a plan" }))) sent++;
     }
     if (paid && paid > now && paid.getTime() - now.getTime() <= 3 * DAY) {
-      if (await once(db, `renew:${r.tool}:${r.userId}:${paid.toISOString()}`, () => notify(db, { userId: r.userId, kind: "TOOL_ACCESS", title: `Your ${name} access ends ${day(paid)}`, body: "Renew to keep running analyses. Your work and downloads are always kept.", link: `${PATHS[r.tool]}/upgrade` }))) sent++;
+      if (await once(db, `renew:${r.tool}:${r.userId}:${paid.toISOString()}`, () => notify(db, { userId: r.userId, kind: "TOOL_ACCESS", title: `Your ${name} access ends ${day(paid)}`, body: "Renew to keep running analyses. Your work and downloads are always kept.", link: `${PATHS[r.tool]}/upgrade`, cta: "Renew now" }))) sent++;
     }
+    if (active.has(r.userId)) continue;
+    const end = paid ?? trialEnd;
+    const since = now.getTime() - end.getTime();
+    if (since < 0) continue;
+    if (since < 2 * DAY) queue(r.userId, paid ? "plan-ended" : "trial-ended", end, r.tool);
+    else if (since >= 3 * DAY && since < 6 * DAY) queue(r.userId, paid ? "plan-followup" : "trial-followup", end, r.tool);
+  }
+  const list = (t: string[]) => (t.length === 1 ? t[0] : t.length === 2 ? `${t[0]} and ${t[1]}` : `${t.slice(0, -1).join(", ")} and ${t[t.length - 1]}`);
+  for (const [key, g] of later) {
+    const order = ["stats", "qual", "lit"];
+    g.tools.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const names = list(g.tools.map((t) => NAMES[t]));
+    const link = `${PATHS[g.tools[0]]}/upgrade`; // each upgrade page also offers the all-tools plan
+    const msg = {
+      "trial-ended": { title: `Your free trial of ${names} has ended`, body: "Everything you made is still saved. Choose a plan to pick up where you left off: 3 months saves 10% and 12 months saves 25%.", cta: "Choose a plan" },
+      "plan-ended": { title: `Your ${names} plan has ended`, body: "Your work and downloads are still saved. Renew to keep going where you left off.", cta: "Renew now" },
+      "trial-followup": { title: `Your work in ${names} is still saved`, body: "Your projects, results and downloads are waiting for you. Choose a plan whenever you're ready to carry on.", cta: "Pick up where you left off" },
+      "plan-followup": { title: `Your work in ${names} is still saved`, body: "Your projects, results and downloads are waiting for you. Renew whenever you're ready to carry on.", cta: "Renew now" },
+    }[g.stage];
+    if (await once(db, key, () => notify(db, { userId: g.userId, kind: "TOOL_ACCESS", ...msg, link }))) sent++;
   }
   return sent;
 }
