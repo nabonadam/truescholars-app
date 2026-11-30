@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+      // blog graphics, fetched by the WordPress admin to put them in its media library
+      { source: "/blog-assets/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "https://thetruescholars.com" }, { key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
   },
 };
