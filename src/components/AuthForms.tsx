@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { forgotPasswordAction, resendVerificationAction, resetPasswordAction, signInAction, signUpAction, type FormState } from "@/app/actions/auth";
 import { useState, useTransition } from "react";
+import { PasswordInput } from "./PasswordInput";
 
 function ErrorNote({ state }: { state: FormState }) {
   if (!state?.error) return null;
@@ -28,7 +29,7 @@ export function SignInForm({ next }: { next?: string }) {
           <label htmlFor="password" className="label">Password</label>
           <Link href="/forgot-password" className="text-[13px] font-bold text-green">Forgot your password?</Link>
         </div>
-        <input id="password" name="password" type="password" autoComplete="current-password" required minLength={8} className="field" />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required minLength={8} className="field" />
       </div>
       <ErrorNote state={state} />
       <button type="submit" className="btn-primary w-full" disabled={pending}>
@@ -67,7 +68,7 @@ export function SignUpForm({ asExpert, next }: { asExpert: boolean; next?: strin
       </div>
       <div>
         <label htmlFor="password" className="label">Password</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} className="field" />
+        <PasswordInput id="password" name="password" autoComplete="new-password" required minLength={8} className="field" />
         <p className="mt-1 text-xs text-ink-muted">At least 8 characters.</p>
       </div>
       <ErrorNote state={state} />
@@ -109,11 +110,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <input type="hidden" name="token" value={token} />
       <div>
         <label htmlFor="password" className="label">New password</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} className="field" />
+        <PasswordInput id="password" name="password" autoComplete="new-password" required minLength={8} maxLength={128} className="field" />
       </div>
       <div>
         <label htmlFor="confirm" className="label">Type it again</label>
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} maxLength={128} className="field" />
+        <PasswordInput id="confirm" name="confirm" autoComplete="new-password" required minLength={8} maxLength={128} className="field" />
       </div>
       {state?.error && <p role="alert" className="rounded-sm bg-amber-tint px-4 py-3 text-sm text-amber-deep">{state.error}</p>}
       <button type="submit" className="btn-primary w-full" disabled={pending}>{pending ? "Saving…" : "Save my new password"}</button>
