@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 /** The paper's PDF, for the review's owner or its expert. */
 export async function GET(_req: Request, { params }: { params: Promise<{ paperId: string }> }) {
   const session = await auth();
-  if (!session?.user) return new Response("Sign in required", { status: 401 });
+  if (!session?.user?.verified) return new Response("Sign in required", { status: 401 });
   const { paperId } = await params;
   const f = await paperFile(getDb(), session.user.id, paperId).catch(() => null);
   if (!f) return new Response("Not found", { status: 404 });
@@ -20,7 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ paperId
 /** Attaches a PDF to a paper listed only by its DOI. */
 export async function PUT(req: Request, { params }: { params: Promise<{ paperId: string }> }) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  if (!session?.user?.verified) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const { paperId } = await params;
   try {
     const bytes = await readBody(req, MAX_PDF_BYTES);

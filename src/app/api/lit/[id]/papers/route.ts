@@ -12,7 +12,7 @@ export const maxDuration = 120;
 /** Uploads one PDF (the page sends files one at a time so each shows its own progress and result). */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  if (!session?.user?.verified) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const { id } = await params;
   const db = getDb();
   if (!(await hit(db, `lit:upload:${session.user.id}`, 300, 3600))) return NextResponse.json({ error: "That's a lot of uploads in one hour. Please wait a little and try again." }, { status: 429 });

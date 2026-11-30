@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { HowToVideo } from "@/components/HowToVideo";
 import Link from "next/link";
 import { auth } from "@/auth";
@@ -23,6 +24,7 @@ const STATUS: Record<string, string> = { DRAFT: "Your papers", REQUESTED: "Assig
 
 export default async function LitHome() {
   const user = (await auth())?.user;
+  if (user && !user.verified) redirect("/confirm-email");
   const db = getDb();
   const access = user ? await toolAccessFor(db, "lit", user) : null;
   const reviews = user ? await listReviews(db, user.id) : [];

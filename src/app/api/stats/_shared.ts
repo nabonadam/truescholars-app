@@ -4,7 +4,7 @@ import { getSession, listRuns } from "@/server/stats";
 
 export async function owned(id: string) {
   const s = await auth();
-  if (!s?.user) return null;
+  if (!s?.user?.verified) return null;
   const db = getDb();
   const session = await getSession(db, s.user.id, id);
   if (!session) return null;

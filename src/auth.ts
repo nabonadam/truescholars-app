@@ -1,6 +1,6 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import NextAuth, { type DefaultSession } from "next-auth";
 import { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
@@ -23,12 +23,13 @@ declare module "@auth/core/jwt" {
   interface JWT {
     roles?: AppRole[];
     sv?: number;
+    ev?: boolean; // email verified
   }
 }
 
 declare module "next-auth" {
   interface Session {
-    user: { id: string; roles: AppRole[] } & DefaultSession["user"];
+    user: { id: string; roles: AppRole[]; verified: boolean } & DefaultSession["user"];
   }
 }
 
@@ -73,6 +74,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
         },
       }),
     ],
+    events: {
+      // Google has already proven the address: no confirmation email needed.
+      async signIn({ user, account, profile }) {
+        if (account?.provider === "google" && user?.id && (profile as { email_verified?: boolean } | undefined)?.email_verified) {
+          await db.update(users).set({ emailVerified: sql`coalesce(${users.emailVerified}, now())` }).where(eq(users.id, user.id));
+        }
+      },
+    },
     callbacks: {
       async jwt({ token, user }) {
         const userId = user?.id ?? token.sub;
@@ -95,6 +104,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
             roles = [...roles, "ADMIN"];
           }
           token.roles = roles;
+          token.ev = !!row.emailVerified;
         }
         return token;
       },
@@ -103,6 +113,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
         session.user.name = (token.name as string | null | undefined) ?? session.user.name;
         session.user.image = (token.picture as string | null | undefined) ?? null;
         session.user.roles = (token.roles as AppRole[] | undefined) ?? ["CLIENT"];
+        session.user.verified = token.ev === true;
         return session;
       },
     },

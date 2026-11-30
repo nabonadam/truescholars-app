@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { HowToVideo } from "@/components/HowToVideo";
 import Link from "next/link";
 import { auth } from "@/auth";
@@ -24,6 +25,7 @@ const STEPS = [
 
 export default async function QualHome() {
   const user = (await auth())?.user;
+  if (user && !user.verified) redirect("/confirm-email");
   const db = getDb();
   const access = user ? await toolAccessFor(db, "qual", user) : null; // first visit starts the free trial
   const studies = user ? await listStudies(db, user.id) : [];

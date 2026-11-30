@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { HowToVideo } from "@/components/HowToVideo";
 import Link from "next/link";
 import { getDb } from "@/db";
@@ -31,6 +32,7 @@ const NEXT = "/tools/stats";
 
 export default async function StatsHome() {
   const user = (await auth())?.user;
+  if (user && !user.verified) redirect("/confirm-email");
   const db = getDb();
   const access = user ? await accessFor(db, user) : null; // first visit starts the free trial
   const sessions = user ? await listSessions(db, user.id) : [];
