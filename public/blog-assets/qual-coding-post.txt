@@ -1,0 +1,346 @@
+<!-- wp:paragraph -->
+<p>You have finished your interviews. Maybe it was eight, maybe it was thirty. The recordings are done, the transcripts are sitting in a folder, and now you are staring at a few hundred pages of people talking. Somewhere in there is your finding. The question is how to get it out without losing a month, or your mind.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That process is called coding, and it is the part of qualitative research most people find hardest to learn from a textbook. This guide walks you through it the way you would actually do it at your desk: what to prepare, what to do first, how to name codes, how to turn a messy list into a codebook, and how codes become themes you can defend in a methods section. There is a full worked example in the middle that you can copy. At the end we look at your tool options, from highlighters and Word to NVivo and newer AI assisted tools.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what-is-coding" style="color:#0f3d2a">What coding actually is (and isn't)</a></li><li><a href="#before-you-start" style="color:#0f3d2a">Before you code a single line</a></li><li><a href="#step-by-step" style="color:#0f3d2a">Step by step: coding your interviews</a></li><li><a href="#worked-example" style="color:#0f3d2a">A worked example you can copy</a></li><li><a href="#codebook" style="color:#0f3d2a">Building a codebook that holds up</a></li><li><a href="#codes-to-themes" style="color:#0f3d2a">From codes to themes</a></li><li><a href="#tools" style="color:#0f3d2a">Doing it with or without NVivo</a></li><li><a href="#mistakes" style="color:#0f3d2a">Mistakes that cost people weeks</a></li><li><a href="#faq" style="color:#0f3d2a">Quick answers to common questions</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what-is-coding"} -->
+<h2 class="wp-block-heading" id="what-is-coding">What coding actually is (and isn't)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A code is a short label you attach to a piece of your data to say what that piece is about, in a way that matters for your research question. That is it. If a participant says <em>"I never go to office hours because I'd just look stupid,"</em> you might label that line <strong>fear of being judged</strong>. You have not summarised the interview. You have flagged one idea so you can find it again and compare it with every other time someone says something similar.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Coding is not the analysis itself. It is the scaffolding. The analysis happens when you look across all your coded extracts and ask what patterns they make, what those patterns mean, and how they answer your question. Johnny Saldaña, whose <a href="https://collegepublishing.sagepub.com/products/the-coding-manual-for-qualitative-researchers-4-273583" target="_blank" rel="noopener"><em>The Coding Manual for Qualitative Researchers</em></a> is the book most supervisors point to, quotes Kathy Charmaz on this: coding is the critical link between collecting data and explaining what it means. Keep that picture in your head and the rest of this guide will make more sense.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Two words you will see a lot.</strong> A <em>code</em> is a label on a small chunk of data. A <em>theme</em> is a bigger pattern of shared meaning that pulls several codes together and says something about your research question. You usually end up with many codes and only a handful of themes.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"before-you-start"} -->
+<h2 class="wp-block-heading" id="before-you-start">Before you code a single line</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Most coding problems start before coding. Ten minutes of setup here saves days later.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Write your research question on a sticky note</strong> and keep it in front of you. Every code you create should earn its place by helping answer that question. Interesting but irrelevant lines can stay uncoded.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Get clean transcripts.</strong> Use the same layout for every interview: participant ID at the top, speaker labels, and line or paragraph numbers if you are working on paper. Anonymise names and places as you go, not at the end.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Decide your starting point.</strong> Will you build codes from the data (inductive), start from a theory or framework (deductive), or do a bit of both? There is no wrong answer, but you need to be able to say which one you chose and why.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Choose one place for your notes.</strong> A single document for memos, meaning the quick thoughts you have while coding, is worth more than you think. Many of your best ideas will start there.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inductive, deductive, or both?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Approach</th><th>Where codes come from</th><th>Use it when</th></tr></thead><tbody><tr><td>Inductive</td><td>The data itself. You name what you see.</td><td>You are exploring something new or want participants' own framing to lead.</td></tr><tr><td>Deductive</td><td>A theory, framework or earlier study, set before you start.</td><td>You are testing or applying an existing model, or your field expects one.</td></tr><tr><td>Hybrid</td><td>A small starter list from theory, then new codes as the data surprises you.</td><td>Most thesis projects. It keeps you anchored without closing your eyes.</td></tr></tbody></table><figcaption class="wp-element-caption">Most students end up using a hybrid approach, even if they did not plan to.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"step-by-step"} -->
+<h2 class="wp-block-heading" id="step-by-step">Step by step: coding your interviews</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The most widely used roadmap is the six phase process from <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">Braun and Clarke (2006)</a>, which the authors have since refined and now call <a href="https://doi.org/10.1080/2159676X.2019.1628806" target="_blank" rel="noopener">reflexive thematic analysis</a>. You do not have to follow it like a recipe, and they would be the first to say so, but it gives you a sensible order of work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":122,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://thetruescholars.com/wp-content/uploads/2026/11/qual-coding-phases.jpg" alt="Six phases of thematic analysis: familiarise, generate codes, construct themes, review themes, define and name themes, write up" class="wp-image-122"/><figcaption class="wp-element-caption">The six phase roadmap, adapted from Braun and Clarke. In practice you loop back and forth between phases.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">1. Get to know your data</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Read every transcript at least once before you code anything. If you can, listen to a few recordings again too. Tone and pauses tell you things the text does not. Jot down first impressions in your memo document: what surprised you, what kept coming up, what someone said that you cannot stop thinking about. Do not try to be systematic yet. You are getting a feel for the whole.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">2. Generate initial codes</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Now go through each transcript properly, from the first line to the last, and label anything that is relevant to your question. A few habits make this much easier:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Code generously in the first pass.</strong> It is easier to merge two codes later than to go back and find something you skipped.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Keep the chunk big enough to make sense on its own.</strong> If you pull a line out and it means nothing without the sentence before it, include that sentence.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>One extract can have more than one code.</strong> People rarely say one thing at a time.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Name codes so a stranger would understand them.</strong> "Timing" is vague. "Office hours clash with paid work" tells you exactly what you saw.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Use participants' own words when they are vivid.</strong> These are called in vivo codes, and "looking stupid" can be a better code name than anything you would invent.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">3. Construct initial themes</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Lay all your codes out in front of you, on a table, a whiteboard, or a spreadsheet, and start grouping them. Which ones are really talking about the same underlying idea? Which ones sit together to tell a bigger story? A theme is not just a topic, like "office hours." It is a claim about meaning, like "office hours feel like a test students are scared to fail."</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">4. Review your themes</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Go back to your coded extracts and ask, honestly, whether each theme holds up. Do the quotes really support it? Is it two themes pretending to be one? Then go back to the full transcripts and check the themes still make sense against the whole dataset, not just the bits you highlighted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5. Define and name your themes</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Write two or three sentences for each theme that say what it is, what it includes and what it does not. If you cannot write that paragraph, the theme is not ready yet. Then give it a name that says something, not just a one word label.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">6. Write it up</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Writing is the final stage of analysis, not an afterthought. For each theme, explain the pattern, show two to four well chosen quotes, and connect it back to your research question and to the literature. The quotes are evidence. Your interpretation around them is the finding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"worked-example"} -->
+<h2 class="wp-block-heading" id="worked-example">A worked example you can copy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Let's make this concrete. Imagine your research question is: <em>Why do undergraduate students rarely use their lecturers' office hours?</em> You interviewed twelve students. Here is a short extract from one of them, a second year student we'll call P4.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>"Honestly I thought about going a few times. But the hours are Tuesday at two and I work Tuesdays. And even when I'm free, I don't really know what I'd say. Like, if I don't understand the whole topic, how do I even ask a question? I'd just look stupid. Most of the time I just ask in our class WhatsApp group and someone sends the slides or explains it."</p>
+<!-- /wp:paragraph --><cite>P4, second year, part time job</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Here is how that extract might be coded on a first pass:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":123,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://thetruescholars.com/wp-content/uploads/2026/11/qual-coding-excerpt.jpg" alt="A transcript extract with four highlighted passages, each linked to a code in the margin" class="wp-image-123"/><figcaption class="wp-element-caption">One extract, four codes. Notice that the codes describe what is going on, not just the topic.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Extract</th><th>Code</th><th>Why this code</th></tr></thead><tbody><tr><td>"the hours are Tuesday at two and I work Tuesdays"</td><td>Office hours clash with paid work</td><td>A practical barrier, and specific about the cause.</td></tr><tr><td>"I don't really know what I'd say"</td><td>Unsure how to frame a question</td><td>Not about time. About not knowing how to start.</td></tr><tr><td>"I'd just look stupid"</td><td>Fear of being judged (in vivo)</td><td>The student's own words carry the emotion.</td></tr><tr><td>"I just ask in our class WhatsApp group"</td><td>Peers as first source of help</td><td>Shows where help comes from instead.</td></tr></tbody></table><figcaption class="wp-element-caption">First pass codes for P4's extract.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Do this for all twelve interviews and you might end up with forty or fifty codes. That is normal. Some will be near duplicates, like "scared to ask" and "worried lecturer will think I'm lazy." That is what the next step is for.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"codebook"} -->
+<h2 class="wp-block-heading" id="codebook">Building a codebook that holds up</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A codebook is simply a list of your codes with a clear definition for each one, and ideally an example quote. It keeps you consistent across interviews you coded weeks apart, it lets a second coder or your supervisor check your work, and it becomes a ready made appendix for your thesis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Code</th><th>Definition</th><th>Include</th><th>Exclude</th><th>Example</th></tr></thead><tbody><tr><td>Fear of being judged</td><td>Worry that the lecturer will think less of the student for asking.</td><td>Feeling stupid, lazy, or behind.</td><td>General shyness not linked to the lecturer.</td><td>"I'd just look stupid."</td></tr><tr><td>Office hours clash with paid work</td><td>Office hours fall when the student is at a job.</td><td>Any paid work, shifts, internships.</td><td>Clashes with other classes (separate code).</td><td>"I work Tuesdays."</td></tr><tr><td>Peers as first source of help</td><td>Student turns to classmates before staff.</td><td>Group chats, study groups, friends.</td><td>Online materials with no person involved.</td><td>"I just ask in our class WhatsApp group."</td></tr></tbody></table><figcaption class="wp-element-caption">A small slice of a codebook. The Include and Exclude columns stop codes from blurring together.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>While you build the codebook, merge codes that mean the same thing, split codes that have become dumping grounds, and delete codes that only ever appeared once and do not help your question. Keep a short log of what you changed and why. Examiners love seeing that trail, and it is exactly what makes qualitative work trustworthy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"codes-to-themes"} -->
+<h2 class="wp-block-heading" id="codes-to-themes">From codes to themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Back to our example. After cleaning the codebook, you lay the codes out and group them. Three patterns jump out.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":124,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://thetruescholars.com/wp-content/uploads/2026/11/qual-coding-themes.jpg" alt="Eight codes grouped into three themes about why students avoid office hours" class="wp-image-124"/><figcaption class="wp-element-caption">Codes become themes when they share an underlying meaning, not just a topic.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Office hours feel like a test.</strong> Fear of being judged, unsure how to frame a question, and worry about seeming behind all point to students seeing office hours as a place where they could fail, rather than a place to get help.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The hours don't fit student lives.</strong> Clashes with paid work, with other classes, and long commutes show the timing was designed around staff rather than students.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Help already lives somewhere else.</strong> Peers, group chats and online materials mean students have a faster, lower risk first stop.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Notice that each theme is a sentence that makes a claim. That is what makes your findings section readable, and what lets you write a discussion that actually says something, for example that changing office hours to drop in study sessions might lower the sense of being tested.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"tools"} -->
+<h2 class="wp-block-heading" id="tools">Doing it with or without NVivo</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You can code qualitative data well with almost any tool. The right one depends on how much data you have, your budget, and whether you work alone or in a team.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">By hand, in Word, or in a spreadsheet</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Printed transcripts and coloured highlighters still work, especially for fewer than ten interviews. Word comments let you attach a code to any selection. A spreadsheet with one row per extract and columns for participant, quote and code is surprisingly powerful because you can sort and filter. The downside is that everything gets slow once you pass fifteen or twenty interviews.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Dedicated software (CAQDAS)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Computer assisted qualitative data analysis software, usually shortened to CAQDAS, keeps every code linked to its source and lets you search and compare across the whole dataset.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://lumivero.com/products/nvivo/" target="_blank" rel="noopener">NVivo</a> is the most widely cited. It runs on Windows and Mac, but it has a learning curve, and university IT pages note that the Mac version does not have every feature of the Windows one. At the time of writing, a 12 month student licence lists at around US$118 to US$130, and individual academic licences cost several hundred dollars a year. Check the current price before you buy.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://atlasti.com/" target="_blank" rel="noopener">ATLAS.ti</a> and <a href="https://www.maxqda.com/" target="_blank" rel="noopener">MAXQDA</a> are strong alternatives with similar features and their own student pricing.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.dedoose.com/" target="_blank" rel="noopener">Dedoose</a> runs in the browser and charges monthly, which suits short projects and teams.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.taguette.org/" target="_blank" rel="noopener">Taguette</a> is free and open source. It covers the basics, highlighting and tagging documents and exporting everything, and is a great choice if budget is the deciding factor.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">AI assisted coding</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Newer tools use AI to suggest codes for you. Done badly, this is risky: a tool that invents neat sounding themes without showing you the evidence is worse than useless for research you need to defend. Done well, it saves the most tedious part of the work while you keep every decision.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That is the approach we took with the <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> at The True Scholars. It can collect voice or text interviews through one link, transcribe the recordings, and then work through the same stages described in this guide: familiarisation notes for each participant, initial codes with the exact quotes behind them, a merged codebook you can rename, redefine or delete, themes built from that codebook, a case by theme matrix, and a draft report. Every code points back to what a participant actually said, and you can export the coded data to Word and CSV to finish your analysis wherever you like. It runs in the browser on Mac or Windows, and there is a free trial.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>A note on rigour.</strong> Whatever tool you use, AI included, you are the analyst. Read the transcripts yourself, check every suggested code against its quote, change anything that does not fit, and describe exactly how you used the tool in your methods section. That is good practice, and more and more journals and universities expect it.</div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own interviews</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Code your interviews with a partner that shows its work</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Qualitative Studio reads every transcript, suggests codes with the exact quotes behind them, builds a codebook you can edit, and groups it into themes. You stay in charge of every decision. Works in your browser on Mac or Windows.</p>
+<a href="https://app.thetruescholars.com/tools/qual" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"mistakes"} -->
+<h2 class="wp-block-heading" id="mistakes">Mistakes that cost people weeks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Coding without a question.</strong> If you do not know what you are looking for, everything looks relevant, and you end up with 300 codes and no story.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Themes that are just topics.</strong> "Workload" is a topic. "Students see office hours as extra work rather than a shortcut" is a theme.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Using interview questions as themes.</strong> If your themes match your interview guide one to one, you have summarised answers, not analysed them.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Cherry picking quotes.</strong> Choose quotes that represent the pattern, and mention the people who said something different. Contradictions make findings more believable, not less.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Not keeping memos.</strong> You will forget why you merged two codes. Write it down when it happens.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Leaving it all to software.</strong> No program, however clever, knows your research question the way you do.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Quick answers to common questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many codes should I have?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>There is no magic number. Many projects land somewhere between 20 and 60 codes after cleaning, grouped into three to six themes. If you have far more, look for codes that can be merged.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How long does coding take?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By hand, a common rule of thumb is that coding takes several times longer than the interview itself, so a one hour interview can take a few hours to code properly. Software speeds up the organising and searching. AI assisted tools can speed up the first pass, but leave time to check and refine.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do I need a second coder?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It depends on your approach and your field. Some methods value agreement between coders and report it. <a href="https://doi.org/10.1080/2159676X.2019.1628806" target="_blank" rel="noopener">Braun and Clarke</a> argue that in reflexive thematic analysis your subjectivity is a resource rather than a problem, so consistency comes from a clear, documented process instead. Ask your supervisor what your department expects and say clearly which approach you followed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I code in Excel?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes. One row per extract, with columns for participant, line number, quote, code and notes. Use filters to pull together everything under one code. It works well up to around fifteen interviews.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is NVivo worth it?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If your university provides a free licence and you have a large dataset or a team, it is a solid choice. If you are paying yourself, are on a Mac, or need to get going quickly, the alternatives above are worth a look first.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"further-reading"} -->
+<h2 class="wp-block-heading" id="further-reading">Further reading</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Braun, V. and Clarke, V. (2006). Using thematic analysis in psychology. <em>Qualitative Research in Psychology</em>, 3(2), 77 to 101. <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">doi.org/10.1191/1478088706qp063oa</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Braun, V. and Clarke, V. (2019). Reflecting on reflexive thematic analysis. <em>Qualitative Research in Sport, Exercise and Health</em>, 11(4), 589 to 597. <a href="https://doi.org/10.1080/2159676X.2019.1628806" target="_blank" rel="noopener">doi.org/10.1080/2159676X.2019.1628806</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Saldaña, J. (2021). <a href="https://collegepublishing.sagepub.com/products/the-coding-manual-for-qualitative-researchers-4-273583" target="_blank" rel="noopener"><em>The Coding Manual for Qualitative Researchers</em></a> (4th ed.). SAGE.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Rampin, R. et al. (2021). Taguette: open source qualitative data analysis. <em>Journal of Open Source Software</em>, 6(68), 3522. <a href="https://doi.org/10.21105/joss.03522" target="_blank" rel="noopener">doi.org/10.21105/joss.03522</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p><em>Got a qualitative project you are stuck on? You can also <a href="https://app.thetruescholars.com/services">find a vetted expert</a> on The True Scholars to talk your coding through with you.</em></p>
+<!-- /wp:paragraph -->
