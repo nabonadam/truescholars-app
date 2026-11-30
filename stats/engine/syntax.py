@@ -101,6 +101,12 @@ COMMANDS = {
     "kdensity": "kdensity",
     "qnorm": "qnorm",
     "display": "di",
+    "robvar": "robvar",
+    "pcorr": "pcorr",
+    "mcnemar": "mcnemar",
+    "kap": "kap",
+    "friedman": "friedman",
+    "rmanova": "rmanova",
 }
 
 # Real Stata commands we deliberately don't run, with what to do instead.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import traceback
 
 import numpy as np
@@ -16,6 +17,7 @@ from . import survey as sv
 from . import models as md
 from . import statcmds as sc
 from . import extra as ex
+from . import methods as mt
 from .data import Dataset, StataError, is_numeric
 from .result import Result
 from .syntax import DATA_COMMANDS, parse
@@ -109,6 +111,12 @@ HANDLERS = {
     "kdensity": ex.kdensity,
     "qnorm": ex.qnorm,
     "display": ex.display,
+    "robvar": mt.robvar,
+    "pcorr": mt.pcorr,
+    "mcnemar": mt.mcnemar,
+    "kap": mt.kap,
+    "friedman": mt.friedman,
+    "rmanova": mt.rmanova,
 }
 
 
@@ -134,6 +142,9 @@ def run_line(ds: Dataset, line: str) -> Result:
     first = stripped.split(None, 1)[0].lower().rstrip(",")
     if first in ("clear", "capture", "cap", "log", "quietly", "qui") and not stripped.lower().startswith(("quietly ", "qui ")):
         return Result(log=f"({first}: not needed here, so it was skipped; your data stays loaded)")
+    m = re.match(r"^nestreg\s*(?:,[^:]*)?:\s*(.*)$", stripped, re.I | re.S)
+    if m:
+        return mt.nestreg(ds, m.group(1))
     if first in ("quietly", "qui"):
         stripped = stripped.split(None, 1)[1] if " " in stripped else ""
         if not stripped:

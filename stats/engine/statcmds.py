@@ -828,8 +828,29 @@ def kwallis(ds: Dataset, cmd: Command) -> Result:
     Ht = H / (1 - _ties(x) / (N**3 - N))
     p, pt = st.chi2.sf(H, df_), st.chi2.sf(Ht, df_)
     lines += ["", f"chi2({df_}) = {H:>8.3f}", f"Prob = {p:.4f}", "", f"chi2({df_}) with ties = {Ht:>8.3f}", f"Prob = {pt:.4f}"]
-    note = f"Kruskal–Wallis H({df_}) = {fmt.apa_num(Ht)}, p {('< .001' if pt < 0.001 else '= ' + fmt.apa_p(pt))} (corrected for ties)."
-    return Result(log="\n".join(lines), tables=[Table(f"{nice(ds, y)} by {nice(ds, g)}", [nice(ds, g), "n", "Mdn", "Mean rank"], rows, note=note)], summary={"test": "Kruskal-Wallis", "chi2": Ht, "df": df_, "p": pt})
+    eps2 = Ht / (N - 1) if N > 1 else float("nan")  # epsilon squared
+    lines += ["", f"Effect size: epsilon-squared = {eps2:.3f}"]
+    comps = []
+    if cmd.opt("dunn") or cmd.opt("posthoc"):
+        # Dunn's pairwise test with the tie correction, Bonferroni-adjusted
+        _, counts = np.unique(x, return_counts=True)
+        tie = ((counts**3 - counts).sum()) / (12 * (N - 1))
+        means, labs, ns = [], [], []
+        for lv in levels:
+            m = (sub[g] == lv).to_numpy()
+            means.append(ranks[m].mean()); ns.append(m.sum()); labs.append(level_label(ds, g, lv))
+        k = len(levels)
+        pairs = k * (k - 1) // 2
+        lines += ["", "Dunn's pairwise comparisons (Bonferroni-adjusted):"]
+        for i in range(k):
+            for j in range(i + 1, k):
+                se = math.sqrt((N * (N + 1) / 12 - tie) * (1 / ns[i] + 1 / ns[j]))
+                z = (means[i] - means[j]) / se
+                padj = min(1.0, 2 * float(st.norm.sf(abs(z))) * pairs)
+                comps.append({"a": labs[i], "b": labs[j], "z": z, "p": padj})
+                lines.append(f"  {labs[i][:14]:>14} vs {labs[j][:14]:<14} z = {z:>7.3f}   adjusted p = {padj:.4f}")
+    note = f"Kruskal–Wallis H({df_}) = {fmt.apa_num(Ht)}, p {('< .001' if pt < 0.001 else '= ' + fmt.apa_p(pt))} (corrected for ties); ε² = {fmt.apa_r(eps2)}."
+    return Result(log="\n".join(lines), tables=[Table(f"{nice(ds, y)} by {nice(ds, g)}", [nice(ds, g), "n", "Mdn", "Mean rank"], rows, note=note)], summary={"test": "Kruskal-Wallis", "chi2": Ht, "df": df_, "p": pt, "epsilon2": eps2, **({"comparisons": comps, "posthoc": "Dunn (Bonferroni)"} if comps else {})})
 
 
 def signrank(ds: Dataset, cmd: Command) -> Result:

@@ -7,13 +7,14 @@ describe("suggested commands", () => {
     expect(knownCommand("reg y x")).toBe(true);
     expect(knownCommand("svy: tab a b")).toBe(true);
     expect(knownCommand("estat gof")).toBe(true);
-    expect(knownCommand("pcorr y x z")).toBe(false);
-    expect(knownCommand("robvar y, by(g)")).toBe(false);
+    expect(knownCommand("nestreg: regress y (a) (b)")).toBe(true);
+    expect(knownCommand("pcorr y x z")).toBe(true);
+    expect(knownCommand("pwmean y, over(g)")).toBe(false);
   });
   it("drops suggestions that use a command the engine can't run", () => {
     expect(suggestionRuns("Adjust for age: regress wellbeing i.region age, then margins region")).toBe(true);
     expect(suggestionRuns("Normality of residuals: predict e, residuals then swilk e")).toBe(true);
-    expect(suggestionRuns("Partial correlation: pcorr y x z")).toBe(false);
+    expect(suggestionRuns("Pairwise means: pwmean y, over(g)")).toBe(false);
     expect(suggestionRuns("Observational data: association is not causation.")).toBe(true);
   });
 });

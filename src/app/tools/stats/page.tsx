@@ -15,17 +15,18 @@ export const metadata = { title: "Statistics Assistant" };
 
 const CAN_DO = [
   { title: "Describe", text: "Summary statistics, frequencies, codebooks and confidence intervals", cmds: ["summarize", "tabulate", "ci means"] },
-  { title: "Compare", text: "Mean-comparison tables, controlled comparisons, t-tests and tests of proportions", cmds: ["tab x, summarize(y)", "ttest", "prtest"] },
-  { title: "Associate", text: "Cross-tabs with chi-square, Cramér's V, gamma, tau-b, Somers' D and lambda; correlations", cmds: ["tab y x, all", "somersd", "pwcorr"] },
-  { title: "Model", text: "Linear, logistic, probit and Poisson regression with dummies, interactions, robust or clustered errors", cmds: ["regress", "logistic", "i.x##c.z"] },
-  { title: "After the model", text: "Predicted values and probabilities, marginal effects, residual and multicollinearity checks", cmds: ["margins", "predict", "estat vif"] },
+  { title: "Compare", text: "t-tests with Levene's check and automatic Welch, ANOVA with Tukey or Games-Howell, effect sizes on every test", cmds: ["ttest", "oneway, tukey", "robvar"] },
+  { title: "Repeated and paired", text: "Repeated-measures ANOVA with sphericity corrections, Friedman, McNemar and paired t-tests", cmds: ["rmanova", "friedman", "mcnemar"] },
+  { title: "Associate", text: "Chi-square with Cramér's V (Fisher's exact when cells are small), correlations, partial correlations, Cohen's kappa", cmds: ["tab y x, chi2", "pcorr", "kap"] },
+  { title: "Model", text: "Linear, hierarchical (R² change by block), logistic, probit and Poisson regression, with interactions and robust errors", cmds: ["regress", "nestreg:", "logistic"] },
+  { title: "After the model", text: "Predicted values and probabilities, marginal effects, residual, multicollinearity and goodness-of-fit checks", cmds: ["margins", "estat vif", "estat gof"] },
   { title: "Survey design", text: "Weights plus clusters and strata (DHS, GLSS, MICS), with design-based standard errors and tests", cmds: ["svyset", "svy: regress", "svy: tab"] },
   { title: "Advanced models", text: "Panel fixed and random effects, multilevel, ordinal, multinomial, negative binomial and IV regression", cmds: ["xtreg, fe", "mixed", "ologit"] },
   { title: "Scales and survival", text: "Factor analysis with rotation, Cronbach's alpha, Kaplan–Meier curves, log-rank and Cox models", cmds: ["factor", "alpha", "stcox"] },
   { title: "Anything else", text: "No built-in command for it? The assistant writes a short Python analysis you read and approve, then runs it", cmds: ["quantile regression", "PCA", "k-means"] },
   { title: "Graph", text: "Histograms, bar charts, box plots, scatterplots with fitted lines, and margins plots", cmds: ["histogram", "graph bar", "marginsplot"] },
   { title: "Prepare data", text: "Recode, standardise, build indexes and quantile groups, dummy sets and random samples", cmds: ["egen", "xtile", "recode"] },
-  { title: "No assumptions", text: "Mann-Whitney, Kruskal-Wallis, Wilcoxon signed-rank and Shapiro-Wilk tests", cmds: ["ranksum", "kwallis", "swilk"] },
+  { title: "No assumptions", text: "Mann-Whitney, Kruskal-Wallis with Dunn's comparisons, Wilcoxon signed-rank and Shapiro-Wilk tests", cmds: ["ranksum", "kwallis, dunn", "swilk"] },
 ];
 
 const NEXT = "/tools/stats";

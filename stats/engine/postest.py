@@ -130,7 +130,40 @@ def estat(ds: Dataset, cmd: Command) -> Result:
         return _classification(ds, cmd)
     if what == "ic":
         return _ic(ds)
-    raise StataError("estat supports: hettest, vif, classification, ic")
+    if what == "gof":
+        return _gof(ds, cmd)
+    raise StataError("estat supports: hettest, vif, classification, gof, ic")
+
+
+def _gof(ds: Dataset, cmd: Command) -> Result:
+    """Hosmer-Lemeshow goodness of fit, grouping on deciles of the predicted probability (Stata: estat gof, group(10))."""
+    e = _est(ds, ("logit", "logistic", "probit"))
+    g = int(cmd.opt("group") or 10)
+    y = (np.asarray(e["yv"]) == 1).astype(float)
+    p = np.asarray(e["pred"], dtype=float)
+    order = np.argsort(p, kind="mergesort")
+    p, y = p[order], y[order]
+    n = len(p)
+    cuts = np.quantile(p, np.linspace(0, 1, g + 1)[1:-1])
+    grp = np.searchsorted(cuts, p, side="left")
+    chi, rows, lines = 0.0, [], ["", f"Goodness-of-fit test after {e['kind']} model", f"Variable: {e['y']}", "", "  Group |   Prob    Obs_1    Exp_1    Obs_0    Exp_0    Total", "-" * 62]
+    used = 0
+    for k in range(g):
+        m = grp == k
+        if not m.any():
+            continue
+        used += 1
+        o1, e1, nk = y[m].sum(), p[m].sum(), m.sum()
+        o0, e0 = nk - o1, nk - e1
+        chi += (o1 - e1) ** 2 / e1 if e1 > 0 else 0
+        chi += (o0 - e0) ** 2 / e0 if e0 > 0 else 0
+        lines.append(f"{used:>7} | {p[m].max():.4f}{int(o1):>9}{e1:>9.1f}{int(o0):>9}{e0:>9.1f}{int(nk):>9}")
+    df_ = used - 2
+    pv = float(st.chi2.sf(chi, df_)) if df_ > 0 else float("nan")
+    lines += ["-" * 62, "", f"       number of observations = {n:>8,}", f"             number of groups = {used:>8}", f"Hosmer-Lemeshow chi2({df_}) = {chi:>11.2f}", f"                Prob > chi2 = {pv:>11.4f}"]
+    notes = [] if pv >= 0.05 else ["The Hosmer-Lemeshow test suggests the model's predicted probabilities don't match the observed outcomes well (p < .05). Consider adding interactions or non-linear terms."]
+    note = f"Hosmer-Lemeshow χ²({df_}, N = {n:,}) = {chi:.2f}, p {('< .001' if pv < 0.001 else '= ' + fmt.apa_p(pv))}. A non-significant result means the model fits the data acceptably."
+    return Result(log="\n".join(lines), notes=notes, tables=[Table("Hosmer-Lemeshow goodness of fit", ["χ²", "df", "p", "Groups", "N"], [[fmt.apa_num(chi), str(df_), fmt.apa_p(pv), str(used), f"{n:,}"]], note=note)], summary={"test": "Hosmer-Lemeshow", "chi2": chi, "df": df_, "p": pv, "groups": used, "n": n, "fits_ok": bool(pv >= 0.05)})
 
 
 def _hettest(ds: Dataset, cmd: Command) -> Result:

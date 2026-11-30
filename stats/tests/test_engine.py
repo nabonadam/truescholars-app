@@ -247,3 +247,54 @@ def test_chi2_auto_exact_and_expected(ds):
     assert "Expected counts" in r["log"] and r["summary"]["checks"]["expected_counts_ok"]
     t = one(ds, "tabulate region food_insecure in 1/25, chi2")
     assert "fisher_p" in t["summary"] and "Fisher" in t["log"]
+
+
+def test_new_methods_match_reference_packages(ds):
+    from sklearn.metrics import cohen_kappa_score
+    from statsmodels.stats.anova import AnovaRM
+    from statsmodels.stats.contingency_tables import mcnemar as sm_mcnemar
+
+    run_line(ds, "mvdecode income, mv(99999)")
+    # Levene
+    s = one(ds, "robvar wellbeing, by(region)")["summary"]
+    sub = ds.df[["wellbeing", "region"]].dropna()
+    ref = stats.levene(*[g.wellbeing for _, g in sub.groupby("region")], center="mean")
+    assert math.isclose(s["F"], ref.statistic) and math.isclose(s["p"], ref.pvalue)
+    # partial correlation = correlation of residuals, compared with statsmodels
+    pc = one(ds, "pcorr wellbeing income age")["summary"]["correlations"][0]
+    d = ds.df[["wellbeing", "income", "age"]].dropna()
+    ry = smf.ols("wellbeing ~ age", d).fit().resid
+    rx = smf.ols("income ~ age", d).fit().resid
+    assert math.isclose(pc["partial_r"], np.corrcoef(ry, rx)[0, 1], rel_tol=1e-9)
+    # McNemar and kappa
+    run_line(ds, "generate fi2 = food_insecure")
+    run_line(ds, "replace fi2 = 1 - fi2 if _n < 40")
+    m = one(ds, "mcnemar food_insecure fi2")["summary"]
+    tab = pd.crosstab(ds.df.food_insecure, ds.df.fi2).to_numpy()
+    assert math.isclose(m["chi2"], sm_mcnemar(tab, exact=False, correction=False).statistic)
+    assert math.isclose(m["exact_p"], sm_mcnemar(tab, exact=True).pvalue)
+    k = one(ds, "kap food_insecure fi2")["summary"]
+    assert math.isclose(k["kappa"], cohen_kappa_score(ds.df.food_insecure, ds.df.fi2))
+    # repeated measures ANOVA against statsmodels AnovaRM
+    run_line(ds, "set seed 1")
+    run_line(ds, "generate w2 = wellbeing + rnormal()*5")
+    run_line(ds, "generate w3 = wellbeing + 2 + rnormal()*5")
+    r = one(ds, "rmanova wellbeing w2 w3")["summary"]
+    wide = ds.df[["wellbeing", "w2", "w3"]].dropna().reset_index(names="id")
+    long = wide.melt(id_vars="id", var_name="time", value_name="y")
+    ref = AnovaRM(long, "y", "id", within=["time"]).fit().anova_table
+    assert math.isclose(r["F"], ref["F Value"].iloc[0], rel_tol=1e-9)
+    assert 0.5 <= r["checks"]["gg_epsilon"] <= 1
+    f = one(ds, "friedman wellbeing w2 w3")["summary"]
+    assert math.isclose(f["chi2"], stats.friedmanchisquare(wide.wellbeing, wide.w2, wide.w3).statistic)
+    # hierarchical regression: block 2's F change equals the joint test of the added terms
+    h = one(ds, "nestreg: regress wellbeing (age i.sex) (income i.educ)")["summary"]
+    full = smf.ols("wellbeing ~ age + C(sex) + income + C(educ)", d.join(ds.df[["sex", "educ"]]).dropna()).fit()
+    assert math.isclose(h["blocks"][1]["r2"], full.rsquared, rel_tol=1e-9)
+    assert h["blocks"][1]["r2_change"] > 0.5
+    # Kruskal-Wallis with Dunn, and Hosmer-Lemeshow
+    kw = one(ds, "kwallis wellbeing, by(region) dunn")["summary"]
+    assert len(kw["comparisons"]) == 10 and 0 < kw["epsilon2"] < 1
+    run_line(ds, "logit food_insecure income age")
+    g = one(ds, "estat gof")["summary"]
+    assert g["groups"] == 10 and g["df"] == 8 and 0 <= g["p"] <= 1
