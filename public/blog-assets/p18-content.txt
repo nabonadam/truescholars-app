@@ -1,0 +1,132 @@
+<!-- wp:paragraph -->
+<p>"Which statistical test should I use?" is probably the most common question in research methods, and the honest answer is that it depends on three things: what you want to find out, what kind of outcome you measured, and how your groups were formed. Once you know those, the choice is usually obvious.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide walks you through that decision in plain English, with a table you can come back to. If you would rather click than read, use <a href="https://app.thetruescholars.com/tools/stats/which-test">the free test finder</a>: answer two or three questions and it tells you the test, the effect size to report and the exact request to run it on your data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#three" style="color:#0f3d2a">The three questions that decide the test</a></li><li><a href="#compare" style="color:#0f3d2a">Comparing groups</a></li><li><a href="#relate" style="color:#0f3d2a">Relationships between variables</a></li><li><a href="#predict" style="color:#0f3d2a">Predicting an outcome</a></li><li><a href="#reliability" style="color:#0f3d2a">Reliability and agreement</a></li><li><a href="#nonpar" style="color:#0f3d2a">Parametric or non-parametric?</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"three"} -->
+<h2 class="wp-block-heading" id="three">The three questions that decide the test</h2>
+<!-- /wp:heading -->
+
+{{FIG|tree|Decision tree for choosing a statistical test|Start at the top with your goal. Most studies reach a test in two or three steps.}}
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>What is your goal?</strong> Comparing groups, testing a relationship, predicting an outcome, checking reliability, or just describing your sample.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>What kind of outcome do you have?</strong> A number or score (test score, income), a rating or rank (1 to 5 agreement), or a category (yes/no, region).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>How were your groups formed?</strong> Different people in each group, or the same people measured more than once.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"compare"} -->
+<h2 class="wp-block-heading" id="compare">Comparing groups</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Outcome</th><th>Groups</th><th>Same or different people</th><th>Test</th><th>Non-parametric alternative</th></tr></thead><tbody><tr><td>Number or score</td><td>2</td><td>Different</td><td>Independent samples t-test</td><td>Mann-Whitney U</td></tr><tr><td>Number or score</td><td>2</td><td>Same (before/after)</td><td>Paired samples t-test</td><td>Wilcoxon signed-rank</td></tr><tr><td>Number or score</td><td>3 or more</td><td>Different</td><td>One-way ANOVA, then Tukey</td><td>Kruskal-Wallis, then Dunn</td></tr><tr><td>Number or score</td><td>3 or more</td><td>Same (time points)</td><td>Repeated-measures ANOVA</td><td>Friedman</td></tr><tr><td>Number or score</td><td>Two grouping variables</td><td>Different</td><td>Two-way (factorial) ANOVA</td><td></td></tr><tr><td>Category</td><td>2 or more</td><td>Different</td><td>Chi-square test (Fisher's exact if cells are small)</td><td></td></tr><tr><td>Yes/no</td><td>2 time points</td><td>Same</td><td>McNemar's test</td><td></td></tr></tbody></table><figcaption class="wp-element-caption">The most common comparisons in theses and reports.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Guides for each: <a href="/independent-samples-t-test-spss/">independent samples t-test</a>, <a href="/one-way-anova-guide/">one-way ANOVA</a>, <a href="/tukey-post-hoc-test/">Tukey after ANOVA</a> and <a href="/repeated-measures-anova/">repeated-measures ANOVA</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"relate"} -->
+<h2 class="wp-block-heading" id="relate">Relationships between variables</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Variables</th><th>Test</th><th>Effect size</th></tr></thead><tbody><tr><td>Two numbers or scores</td><td>Pearson correlation</td><td>r</td></tr><tr><td>Ratings, ranks or skewed numbers</td><td>Spearman correlation</td><td>rho</td></tr><tr><td>Two categories</td><td>Chi-square test</td><td>Cramér's V</td></tr><tr><td>Two numbers, controlling for others</td><td>Partial correlation</td><td>partial r</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"predict"} -->
+<h2 class="wp-block-heading" id="predict">Predicting an outcome</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Outcome</th><th>Model</th></tr></thead><tbody><tr><td>A number or score</td><td>Multiple linear regression (or hierarchical regression to add predictors in blocks)</td></tr><tr><td>Yes or no</td><td>Binary logistic regression</td></tr><tr><td>Ordered categories (low, medium, high)</td><td>Ordinal logistic regression</td></tr><tr><td>A count (visits, children)</td><td>Poisson or negative binomial regression</td></tr><tr><td>Unordered categories (choice of transport)</td><td>Multinomial logistic regression</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>If you want to show what your key variables add beyond controls, see <a href="/hierarchical-regression/">hierarchical regression, explained</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"reliability"} -->
+<h2 class="wp-block-heading" id="reliability">Reliability and agreement</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Two raters or coders</strong> assigning categories: <a href="/cohens-kappa/">Cohen's kappa</a>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Items of a questionnaire scale</strong> measuring the same thing: Cronbach's alpha.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"nonpar"} -->
+<h2 class="wp-block-heading" id="nonpar">Parametric or non-parametric?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Parametric tests such as the t-test and ANOVA compare means and assume roughly normal scores. They are usually the better choice for numeric outcomes, and they are robust once each group has around 30 people. Use the non-parametric alternative when your outcome is a rating or rank, when scores are strongly skewed, or when groups are small and clearly non-normal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Do not choose a test by which one gives p &lt; .05.</strong> Decide from your design before you look at results, and say why in your methods section. Reviewers notice when the test changes to fit the answer.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Run it without the guesswork</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> picks the test for you from a plain-English question, then checks the assumptions automatically. For example, it switches to Welch's t-test when group variances differ, adds Fisher's exact test when chi-square cells are too small, and corrects repeated-measures ANOVA when sphericity fails. You get the output, an effect size, an APA table and a results paragraph.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Should I use a t-test or ANOVA?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A t-test for two groups, ANOVA for three or more. With two groups they give the same answer (F equals t squared).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What if my data are not normal?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>With 30 or more per group, t-tests and ANOVA usually still work well. For small, clearly skewed groups or ratings, use the non-parametric alternative in the tables above.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I use a Likert item as a number?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A single 1 to 5 item is ordinal, so rank-based tests are safest. A scale made by summing or averaging several items is often treated as a number.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/what-is-spss/">What is SPSS, and do you still need it?</a> · <a href="/one-way-anova-guide/">One-way ANOVA guide</a></p>
+<!-- /wp:paragraph -->

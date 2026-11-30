@@ -1,0 +1,152 @@
+<!-- wp:paragraph -->
+<p>A lot of research questions are really about what something adds. Does social support predict well-being <em>beyond</em> income? Do attitudes predict intentions <em>after</em> accounting for age and gender? Ordinary regression puts everything in at once and cannot answer that directly. Hierarchical regression can.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains what hierarchical regression is, how to decide the blocks, how to read the R squared change, a full worked example, and how to report it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What hierarchical regression is</a></li><li><a href="#blocks" style="color:#0f3d2a">Choosing your blocks</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#read" style="color:#0f3d2a">Reading the output</a></li><li><a href="#apa" style="color:#0f3d2a">Reporting it in APA style</a></li><li><a href="#mistakes" style="color:#0f3d2a">Common mistakes</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What hierarchical regression is</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Hierarchical (or sequential) regression adds predictors in blocks that you choose in advance. After each block you look at how much extra variation in the outcome the model explains, the <strong>R squared change</strong> (ΔR²), and test whether that gain is more than chance with an <strong>F change</strong> test.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|blocks|Stacked bar showing R squared after block 1 and block 2 with the change highlighted|Block 2 adds the ΔR²: the extra share of the outcome explained by the new predictors.}}
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Not the same as stepwise regression.</strong> In stepwise regression the software picks predictors based on p-values. In hierarchical regression <em>you</em> choose the order from theory. Most methods texts warn against stepwise and accept hierarchical.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"blocks"} -->
+<h2 class="wp-block-heading" id="blocks">Choosing your blocks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Block 1:</strong> controls or background variables you want to account for first, such as age, sex or socioeconomic status.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Block 2:</strong> your main variables of interest.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Block 3 (optional):</strong> interactions or newer variables you want to test on top.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Justify the order in your methods section. The question is always "what does this block add beyond the earlier ones?"</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Using a household survey of 577 people, we predicted a well-being score (0 to 100). Block 1 entered the household head's age and sex. Block 2 added monthly income and education.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Block</th><th>Predictors added</th><th>R²</th><th>ΔR²</th><th>F change</th><th>df</th><th>p</th></tr></thead><tbody><tr><td>1</td><td>Age, sex</td><td>.01</td><td>.01</td><td>1.50</td><td>2, 574</td><td>.224</td></tr><tr><td>2</td><td>Income, education</td><td>.55</td><td>.54</td><td>137.33</td><td>5, 569</td><td>&lt; .001</td></tr></tbody></table><figcaption class="wp-element-caption">Same 577 cases in both blocks. Data from the sample survey in the Statistics Assistant.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"read"} -->
+<h2 class="wp-block-heading" id="read">Reading the output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Block 1</strong> explains almost nothing (R² = .01, <em>p</em> = .224). Age and sex barely relate to well-being here.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Block 2</strong> adds 54 percent of the variation (ΔR² = .54), a very large gain, and the F change test is highly significant.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>In the final model</strong>, income (<em>b</em> = 0.005 per cedi, about 0.5 points per GH₵100) and education matter: compared with the lowest education level, tertiary education goes with 25.3 more points. Age and sex remain non-significant.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Use the same cases in every block.</strong> If block 2 has more missing data than block 1, the samples differ and the R² change is not a fair comparison. Good software handles this automatically by keeping only complete cases across all blocks.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Reporting it in APA style</h2>
+<!-- /wp:heading -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>A hierarchical multiple regression examined whether income and education predicted well-being beyond age and sex (<em>N</em> = 577). In Block 1, age and sex did not significantly predict well-being, <em>R</em>² = .01, <em>F</em>(2, 574) = 1.50, <em>p</em> = .224. Adding income and education in Block 2 significantly improved the model, Δ<em>R</em>² = .54, <em>F</em>(5, 569) = 137.33, <em>p</em> &lt; .001. The final model explained 55% of the variance in well-being, <em>R</em>² = .55, adjusted <em>R</em>² = .54.</p>
+<!-- /wp:paragraph --><cite>Example APA 7 write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Follow it with a table of the final model's coefficients (<em>b</em>, <em>SE</em>, β, <em>p</em>, 95% CI), or a table showing coefficients for each block side by side.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"mistakes"} -->
+<h2 class="wp-block-heading" id="mistakes">Common mistakes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Different samples in each block because of missing data.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Choosing the order after looking at the results.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Reporting only the final model and forgetting the R² change, which is the whole point.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Skipping the usual regression checks: constant variance, normal residuals and multicollinearity.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Run it in one line</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a>, ask "hierarchical regression for well-being: block 1 age and sex, block 2 income and education" or type:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>nestreg: regress wellbeing (age i.sex) (income i.educ)</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>You get each block's model, the R² change table with F change tests, automatic assumption checks on the model, an APA table and a results paragraph. In SPSS, use Analyze, Regression, Linear, put each block in its own Block with the Next button, and tick R squared change under Statistics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What counts as a big R squared change?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Cohen's rough guide for f² gives .02 small, .15 medium and .35 large, which corresponds to ΔR² of very roughly .02, .13 and .26 when the earlier blocks explain little. What matters most is the size in context of your field.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I do hierarchical logistic regression?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes. Instead of R² change, compare the models with a likelihood-ratio test or test the added terms jointly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/which-statistical-test/">Which statistical test should I use?</a> · <a href="/one-way-anova-guide/">One-way ANOVA guide</a></p>
+<!-- /wp:paragraph -->

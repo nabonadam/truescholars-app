@@ -1,0 +1,120 @@
+<!-- wp:paragraph -->
+<p>When two people code the same interviews, rate the same essays or classify the same images, you need to show they agree. Percentage agreement sounds like the obvious measure, but it flatters you, because two coders would agree some of the time just by chance. Cohen's kappa corrects for that.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains what kappa measures, how to interpret it, a worked example from qualitative coding, and how to report it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#why" style="color:#0f3d2a">Why percentage agreement is not enough</a></li><li><a href="#what" style="color:#0f3d2a">What kappa measures</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#interpret" style="color:#0f3d2a">How to interpret kappa</a></li><li><a href="#apa" style="color:#0f3d2a">Reporting it</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"why"} -->
+<h2 class="wp-block-heading" id="why">Why percentage agreement is not enough</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Imagine two coders who each label 90 percent of segments as "positive". Even if they coded at random, they would agree on about 82 percent of segments. A raw agreement of 85 percent then means very little. Kappa asks: how much better than chance is the agreement?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What kappa measures</h2>
+<!-- /wp:heading -->
+
+{{FIG|formula|Cohen's kappa formula with observed and chance agreement|Kappa is the share of the possible improvement over chance that the coders actually achieved.}}
+
+<!-- wp:paragraph -->
+<p>κ = (observed agreement − chance agreement) / (1 − chance agreement). It runs from −1 to 1. A kappa of 0 means agreement no better than chance, and 1 means perfect agreement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Two researchers independently coded 120 interview segments into four codes from a shared codebook: peer support, staff barriers, practical barriers and online help.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Coder 1 \ Coder 2</th><th>Peer</th><th>Staff</th><th>Practical</th><th>Online</th></tr></thead><tbody><tr><td>Peer support</td><td><strong>39</strong></td><td>3</td><td>2</td><td>2</td></tr><tr><td>Staff barriers</td><td>3</td><td><strong>20</strong></td><td>2</td><td>0</td></tr><tr><td>Practical barriers</td><td>0</td><td>1</td><td><strong>26</strong></td><td>3</td></tr><tr><td>Online help</td><td>2</td><td>2</td><td>1</td><td><strong>14</strong></td></tr></tbody></table><figcaption class="wp-element-caption">The diagonal shows segments both coders gave the same code. Simulated example.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>The coders agreed on 99 of 120 segments, 82.5 percent. Chance agreement, worked out from how often each coder used each code, was 27.5 percent. So κ = (.825 − .275) / (1 − .275) = .76, <em>z</em> = 13.97, <em>p</em> &lt; .001.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"interpret"} -->
+<h2 class="wp-block-heading" id="interpret">How to interpret kappa</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Kappa</th><th>Landis and Koch label</th></tr></thead><tbody><tr><td>below 0</td><td>Poor</td></tr><tr><td>.00 to .20</td><td>Slight</td></tr><tr><td>.21 to .40</td><td>Fair</td></tr><tr><td>.41 to .60</td><td>Moderate</td></tr><tr><td>.61 to .80</td><td>Substantial</td></tr><tr><td>.81 to 1.00</td><td>Almost perfect</td></tr></tbody></table><figcaption class="wp-element-caption">From <a href="https://doi.org/10.2307/2529310" target="_blank" rel="noopener">Landis and Koch (1977)</a>. Many qualitative studies aim for .70 or higher before coding the rest of the data alone.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Our κ = .76 is substantial agreement. A significant <em>p</em>-value only says agreement is better than chance, which is a low bar, so focus on the size of kappa.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Use disagreements, not just the number.</strong> In the table, most confusion is between peer support and online help, and between practical barriers and online help. That points to a codebook definition that needs sharpening. Refine it, recode a fresh sample, and check kappa again.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Reporting it</h2>
+<!-- /wp:heading -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Two coders independently coded a random sample of 120 interview segments using the codebook. Agreement was 82.5%, and Cohen's kappa indicated substantial agreement beyond chance, κ = .76, <em>z</em> = 13.97, <em>p</em> &lt; .001. Disagreements were discussed and the codebook definitions for online help were refined before the remaining data were coded.</p>
+<!-- /wp:paragraph --><cite>Example write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Run it in one line</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Put each coder's codes in its own column, one row per segment. In the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a>, ask "how well do the two coders agree?" or type:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>kap coder1 coder2</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>You get observed and expected agreement, kappa, its standard error and z test, and the Landis and Koch label. If your coding happens in the <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a>, export the coded segments to CSV and run kappa on a double-coded sample.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What about more than two coders?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use Fleiss' kappa or Krippendorff's alpha. For two coders with ordered categories, a weighted kappa gives partial credit for near misses.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Does reflexive thematic analysis need kappa?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Usually not. Braun and Clarke argue that inter-rater agreement does not fit reflexive thematic analysis, where the researcher's interpretation is the point. Kappa fits coding reliability and codebook approaches. See <a href="/thematic-analysis-explained/">thematic analysis explained</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/thematic-analysis-explained/">Thematic analysis explained</a> · <a href="/which-statistical-test/">Which statistical test should I use?</a></p>
+<!-- /wp:paragraph -->

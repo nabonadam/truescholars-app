@@ -1,0 +1,130 @@
+<!-- wp:paragraph -->
+<p>You measured the same people several times: before an intervention, during it and after it. A one-way ANOVA would treat those as separate groups and throw away the most useful thing about your design, that each person is compared with themselves. Repeated-measures ANOVA keeps it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains repeated-measures ANOVA, the sphericity assumption that trips people up, which correction to report, a worked example, and the APA write-up.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#when" style="color:#0f3d2a">When to use it</a></li><li><a href="#sphericity" style="color:#0f3d2a">Sphericity and the corrections</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#pairs" style="color:#0f3d2a">Which pairs differ?</a></li><li><a href="#apa" style="color:#0f3d2a">Reporting it in APA style</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"when"} -->
+<h2 class="wp-block-heading" id="when">When to use it</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a one-way repeated-measures ANOVA when you have <strong>one numeric outcome measured three or more times on the same people</strong>. With only two time points, a paired t-test gives the same answer. With ratings or strongly skewed scores, use the Friedman test instead.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Because each person acts as their own control, differences between people are removed from the error term. That usually makes the test much more powerful than comparing separate groups.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"sphericity"} -->
+<h2 class="wp-block-heading" id="sphericity">Sphericity and the corrections</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Sphericity means the variance of the differences between every pair of time points is about the same. When it fails, the F test gives too many false positives. <strong>Mauchly's test</strong> checks it: a significant result (<em>p</em> &lt; .05) means sphericity is violated.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|sphericity|Decision path for sphericity: Mauchly's test, then Greenhouse-Geisser or Huynh-Feldt|A common rule: Greenhouse-Geisser when epsilon is below .75, Huynh-Feldt when it is above.}}
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>If Mauchly's test is not significant, report the standard result.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>If it is significant, report a corrected result. The corrections shrink the degrees of freedom by a factor called epsilon (ε).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Greenhouse-Geisser</strong> is more conservative. A widely used rule (Girden, 1992) is to use it when ε is below .75, and <strong>Huynh-Feldt</strong> when ε is above .75.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Thirty-six students rated their exam anxiety (higher is more anxious) at week 1, week 4 and week 8 of a study skills programme.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Time</th><th>M</th><th>SD</th></tr></thead><tbody><tr><td>Week 1</td><td>24.42</td><td>5.07</td></tr><tr><td>Week 4</td><td>20.69</td><td>5.58</td></tr><tr><td>Week 8</td><td>19.47</td><td>8.03</td></tr></tbody></table><figcaption class="wp-element-caption">Simulated example, analysed in the Statistics Assistant.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Mauchly's test was significant, <em>W</em> = .74, χ²(2) = 10.36, <em>p</em> = .006, so sphericity was violated. Greenhouse-Geisser ε was .79, above .75, so the Huynh-Feldt correction (ε = .82) applies. Anxiety changed significantly over time, <em>F</em>(1.65, 57.63) = 21.56, <em>p</em> &lt; .001, partial η² = .38, a large effect.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"pairs"} -->
+<h2 class="wp-block-heading" id="pairs">Which pairs differ?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Comparison</th><th>Mean change</th><th>Bonferroni p</th></tr></thead><tbody><tr><td>Week 1 to week 4</td><td>−3.72</td><td>&lt; .001</td></tr><tr><td>Week 1 to week 8</td><td>−4.94</td><td>&lt; .001</td></tr><tr><td>Week 4 to week 8</td><td>−1.22</td><td>.412</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>So anxiety fell sharply in the first four weeks and then levelled off. That shape is often more interesting than the overall F, so put it in your discussion.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Reporting it in APA style</h2>
+<!-- /wp:heading -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>A repeated-measures ANOVA showed that exam anxiety changed across the programme. Mauchly's test indicated a violation of sphericity, χ²(2) = 10.36, <em>p</em> = .006, so Huynh-Feldt corrected degrees of freedom are reported (ε = .82). Anxiety differed significantly across time points, <em>F</em>(1.65, 57.63) = 21.56, <em>p</em> &lt; .001, partial η² = .38. Bonferroni-adjusted comparisons showed that anxiety fell from week 1 (<em>M</em> = 24.42, <em>SD</em> = 5.07) to week 4 (<em>M</em> = 20.69, <em>SD</em> = 5.58), <em>p</em> &lt; .001, with no further significant change by week 8 (<em>M</em> = 19.47, <em>SD</em> = 8.03), <em>p</em> = .412.</p>
+<!-- /wp:paragraph --><cite>Example APA 7 write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Run it in one line</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep one column per time point (wide format). In the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a>, ask "did anxiety change across the three time points?" or type:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>rmanova anx_wk1 anx_wk4 anx_wk8</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Mauchly's test, both corrections, partial eta squared and Bonferroni pairwise comparisons are included, and it tells you which result to report. For the non-parametric version, use <code>friedman anx_wk1 anx_wk4 anx_wk8</code>. In SPSS, the route is Analyze, General Linear Model, Repeated Measures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What if some people missed a time point?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Classic repeated-measures ANOVA drops anyone with a missing time point. If that loses many people, a mixed (multilevel) model uses all available data instead.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I add a between-subjects group, such as treatment and control?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes, that is a mixed ANOVA. The key result is then the group by time interaction: did the two groups change differently?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/which-statistical-test/">Which statistical test should I use?</a> · <a href="/tukey-post-hoc-test/">Tukey's post hoc test</a></p>
+<!-- /wp:paragraph -->

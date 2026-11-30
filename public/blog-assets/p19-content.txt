@@ -1,0 +1,112 @@
+<!-- wp:paragraph -->
+<p>Your ANOVA came back significant. Good news, but it only tells you that <em>at least one</em> group differs. Your supervisor, and your reader, will want to know which ones. That is the job of a post hoc test, and Tukey's HSD is the one most people reach for.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains what Tukey's test does, when to use it instead of Bonferroni or Games-Howell, how to read the output with a real worked example, and how to write it up in APA style.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What a post hoc test is for</a></li><li><a href="#how" style="color:#0f3d2a">How Tukey's HSD works</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#which" style="color:#0f3d2a">Tukey, Bonferroni or Games-Howell?</a></li><li><a href="#apa" style="color:#0f3d2a">Reporting it in APA style</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What a post hoc test is for</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>With five groups there are ten possible pairs. Running ten separate t-tests at p &lt; .05 would give you about a 40 percent chance of at least one false positive. Post hoc tests compare every pair while keeping the overall false positive rate at 5 percent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"how"} -->
+<h2 class="wp-block-heading" id="how">How Tukey's HSD works</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>HSD stands for Honestly Significant Difference. Tukey's test uses the studentized range distribution, which is built for comparing the largest and smallest of several means. It uses the pooled variance from the ANOVA, so it assumes the groups have similar spread, and it is designed for exactly the situation of comparing all pairs. That is why it is usually a little less strict than Bonferroni and finds real differences more often.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>We compared a well-being score (0 to 100) across five regions in a household survey of 591 people. The one-way ANOVA was significant, <em>F</em>(4, 586) = 10.43, <em>p</em> &lt; .001, η² = .07. Levene's test showed similar spread across regions (<em>p</em> = .612), so Tukey's test is appropriate.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|compare|Tukey and Bonferroni adjusted p-values for ten pairwise comparisons|Same data, two corrections. Tukey finds one more difference than Bonferroni.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Comparison</th><th>Mean difference</th><th>Tukey p</th><th>Bonferroni p</th></tr></thead><tbody><tr><td>Greater Accra vs Northern</td><td>8.72</td><td>&lt; .001</td><td>&lt; .001</td></tr><tr><td>Greater Accra vs Upper East</td><td>10.33</td><td>&lt; .001</td><td>&lt; .001</td></tr><tr><td>Greater Accra vs Volta</td><td>9.58</td><td>&lt; .001</td><td>&lt; .001</td></tr><tr><td>Ashanti vs Upper East</td><td>6.28</td><td>.019</td><td>.022</td></tr><tr><td>Ashanti vs Volta</td><td>5.53</td><td>.041</td><td>.052</td></tr><tr><td>Ashanti vs Northern</td><td>4.67</td><td>.071</td><td>.094</td></tr><tr><td>Greater Accra vs Ashanti</td><td>4.04</td><td>.143</td><td>.212</td></tr><tr><td>Northern, Upper East and Volta (each pair)</td><td>0.75 to 1.61</td><td>.94 to .997</td><td>1.00</td></tr></tbody></table><figcaption class="wp-element-caption">Data from the sample survey in the Statistics Assistant.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Look at Ashanti vs Volta. Tukey says the difference is significant (<em>p</em> = .041); Bonferroni says it is not (<em>p</em> = .052). Neither is wrong. Bonferroni is more conservative, so with many pairs it misses more real differences. This is exactly why you should choose your post hoc test before you see the results, and report which one you used.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"which"} -->
+<h2 class="wp-block-heading" id="which">Tukey, Bonferroni or Games-Howell?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Test</th><th>Use when</th></tr></thead><tbody><tr><td>Tukey HSD</td><td>You compare all pairs and group variances are similar. The usual default.</td></tr><tr><td>Bonferroni</td><td>You only test a few planned comparisons, not every pair.</td></tr><tr><td>Games-Howell</td><td>Group variances or sizes differ a lot (Levene's test significant).</td></tr><tr><td>Scheffé</td><td>You test complex comparisons, such as one group against the average of two others.</td></tr><tr><td>Dunn</td><td>After a Kruskal-Wallis test, the non-parametric version.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Reporting it in APA style</h2>
+<!-- /wp:heading -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>A one-way ANOVA showed that well-being differed across regions, <em>F</em>(4, 586) = 10.43, <em>p</em> &lt; .001, η² = .07. Tukey HSD comparisons showed that Greater Accra (<em>M</em> = 63.23, <em>SD</em> = 15.18) scored higher than Northern (<em>M</em> = 54.51), Upper East (<em>M</em> = 52.90) and Volta (<em>M</em> = 53.65), all <em>p</em>s &lt; .001. Ashanti (<em>M</em> = 59.19) scored higher than Upper East (<em>p</em> = .019) and Volta (<em>p</em> = .041). No other pairs differed significantly.</p>
+<!-- /wp:paragraph --><cite>Example APA 7 write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Run it in one line</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> ask "which regions differ on well-being?" or type:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>oneway wellbeing region, tabulate tukey</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Levene's and Bartlett's tests, eta squared and omega squared are added automatically. If variances differ, it tells you to switch to <code>gameshowell</code>. In SPSS, Tukey is under Analyze, Compare Means, One-Way ANOVA, then the Post Hoc button. Not sure ANOVA is the right test? Try <a href="https://app.thetruescholars.com/tools/stats/which-test">the test finder</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do I need a significant ANOVA before running Tukey?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Traditionally yes, and most supervisors expect it. Strictly, Tukey controls the error rate on its own, but reporting post hoc tests after a non-significant ANOVA usually raises questions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Does Tukey work with unequal group sizes?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes, using the Tukey-Kramer adjustment, which is what most software applies automatically. If sizes and variances both differ a lot, use Games-Howell.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/one-way-anova-guide/">One-way ANOVA guide</a> · <a href="/which-statistical-test/">Which statistical test should I use?</a></p>
+<!-- /wp:paragraph -->
