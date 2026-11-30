@@ -1,0 +1,212 @@
+<!-- wp:paragraph -->
+<p>You have three or more groups and one numeric outcome. Maybe exam scores under three teaching methods, satisfaction across four branches, or blood pressure across dosage levels. Your supervisor says "just run an ANOVA," and suddenly you are staring at an SPSS output with five tables, two of which you do not understand.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains the one-way ANOVA in plain English, walks through a complete worked example, shows you exactly which numbers matter, and gives you a sentence you can adapt for your results section. You will also see how to run the same test in a couple of lines without clicking through menus.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What a one-way ANOVA actually tests</a></li><li><a href="#assumptions" style="color:#0f3d2a">Check the assumptions first</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#output" style="color:#0f3d2a">Reading the output, line by line</a></li><li><a href="#posthoc" style="color:#0f3d2a">Post hoc tests: which groups differ?</a></li><li><a href="#apa" style="color:#0f3d2a">Reporting it in APA style</a></li><li><a href="#run" style="color:#0f3d2a">Running it without fighting SPSS</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What a one-way ANOVA actually tests</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A one-way analysis of variance asks a single question: <strong>are the means of these groups all equal, or is at least one different?</strong> "One-way" means you have one grouping variable (the factor), such as teaching method. The outcome must be continuous, such as a score or a measurement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The clever part is how it answers. ANOVA compares two kinds of variation. <em>Between-group</em> variation is how far the group means sit from each other. <em>Within-group</em> variation is how much individuals differ inside each group. If the groups differ much more than people within groups do, the ratio between them, the F statistic, gets large.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|fratio|Diagram showing between-group and within-group variation and the F ratio|F is a signal to noise ratio: differences between groups divided by the scatter within them.}}
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Why not just run several t-tests?</strong> With three groups you would need three t-tests, and every extra test raises the chance of a false positive. At a .05 level, three tests push your overall error rate toward roughly 14 percent. ANOVA tests everything at once and keeps that rate at 5 percent.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"assumptions"} -->
+<h2 class="wp-block-heading" id="assumptions">Check the assumptions first</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Assumption</th><th>What it means</th><th>How to check</th><th>If it fails</th></tr></thead><tbody><tr><td>Independence</td><td>Each person appears in one group only and does not influence others</td><td>Study design</td><td>Use a repeated measures or multilevel model</td></tr><tr><td>Roughly normal residuals</td><td>Scores within each group are not wildly skewed</td><td>Histograms, Q-Q plots, Shapiro-Wilk</td><td>With 30 or more per group ANOVA is fairly robust; otherwise use Kruskal-Wallis</td></tr><tr><td>Equal variances</td><td>Groups have similar spread</td><td>Levene's test or Bartlett's test, or compare standard deviations</td><td>Use Welch's ANOVA with Games-Howell post hoc tests</td></tr></tbody></table><figcaption class="wp-element-caption">The three assumptions, and what to do when one does not hold.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>A practical rule: if the largest group standard deviation is less than about twice the smallest, and group sizes are similar, the standard ANOVA usually behaves well. The <a href="https://statistics.laerd.com/statistical-guides/one-way-anova-statistical-guide.php" target="_blank" rel="noopener">Laerd Statistics guide</a> has more detail on each assumption.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A lecturer tests three ways of teaching an introductory statistics unit, with 30 students in each: traditional lectures, a flipped classroom, and lectures plus weekly quizzes. The outcome is the final exam score out of 100.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Method</th><th>n</th><th>Mean</th><th>SD</th></tr></thead><tbody><tr><td>Lecture</td><td>30</td><td>62.3</td><td>6.1</td></tr><tr><td>Flipped</td><td>30</td><td>66.3</td><td>6.5</td></tr><tr><td>Lecture + quizzes</td><td>30</td><td>68.0</td><td>6.5</td></tr></tbody></table><figcaption class="wp-element-caption">Descriptive statistics for the example.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>The quiz group did best and the lecture group worst. But is a gap of about six points bigger than you would expect by chance, given how much students differ within each group? That is exactly what ANOVA tells you.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"output"} -->
+<h2 class="wp-block-heading" id="output">Reading the output, line by line</h2>
+<!-- /wp:heading -->
+
+{{FIG|output|Annotated one-way ANOVA table highlighting F, degrees of freedom, p value and eta squared|The four numbers you actually need are F, both degrees of freedom, p, and an effect size.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p</th></tr></thead><tbody><tr><td>Between groups</td><td>513.8</td><td>2</td><td>256.9</td><td>6.32</td><td>.003</td></tr><tr><td>Within groups</td><td>3534.8</td><td>87</td><td>40.6</td><td></td><td></td></tr><tr><td>Total</td><td>4048.6</td><td>89</td><td></td><td></td><td></td></tr></tbody></table><figcaption class="wp-element-caption">The ANOVA table for the example.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>SS (sum of squares)</strong> splits the total variation into the part explained by group and the part left over.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>df (degrees of freedom).</strong> Between groups is the number of groups minus one (3 - 1 = 2). Within groups is the number of people minus the number of groups (90 - 3 = 87).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>MS (mean square)</strong> is SS divided by df. It is the average variation per degree of freedom.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>F</strong> is MS between divided by MS within: 256.9 / 40.6 = 6.32. Group differences are about six times bigger than the background noise.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>p = .003.</strong> If the three methods truly produced the same average score, a result this large would happen about 3 times in 1,000. Below .05, so we reject the idea that all means are equal.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do not skip the effect size</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A p value tells you whether there is a difference, not how big it is. For ANOVA the usual effect size is <strong>eta squared</strong>: SS between divided by SS total. Here 513.8 / 4048.6 = .13, meaning teaching method explains about 13 percent of the variation in exam scores. By <a href="https://doi.org/10.4324/9780203771587" target="_blank" rel="noopener">Cohen's</a> common benchmarks (.01 small, .06 medium, .14 large), that is a medium to large effect.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"posthoc"} -->
+<h2 class="wp-block-heading" id="posthoc">Post hoc tests: which groups differ?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A significant F only says that <em>at least one</em> mean differs. To find out which, you run post hoc comparisons, which test each pair while adjusting for the fact that you are making several comparisons.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Comparison</th><th>Difference</th><th>Bonferroni p</th><th>Verdict</th></tr></thead><tbody><tr><td>Quizzes vs Lecture</td><td>5.7</td><td>0.003</td><td>Significant</td></tr><tr><td>Flipped vs Lecture</td><td>4.0</td><td>0.051</td><td>Not quite significant</td></tr><tr><td>Quizzes vs Flipped</td><td>1.7</td><td>0.914</td><td>No difference</td></tr></tbody></table><figcaption class="wp-element-caption">Bonferroni adjusted pairwise comparisons for the example.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>So the clear finding is that adding weekly quizzes beat traditional lectures. The flipped classroom sits in between and its advantage over lectures is borderline. Notice how much more useful this is than "the ANOVA was significant."</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Which post hoc test should you choose?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Tukey's HSD</strong> is the common default when group sizes are similar and you want all pairwise comparisons. In our example Tukey gives p = .045 for Flipped vs Lecture, slightly less strict than Bonferroni.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Bonferroni</strong> is simple and conservative, and a good choice when you only care about a few comparisons.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Scheffé</strong> is the most conservative and suits complex comparisons.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Games-Howell</strong> is the one to use when variances are unequal.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Be honest about borderline results.</strong> A p of .051 is not "almost significant evidence." Report the number, the effect size and the confidence interval, and let the reader see the uncertainty.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Reporting it in APA style</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Here is a results paragraph you can adapt:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>A one-way ANOVA showed that exam scores differed by teaching method, <em>F</em>(2, 87) = 6.32, <em>p</em> = .003, η² = .13. Bonferroni-adjusted comparisons indicated that students taught with weekly quizzes (<em>M</em> = 68.0, <em>SD</em> = 6.5) scored higher than those taught with lectures alone (<em>M</em> = 62.3, <em>SD</em> = 6.1), <em>p</em> = .003. The flipped classroom group (<em>M</em> = 66.3, <em>SD</em> = 6.5) did not differ significantly from either the lecture group (<em>p</em> = .051) or the quiz group (<em>p</em> = .914).</p>
+<!-- /wp:paragraph --><cite>Example APA 7 write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Note the format: F with both degrees of freedom in brackets, the exact p value to three decimals (write <em>p</em> &lt; .001 when it is smaller), an effect size, and the means and standard deviations for each group.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Running it without fighting SPSS</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In SPSS the route is Analyze, Compare Means, One-Way ANOVA, then the Post Hoc button and the Options button for descriptives and the homogeneity test. It works, but it is a lot of clicking and the output still needs translating.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> you can type the request in plain English, such as "compare exam scores across teaching methods with Bonferroni comparisons," or use Stata style syntax directly:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>oneway score method, tabulate bonferroni</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>You get the ANOVA table, Bartlett's test for equal variances, the group means and the pairwise comparisons, plus a plain language explanation and an APA formatted table you can paste into Word. If the assumptions look shaky, ask for a Kruskal-Wallis test instead with <code>kwallis score, by(method)</code>. Free alternatives such as <a href="https://www.jamovi.org/" target="_blank" rel="noopener">jamovi</a> and <a href="https://jasp-stats.org/" target="_blank" rel="noopener">JASP</a> also handle ANOVA well if you prefer point and click.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What is the difference between one-way and two-way ANOVA?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>One-way has one grouping factor. Two-way has two, such as teaching method and gender, and also tests whether they interact.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I use ANOVA with only two groups?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You can, and the result matches an independent t-test (F equals t squared). Most people simply report the t-test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What if my groups are very different sizes?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Unequal sizes are fine on their own, but they make the test more sensitive to unequal variances. Check Levene's test and consider Welch's ANOVA.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">My ANOVA is significant but no post hoc test is. What now?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It happens, especially with conservative corrections. The overall effect may be spread across groups rather than driven by one pair. Report both results honestly and look at the effect sizes and confidence intervals.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/what-is-spss/">What is SPSS, and do you still need it?</a></p>
+<!-- /wp:paragraph -->

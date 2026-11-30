@@ -1,0 +1,160 @@
+<!-- wp:paragraph -->
+<p>If you have searched for AI research tools lately, you have probably seen the same names over and over: Research Rabbit, Elicit, Consensus, Covidence, Rayyan and many more. They all promise to make literature reviews faster. The honest truth is that they are good at <em>different stages</em> of a review, and the smartest approach is usually to combine two or three rather than hunt for one perfect tool.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide compares Research Rabbit, Elicit and The True Scholars by what each one is actually for, so you can pick the right tool for the stage you are at. Yes, The True Scholars is our product. We will be clear about where the others do a better job.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#short" style="color:#0f3d2a">The short answer</a></li><li><a href="#stages" style="color:#0f3d2a">The stages of a review</a></li><li><a href="#rr" style="color:#0f3d2a">Research Rabbit: discovery by connection</a></li><li><a href="#elicit" style="color:#0f3d2a">Elicit: search, screen and extract</a></li><li><a href="#ts" style="color:#0f3d2a">The True Scholars: from your papers to a sourced draft</a></li><li><a href="#table" style="color:#0f3d2a">Side by side</a></li><li><a href="#combine" style="color:#0f3d2a">Three ways to combine them</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"short"} -->
+<h2 class="wp-block-heading" id="short">The short answer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Use Research Rabbit</strong> to discover papers by following citation networks and seeing how a field connects.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Use Elicit</strong> to search for papers by question, screen them and pull structured data out of many studies into a table.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Use The True Scholars</strong> when you have your set of papers and need to read them closely, synthesise them by theme and write a review where every sentence is tied to a page you can check.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"stages"} -->
+<h2 class="wp-block-heading" id="stages">The stages of a review</h2>
+<!-- /wp:heading -->
+
+{{FIG|stages|Where Research Rabbit, Elicit and The True Scholars fit across the stages of a literature review|Each tool is strongest at a different stage. Overlap exists, but the centre of gravity differs.}}
+
+<!-- wp:paragraph -->
+<p>Most literature reviews move through roughly the same stages: discover, screen, read and extract, synthesise, and write. Tools built for discovery tend to be weak at writing, and tools built for writing assume you already have your papers. Knowing where you are tells you what you need.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"rr"} -->
+<h2 class="wp-block-heading" id="rr">Research Rabbit: discovery by connection</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://www.researchrabbit.ai/" target="_blank" rel="noopener">Research Rabbit</a> starts from papers you already know, often called seed papers, and shows you what is connected to them: papers they cite, papers that cite them, similar work and the authors behind them. It displays these as visual networks, which makes it easy to spot clusters, key authors and work you missed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Strengths:</strong> excellent for snowballing, very visual, quick to learn, and a generous free tier. <strong>Limits:</strong> it helps you find papers rather than read or synthesise them. Independent price trackers in 2026 list a free plan with limits on seed papers and projects and a paid RR+ tier at roughly US$10 to US$12.50 a month. Check the current pricing on its site.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Best for:</em> the early stage, when you have a few key papers and want to map the field around them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"elicit"} -->
+<h2 class="wp-block-heading" id="elicit">Elicit: search, screen and extract</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://elicit.com/" target="_blank" rel="noopener">Elicit</a> lets you ask a research question in plain language and finds relevant papers from large scholarly indexes. Its standout feature is structured extraction: it can pull details such as sample size, methods and outcomes from many papers into a table you can sort and check. It also supports more systematic workflows for screening and reporting.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Strengths:</strong> question-led searching, fast extraction across many papers, useful for evidence synthesis and systematic style reviews. <strong>Limits:</strong> the free tier is limited, the extractions still need checking, and the higher plans can be expensive for an individual student. It is strongest on empirical studies with clear methods sections.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Best for:</em> finding papers by question and building an evidence table across many studies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"ts"} -->
+<h2 class="wp-block-heading" id="ts">The True Scholars: from your papers to a sourced draft</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> is built for the stage where most students get stuck: you have a pile of PDFs and need to turn them into a coherent, defensible review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Your papers, or an expert's.</strong> Upload the PDFs you have, or ask a vetted expert to find the literature for your question. Every paper is checked against Crossref.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Read in full.</strong> Each paper is read in full, and every extracted point is tied to a quote and page you can open and check.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Synthesis.</strong> Themes across papers, where they agree, where they contradict and where the gaps are.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Writing.</strong> An outline you approve, then concise, idea-led paragraphs where every sentence shows its sources and anything unsupported is flagged.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p><strong>Limits:</strong> it does not try to be a discovery engine like Research Rabbit, and it is not a full systematic review manager for dual screening with large teams. Tools such as <a href="https://www.covidence.org/" target="_blank" rel="noopener">Covidence</a> and <a href="https://www.rayyan.ai/" target="_blank" rel="noopener">Rayyan</a> are designed for that.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|trail|How a sentence in the draft links back to a quote and page in the source paper|The trail from sentence to source is the core idea.}}
+
+<!-- wp:heading {"anchor":"table"} -->
+<h2 class="wp-block-heading" id="table">Side by side</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th></th><th>Research Rabbit</th><th>Elicit</th><th>The True Scholars</th></tr></thead><tbody><tr><td>Main job</td><td>Discover connected papers</td><td>Search by question, extract data</td><td>Read, synthesise and write from your papers</td></tr><tr><td>Starting point</td><td>Seed papers</td><td>A research question</td><td>Your PDFs, or expert retrieval</td></tr><tr><td>Synthesis</td><td>No</td><td>Tables across studies</td><td>Themes, agreement, contradiction, gaps</td></tr><tr><td>Writing</td><td>No</td><td>Limited summaries and reports</td><td>Outline and paragraphs with sources on every sentence</td></tr><tr><td>Source checking</td><td>Links to records</td><td>Links to papers and quotes</td><td>Crossref check plus quote and page for each point</td></tr><tr><td>Free option</td><td>Free plan</td><td>Free Basic plan</td><td>Free trial, no card</td></tr></tbody></table><figcaption class="wp-element-caption">Features and plans change often. Check each tool's own site for current details.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"combine"} -->
+<h2 class="wp-block-heading" id="combine">Three ways to combine them</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>For a thesis chapter:</strong> map the field with Research Rabbit, collect the papers in Zotero, then read, synthesise and draft in The True Scholars.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>For an evidence-heavy review:</strong> search and extract with Elicit, then use The True Scholars to synthesise the themes and draft the narrative with every claim sourced.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>For a formal systematic review:</strong> run screening in Covidence or Rayyan with a second reviewer, then use the extraction and drafting tools for the synthesis and write-up.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Whatever you use,</strong> keep a record of your searches, your inclusion decisions and how you checked AI output. It protects you in a viva and makes your methods section easy to write. Our guide on <a href="/ai-literature-review/">using AI for a literature review without losing your sources</a> goes deeper.</div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is Research Rabbit still free?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It has a free plan, and has added a paid tier with extra features. Check its site for the current limits.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is Elicit better than ChatGPT for literature reviews?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For finding papers, yes, because it searches real scholarly records rather than answering from memory, which greatly reduces invented references. You still need to check what it extracts.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do I need all three tools?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No. Pick based on where you are stuck. If finding papers is the problem, start with a discovery tool. If you have the papers but cannot turn them into a review, start with a synthesis and writing tool.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/ai-literature-review/">How to use AI for a literature review without losing your sources</a></p>
+<!-- /wp:paragraph -->

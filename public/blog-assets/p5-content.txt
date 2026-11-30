@@ -1,0 +1,164 @@
+<!-- wp:paragraph -->
+<p>AI can genuinely speed up a literature review. It can help you find papers you would have missed, summarise long articles, spot patterns across dozens of studies and get a first draft onto the page. It can also invent references, misquote findings and blur the line between what a paper said and what the AI assumed. Anyone who has asked a chatbot for "ten sources on X" and then tried to find them knows the feeling.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide is about getting the speed without losing the trail. The goal is simple: at the end, you should be able to point to the exact paper, and ideally the exact page, behind every sentence in your review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#risk" style="color:#0f3d2a">The real risk: losing the link to the source</a></li><li><a href="#stages" style="color:#0f3d2a">Where AI helps at each stage</a></li><li><a href="#workflow" style="color:#0f3d2a">A safe workflow, step by step</a></li><li><a href="#prompts" style="color:#0f3d2a">Prompts that keep you honest</a></li><li><a href="#check" style="color:#0f3d2a">How to check AI output quickly</a></li><li><a href="#disclose" style="color:#0f3d2a">What to disclose</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"risk"} -->
+<h2 class="wp-block-heading" id="risk">The real risk: losing the link to the source</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The most famous problem is fabricated citations. In a study published in <em>Scientific Reports</em>, <a href="https://doi.org/10.1038/s41598-023-41032-5" target="_blank" rel="noopener">Walters and Wilder (2023)</a> asked ChatGPT to write short literature reviews on 42 topics and checked all 636 references. 55 percent of the GPT-3.5 citations and 18 percent of the GPT-4 citations did not exist. Even among the real ones, many had errors in authors, dates, titles or page numbers.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|fabricated|Chart showing the share of fabricated citations from GPT-3.5 and GPT-4|Data from Walters and Wilder (2023), Scientific Reports 13, 14045.}}
+
+<!-- wp:paragraph -->
+<p>Models have improved since then, and tools that search real databases do much better than a chatbot working from memory. But fake references are only the visible part of the problem. The quieter risk is <strong>drift</strong>: a summary that slightly overstates a finding, merges two studies, or presents a claim from the introduction as if it were a result. Those errors do not jump out, and they end up in your thesis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>The rule that solves most problems:</strong> never let a sentence into your review unless you can trace it to a real paper you have opened. AI can help you get there faster, but the trace has to exist.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"stages"} -->
+<h2 class="wp-block-heading" id="stages">Where AI helps at each stage</h2>
+<!-- /wp:heading -->
+
+{{FIG|stages|The stages of a literature review and where AI helps or needs care|Use AI where it saves time, keep your own judgement where it matters most.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Stage</th><th>Where AI helps</th><th>Where to be careful</th></tr></thead><tbody><tr><td>Scoping the question</td><td>Brainstorming search terms, synonyms and related concepts</td><td>AI does not know your field's debates as well as your supervisor</td></tr><tr><td>Searching</td><td>Tools that search real databases and suggest related papers</td><td>Chatbots answering from memory, which can invent sources</td></tr><tr><td>Screening</td><td>Sorting titles and abstracts against your criteria</td><td>Always keep the decision and the reason for each exclusion</td></tr><tr><td>Reading and extracting</td><td>Summaries, pulling out methods, samples and findings into a table</td><td>Check every extracted number against the paper</td></tr><tr><td>Synthesis</td><td>Spotting agreement, contradiction and gaps across papers</td><td>The argument and the interpretation should be yours</td></tr><tr><td>Writing</td><td>Outlines, rephrasing, tightening paragraphs</td><td>Every claim needs a citation you have checked</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"workflow"} -->
+<h2 class="wp-block-heading" id="workflow">A safe workflow, step by step</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Write your question and criteria first.</strong> What is in and out, by date, population, method and language. This keeps both you and the AI focused.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Search real databases.</strong> Use Google Scholar, Scopus, Web of Science, PubMed or your field's database, plus discovery tools that build on real records. Save results in a reference manager such as <a href="https://www.zotero.org/" target="_blank" rel="noopener">Zotero</a>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Get the full texts.</strong> AI working from abstracts alone misses limitations, sample details and nuance.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Extract into a table.</strong> For each paper record the citation, aim, design, sample, key findings with page numbers, and limitations. AI can draft this, you verify it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Synthesise by theme, not by paper.</strong> Group findings into themes and note where studies agree, where they conflict and why. Weak reviews summarise one paper per paragraph. Strong ones compare.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Draft with sources attached.</strong> Write each paragraph with its citations in place from the start, not added afterwards.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Verify before you submit.</strong> Check every reference exists, using its DOI, and spot check claims against the pages they came from.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"prompts"} -->
+<h2 class="wp-block-heading" id="prompts">Prompts that keep you honest</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If you use a general AI assistant, how you ask matters a lot. Give it the papers rather than asking it to recall them, and ask it to show its evidence:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>Using only the attached papers, list each paper's main finding.
+For every finding, quote the sentence it comes from and give the page.
+If a paper does not address the question, say so. Do not add other sources.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>Compare these five studies on [topic]. Where do they agree, where do
+they disagree, and what might explain the differences (sample, method,
+context)? Cite the paper and page for each point.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Avoid prompts like "give me sources on" in a tool that cannot search. That is exactly how invented references are born.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"check"} -->
+<h2 class="wp-block-heading" id="check">How to check AI output quickly</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Check the DOI.</strong> Paste it into <a href="https://www.crossref.org/" target="_blank" rel="noopener">Crossref</a> or doi.org. If it does not resolve, or resolves to a different paper, treat the reference as fake.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Check the claim, not just the paper.</strong> Real paper, wrong claim is the harder error to spot. Open the page and find the sentence.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Watch for vague attributions</strong> such as "research shows" or "studies suggest" with no specific citation.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Watch for too-perfect support.</strong> If every source agrees neatly with your argument, the AI may be smoothing over real disagreement.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Spot check numbers.</strong> Sample sizes, percentages and effect sizes are where errors hide.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"tool"} -->
+<h2 class="wp-block-heading" id="tool">A tool built around the trail</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>We built the <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> at The True Scholars around this exact problem. You upload the PDFs you already have, or ask a vetted expert to find the literature for your question. Every paper is checked against Crossref. Each paper is read in full, and every point it extracts is tied to a quote and page you can open and check. It then maps themes across papers, including where they agree and contradict, gives you an outline to approve, and drafts concise paragraphs where every sentence shows its sources and anything unsupported is flagged rather than hidden.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>It does not replace your judgement. It keeps the evidence visible so your judgement has something solid to work with.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"disclose"} -->
+<h2 class="wp-block-heading" id="disclose">What to disclose</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Policies differ by university and journal, so check yours first. Many follow principles like those of <a href="https://publicationethics.org/cope-position-statements/ai-author" target="_blank" rel="noopener">COPE</a>: AI tools cannot be authors, and you remain responsible for everything in your work. Good practice is a short statement saying which tool you used, for what (for example, screening or summarising), and how you checked the output. Keeping your extraction table and prompts makes this easy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is it cheating to use AI for a literature review?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Using AI as a research assistant is increasingly accepted when disclosed and when you do the thinking. Submitting AI writing as your own, or citing sources you have not read, is a different matter. Your institution's policy is the final word.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can AI write my literature review for me?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It can produce text that looks like one. But a good review is an argument about a field, and examiners can tell when that argument is missing. Use AI to speed up finding, reading and organising, and keep the synthesis yours.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Which AI tools are best for finding papers?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Tools that search real indexes are far safer than chatbots answering from memory. We compare some popular options in <a href="/research-rabbit-vs-elicit/">Research Rabbit vs Elicit vs The True Scholars</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/research-rabbit-vs-elicit/">Research Rabbit vs Elicit vs The True Scholars</a></p>
+<!-- /wp:paragraph -->

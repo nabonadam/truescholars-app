@@ -1,0 +1,212 @@
+<!-- wp:paragraph -->
+<p>NVivo has been the default qualitative analysis software for a long time. Your supervisor probably used it, your methods textbook probably shows screenshots of it, and your university may even pay for a licence. So why are so many people searching for alternatives?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The reasons are usually the same three. It costs a lot if your institution doesn't cover it. It takes real time to learn. And if you are on a Mac, you may find that some features you read about are only in the Windows version. If any of that sounds familiar, this guide walks through the realistic options in 2026, what each one is good at, what it costs, and how to pick one without wasting a week.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#why" style="color:#0f3d2a">Why people look beyond NVivo</a></li><li><a href="#compare" style="color:#0f3d2a">The quick comparison</a></li><li><a href="#features" style="color:#0f3d2a">Features that actually matter</a></li><li><a href="#heavyweights" style="color:#0f3d2a">Desktop heavyweights: ATLAS.ti and MAXQDA</a></li><li><a href="#browser" style="color:#0f3d2a">Browser based options</a></li><li><a href="#free" style="color:#0f3d2a">Free and open source tools</a></li><li><a href="#ai" style="color:#0f3d2a">AI assisted alternatives</a></li><li><a href="#choose" style="color:#0f3d2a">How to choose in five minutes</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"why"} -->
+<h2 class="wp-block-heading" id="why">Why people look beyond NVivo</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>NVivo is genuinely powerful software. It handles text, audio, video, survey data and social media, has strong query tools, and is <a href="https://lumivero.com/products/nvivo/" target="_blank" rel="noopener">the most cited qualitative analysis package</a> in published research. None of that is in question. The friction usually comes from somewhere else:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Price.</strong> At the time of writing, a 12 month student licence lists at around US$118 to US$130, and academic or commercial seats cost several hundred dollars a year or more, with add ons such as the AI Assistant and transcription sold separately. If your university doesn't provide it, that adds up quickly.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Learning curve.</strong> NVivo can do a lot, which also means there is a lot to learn before you feel fast in it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Mac differences.</strong> University IT guides, such as <a href="https://www.bu.edu/tech/?p=62057" target="_blank" rel="noopener">Boston University's</a>, note that NVivo for Mac does not have every feature of the Windows version, and that moving projects between the two can lose data.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Market changes.</strong> Lumivero, which owns NVivo, has also acquired ATLAS.ti, and <a href="https://www.quirkos.com/blog/post/comparing-costs-of-qualitative-analysis-software-in-2026/" target="_blank" rel="noopener">an independent comparison of 2026 prices</a> found that prices across the big packages have risen sharply in recent years.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"compare"} -->
+<h2 class="wp-block-heading" id="compare">The quick comparison</h2>
+<!-- /wp:heading -->
+
+{{FIG|compare|Comparison of NVivo alternatives by price, platform and best use|Prices are approximate list prices seen in 2026 and change often. Always check the vendor's own page before you buy.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Tool</th><th>Runs on</th><th>Rough cost</th><th>Best for</th></tr></thead><tbody><tr><td>NVivo</td><td>Windows, Mac</td><td>Student about $118 to $130 a year; more for academic seats</td><td>Large or mixed media projects, teams with institutional licences</td></tr><tr><td>ATLAS.ti</td><td>Windows, Mac, web</td><td>Student about $130 a year; web only plans monthly</td><td>Visual thinkers, network views, flexible licensing</td></tr><tr><td>MAXQDA</td><td>Windows, Mac</td><td>Student and academic tiers, often time limited</td><td>Mixed methods, polished interface, strong teaching resources</td></tr><tr><td>Dedoose</td><td>Web browser</td><td>About $13 to $18 per active month</td><td>Short projects, teams, mixed methods on a budget</td></tr><tr><td>Taguette</td><td>Web, Windows, Mac, Linux</td><td>Free, open source</td><td>Simple highlight and tag coding of text</td></tr><tr><td>QualCoder</td><td>Windows, Mac, Linux</td><td>Free, open source</td><td>Fuller free toolkit including audio, video and images</td></tr><tr><td>Qualitative Studio (The True Scholars)</td><td>Web browser</td><td>Free trial, then a monthly plan</td><td>Collecting interviews and getting to codes and themes fast, with every code tied to a quote</td></tr></tbody></table><figcaption class="wp-element-caption">A starting point, not a ranking. The right tool depends on your project.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"features"} -->
+<h2 class="wp-block-heading" id="features">Features that actually matter</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Software comparison pages love long feature lists. In practice, a handful of things decide whether a tool makes your analysis easier or harder:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Coding speed.</strong> How many clicks does it take to highlight a passage and apply a code? You will do this thousands of times.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Retrieval.</strong> Can you pull up every extract under one code, across all participants, in one view? This is the single most important feature for building themes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Codebook editing.</strong> Merging, splitting and renaming codes should be easy and should not break your earlier coding.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Memos.</strong> A place to write notes tied to codes, documents or the whole project. Your analysis lives here as much as in the codes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Export.</strong> Can you get your coded extracts and codebook out into Word, Excel or CSV for your appendix and for backup?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Data types.</strong> If your data includes audio, video or survey responses, check how well each is supported rather than assuming.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Notice what is not on the list: fancy visualisations. They look great in demos, and some researchers use them well, but most theses are built on solid coding and good retrieval.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"heavyweights"} -->
+<h2 class="wp-block-heading" id="heavyweights">Desktop heavyweights: ATLAS.ti and MAXQDA</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">ATLAS.ti</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://atlasti.com/" target="_blank" rel="noopener">ATLAS.ti</a> is NVivo's closest like for like rival. It runs on Windows and Mac with a web version, and people who think visually often love its network views for mapping how codes relate. Licensing is flexible: there are student licences, educational licences, and web only plans you can pay for monthly, which suits a short project. It also has a free demo mode that limits the number of documents and codes, handy for trying it on a pilot.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Good fit if</em> you want a full featured desktop package and like seeing your analysis as a map. <em>Watch out for</em> the fact that ownership now sits with the same company as NVivo, so do not assume prices will stay where they are.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">MAXQDA</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://www.maxqda.com/" target="_blank" rel="noopener">MAXQDA</a> has a reputation for a clean, approachable interface and strong mixed methods features, which makes it popular in education and health research. It works the same way on Windows and Mac, which matters if you switch between machines. Student and academic pricing exists, usually as time limited licences.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Good fit if</em> you combine interviews with survey or numeric data, or you are on a Mac and want feature parity. <em>Watch out for</em> licence terms: check how long your licence lasts compared with how long your thesis will take.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"browser"} -->
+<h2 class="wp-block-heading" id="browser">Browser based options</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://www.dedoose.com/" target="_blank" rel="noopener">Dedoose</a> runs entirely in the browser and charges per active month, so you only pay in the months you work. That is a smart model for a project with a clear start and end, and it is built for teams and mixed methods. The trade off is that it depends on an internet connection and the interface feels different from desktop tools.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Browser tools solve two real problems at once: nothing to install, and the same experience on any computer. If your laptop is a Mac, a Chromebook or just a little old, that alone can be the deciding factor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"free"} -->
+<h2 class="wp-block-heading" id="free">Free and open source tools</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You do not have to pay anything to code qualitative data properly. Two free tools are worth knowing:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.taguette.org/" target="_blank" rel="noopener">Taguette</a> is the simplest. You import documents, highlight passages and tag them with codes, then export everything. It runs on all major systems and has a free online server for collaboration. It is deliberately basic, which makes it perfect for students learning to code and for small projects.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://qualcoder.org/" target="_blank" rel="noopener">QualCoder</a> goes further. It is free, open source desktop software that codes text, images, audio and video, supports memos and categories, and produces reports including coder comparison. The interface is less polished than paid tools, but the feature set is impressive.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Budget tip.</strong> Before paying for anything, check what your university library or IT service already provides. Many institutions have site licences for NVivo, ATLAS.ti or MAXQDA, and libraries often run free training sessions.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"ai"} -->
+<h2 class="wp-block-heading" id="ai">AI assisted alternatives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The newest category is tools that use AI to do some of the analysis with you. NVivo and ATLAS.ti have both added AI features. There are also tools designed around AI from the start. The important question with any of them is simple: <strong>can you see and check the evidence behind every suggestion?</strong> A tool that produces confident themes without showing you which quotes support them is not something you can defend in a viva or a peer review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That principle is how we built the <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> at The True Scholars. It covers the part most desktop tools skip, collecting the data, by letting you share one link for voice or text interviews and transcribing the recordings. Then it works through the analysis in visible stages: notes on each participant, initial codes with the exact quotes behind them, a merged codebook you can rename, redefine or delete, themes built from that codebook, a matrix of cases against themes, and a draft report. You can export to Word and CSV and carry on in any other tool, including NVivo.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|choose|A simple decision guide for choosing qualitative analysis software|Start from your constraints, not from feature lists.}}
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own interviews</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Code your interviews with a partner that shows its work</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Qualitative Studio transcribes your interviews, suggests codes with the exact quotes behind them, builds a codebook you can edit and groups it into themes. You stay in charge of every decision. Works in your browser on Mac or Windows.</p>
+<a href="https://app.thetruescholars.com/tools/qual" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"choose"} -->
+<h2 class="wp-block-heading" id="choose">How to choose in five minutes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Check what you already have.</strong> If your institution provides a licence and training, that is often the best value by far.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Size up your project.</strong> Ten text interviews can be done well in Taguette or even Excel. Fifty interviews with audio and a team probably need something more serious.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Check your computer.</strong> On a Mac, prefer tools with true Mac parity or a browser version.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Match the licence to your timeline.</strong> A 6 month licence for an 18 month thesis is a false saving.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Run a pilot.</strong> Code two transcripts in your top two choices during their free trials. You will know within an afternoon which one feels right.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Plan your exit.</strong> Make sure you can export your codes and coded extracts in a format other tools can read.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is there a free version of NVivo?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>NVivo offers a free trial rather than a free version. For ongoing free use, Taguette and QualCoder are the strongest options.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What is the best NVivo alternative for Mac?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>MAXQDA is known for working the same on Mac and Windows. Browser based tools such as Dedoose, ATLAS.ti Web and the Qualitative Studio avoid the issue entirely because they run in any modern browser.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Will my examiners accept a tool other than NVivo?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes. Examiners care about your method, not your software. Describe your coding process clearly, keep a codebook and an audit trail of your decisions, and name the tool you used. If you used AI assistance, say exactly how, and how you checked its suggestions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I move my project out of NVivo?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Many tools support the REFI-QDA exchange standard, which lets you move projects between packages, though not every element always transfers perfectly. Export your codebook and coded extracts as well, as a safety net.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/how-to-code-qualitative-interview-data/">How to code qualitative interview data</a> · <a href="/thematic-analysis-explained/">Thematic analysis explained</a></p>
+<!-- /wp:paragraph -->

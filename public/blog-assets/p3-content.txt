@@ -1,0 +1,234 @@
+<!-- wp:paragraph -->
+<p>Thematic analysis is probably the most used method in qualitative research, and also one of the most misunderstood. It shows up in theses, health research, education, business and policy reports. Yet ask five people what a theme is and you will get five answers, and plenty of published papers call something thematic analysis when it is really a tidy summary of what people said.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide explains thematic analysis properly but plainly: what it is, the different versions you will meet, what separates a strong theme from a weak one, and how to write it up so your findings section actually says something. If you are looking for the hands on coding steps, start with our companion guide, <a href="/how-to-code-qualitative-interview-data/">How to code qualitative interview data</a>, then come back here.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What thematic analysis is</a></li><li><a href="#kinds" style="color:#0f3d2a">Three different kinds of thematic analysis</a></li><li><a href="#theme" style="color:#0f3d2a">What actually counts as a theme</a></li><li><a href="#choices" style="color:#0f3d2a">Two choices you need to make early</a></li><li><a href="#example" style="color:#0f3d2a">A worked example: from codes to a defined theme</a></li><li><a href="#writing" style="color:#0f3d2a">Writing up your themes</a></li><li><a href="#quality" style="color:#0f3d2a">How to tell if your analysis is good</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What thematic analysis is</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Thematic analysis is a way of finding, interpreting and reporting patterns of meaning across a qualitative dataset, such as interviews, focus groups, open survey answers or documents. The word that matters is <em>across</em>. You are not describing what one person said. You are building an account of what is going on across many people, in a way that answers your research question.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>It became especially popular after <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">Braun and Clarke's 2006 paper</a>, which set out a clear six phase process and argued that thematic analysis is a flexible method in its own right, not just a technique inside other approaches. It is flexible because it is not tied to one theory. You can use it in psychology, sociology, nursing, education or management, with very different assumptions about knowledge.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"kinds"} -->
+<h2 class="wp-block-heading" id="kinds">Three different kinds of thematic analysis</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Here is something many textbooks skip: "thematic analysis" is really a family of methods. In <a href="https://doi.org/10.1080/14780887.2020.1769238" target="_blank" rel="noopener">a 2021 paper</a>, Braun and Clarke describe three broad types, and mixing them up is one of the most common problems reviewers point out.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|kinds|Three types of thematic analysis: coding reliability, codebook, and reflexive|Pick one, say which one, and keep your procedures consistent with it.}}
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Type</th><th>How coding works</th><th>Typical features</th><th>Choose it when</th></tr></thead><tbody><tr><td>Coding reliability</td><td>A fixed codebook, applied by more than one coder</td><td>Inter-rater agreement scores, themes often decided early</td><td>Your field expects measures of agreement, or you are testing predefined categories</td></tr><tr><td>Codebook (for example template or framework analysis)</td><td>A structured codebook that can still develop</td><td>Charts or matrices, often team based, often applied research</td><td>Large teams, applied or policy work, fixed deadlines</td></tr><tr><td>Reflexive</td><td>Open, organic coding by the researcher, refined over time</td><td>Researcher subjectivity treated as a resource, no agreement scores</td><td>You want deep interpretation and can describe your own role clearly</td></tr></tbody></table><figcaption class="wp-element-caption">Simplified from Braun and Clarke (2021).</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Common mistake.</strong> Saying you followed Braun and Clarke's reflexive approach while also reporting inter-rater reliability scores. Those come from different philosophies. Choose the version that suits your project and describe it consistently.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"theme"} -->
+<h2 class="wp-block-heading" id="theme">What actually counts as a theme</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A theme is a pattern of <strong>shared meaning</strong>, organised around a central idea. That central idea is the difference between a theme and a topic. Compare these:</p>
+<!-- /wp:paragraph -->
+
+{{FIG|strong|Weak topic style themes compared with strong themes built around a central idea|A topic tells you what people talked about. A theme tells you what it means.}}
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Topic (weak):</strong> "Experiences of online learning." This is a bucket. Anything anyone said about online learning goes in it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Theme (strong):</strong> "Online learning made students feel invisible." This is a claim. It tells the reader what the pattern is, and you can show evidence for it.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Braun and Clarke call the weak kind a <em>topic summary</em>. They are useful as a first step, but if your final themes look like your interview questions with a heading on top, you have summarised your data rather than analysed it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Three quick tests for a theme</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Can you say it as a sentence?</strong> If the theme only works as a one word label, keep working.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Does it have a centre?</strong> Every extract in the theme should connect to the same core idea, even if participants express it differently.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Does it answer your question?</strong> A theme can be true and interesting yet irrelevant to what you set out to understand.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"choices"} -->
+<h2 class="wp-block-heading" id="choices">Two choices you need to make early</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inductive or deductive</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Inductive analysis builds themes from the data up, letting participants' accounts lead. Deductive analysis starts from a theory or framework and looks at how the data fits it. Many projects blend the two. Just say which you did and why.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Semantic or latent</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Semantic coding stays close to what people explicitly said. Latent coding looks underneath, at assumptions, ideas or discourses that shape what was said. A student saying "I don't want to bother my lecturer" is semantically about politeness. Latently it might be about who they think universities are really for. Latent analysis is more interpretive and needs stronger evidence and careful writing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example: from codes to a defined theme</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Say you interviewed fifteen early career nurses about their first year on the ward. Across the transcripts you coded things like <em>pretending to know</em>, <em>not asking senior staff</em>, <em>checking procedures on YouTube at night</em>, <em>relief when a mentor admits a mistake</em>, and <em>fear of looking incompetent in front of patients</em>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A topic summary would be "Learning on the job." But look at what holds those codes together: new nurses are managing an image of competence while privately learning. A stronger theme could be:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p><strong>Performing competence while learning in secret.</strong> New nurses felt they had to look certain in front of patients and senior colleagues, so much of their real learning happened out of sight, late at night or in quiet corners. Moments when mentors admitted their own mistakes broke the pattern and made open questions feel safe.</p>
+<!-- /wp:paragraph --><cite>Example theme definition</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Notice what the definition does. It names the central idea, explains the pattern, and even points to variation, the mentor moments, which will make your discussion section much richer.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"writing"} -->
+<h2 class="wp-block-heading" id="writing">Writing up your themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Your findings section should read like an argument, not a list of quotes. For each theme, a simple structure works well:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Open with the claim.</strong> One or two sentences saying what the theme is.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Explain the pattern.</strong> How did it show up across participants? Was it universal or concentrated in a group?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Show the evidence.</strong> Two to four short, vivid quotes, each followed by your interpretation. Never let a quote stand alone without saying why it matters.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Show the variation.</strong> Who said something different, and what does that tell you?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Link forward.</strong> Connect the theme to your research question and to the next theme.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Quote balance.</strong> A common rule of thumb is that your own analytic writing should take up more space than the quotes. If a page is mostly indented extracts, the reader is doing your interpretation for you.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"quality"} -->
+<h2 class="wp-block-heading" id="quality">How to tell if your analysis is good</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Thematic analysis is judged on transparency and coherence rather than on numbers. Before you submit, ask yourself:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Have I said which type of thematic analysis I used, and are my procedures consistent with it?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Do my themes make claims, or are they topic summaries?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Is every theme supported by extracts from a range of participants, not just the most quotable one?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Have I described how I moved from codes to themes, with a codebook or audit trail I could share?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Have I reflected on my own position and how it shaped what I noticed?</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>If I used software or AI, have I explained exactly what it did and how I checked it?</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>You will often see claims about reaching "data saturation." Use the term carefully. Braun and Clarke <a href="https://doi.org/10.1080/2159676X.2019.1704846" target="_blank" rel="noopener">have questioned</a> whether saturation fits reflexive thematic analysis at all, since meaning is generated by the researcher rather than simply found. Explaining why your sample was sufficient for your question is usually more convincing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"tools"} -->
+<h2 class="wp-block-heading" id="tools">Tools that help</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You can do thematic analysis on paper, in Word or Excel, or in software such as NVivo, ATLAS.ti, MAXQDA or free tools like Taguette. We compare them in <a href="/nvivo-alternatives/">NVivo alternatives in 2026</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If you want help with the heavy lifting, the <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> follows the same phases this guide describes: participant summaries, initial codes with their quotes, an editable codebook, themes, a case by theme matrix and a draft report. Every code and theme points back to what participants actually said, so you can check, change and defend every step.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own interviews</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Code your interviews with a partner that shows its work</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Qualitative Studio transcribes your interviews, suggests codes with the exact quotes behind them, builds a codebook you can edit and groups it into themes. You stay in charge of every decision. Works in your browser on Mac or Windows.</p>
+<a href="https://app.thetruescholars.com/tools/qual" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many themes should I have?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Most projects report somewhere between two and six main themes, sometimes with subthemes. Fewer, well developed themes beat a long list of thin ones.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is thematic analysis the same as content analysis?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No. Content analysis often counts how frequently categories appear. Thematic analysis focuses on patterns of meaning, and a theme does not need to be the most frequent thing said to matter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I use thematic analysis with survey answers?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes, open ended survey responses work well, though answers are often short, so themes may be less rich than with interviews.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What should I cite?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For the reflexive approach, cite <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">Braun and Clarke's 2006 paper</a> and Braun and Clarke's later work, including their 2022 book <em>Thematic Analysis: A Practical Guide</em>, and say clearly which version you followed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/how-to-code-qualitative-interview-data/">How to code qualitative interview data</a> · <a href="/nvivo-alternatives/">NVivo alternatives in 2026</a></p>
+<!-- /wp:paragraph -->

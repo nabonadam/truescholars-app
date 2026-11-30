@@ -1,0 +1,154 @@
+<!-- wp:paragraph -->
+<p>If you are doing research in the social sciences, psychology, nursing, education or business, someone has probably told you to "learn SPSS." It sits on university computers, appears in methods textbooks and shows up in job adverts. But it is also expensive, it can feel dated, and there are now free tools that do much of the same work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>So what exactly is SPSS, what is it good at, and do you still need it? This guide gives you a straight answer, with the costs, the alternatives and a simple way to decide.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#what" style="color:#0f3d2a">What SPSS is</a></li><li><a href="#good" style="color:#0f3d2a">What SPSS is good at</a></li><li><a href="#cost" style="color:#0f3d2a">What it costs</a></li><li><a href="#downsides" style="color:#0f3d2a">The downsides</a></li><li><a href="#alternatives" style="color:#0f3d2a">The main alternatives</a></li><li><a href="#decide" style="color:#0f3d2a">So do you need it?</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"what"} -->
+<h2 class="wp-block-heading" id="what">What SPSS is</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS originally stood for <em>Statistical Package for the Social Sciences</em>. It was first developed in 1968 at Stanford by Norman Nie, Dale Bent and Hadlai Hull, and IBM bought the company in 2009, so its full name today is <a href="https://www.ibm.com/products/spss-statistics" target="_blank" rel="noopener">IBM SPSS Statistics</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>At its core, SPSS is point-and-click statistics software. You enter or import data into a spreadsheet-like view, choose a test from the menus, fill in a dialog box, and SPSS produces tables and charts in an output window. Behind the menus there is also a command language called syntax, which lets you save and rerun analyses.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"good"} -->
+<h2 class="wp-block-heading" id="good">What SPSS is good at</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Menus for almost everything.</strong> Descriptives, t-tests, ANOVA, chi-square, correlation, regression, factor analysis, reliability (Cronbach's alpha) and more, without writing code.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Data handling.</strong> Variable labels, value labels and missing value codes are built in, which is why survey researchers like it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Familiarity.</strong> Many supervisors, textbooks and courses use it, so help is easy to find.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The .sav file.</strong> A very common format for sharing survey datasets.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"cost"} -->
+<h2 class="wp-block-heading" id="cost">What it costs</h2>
+<!-- /wp:heading -->
+
+{{FIG|cost|Comparison of SPSS subscription costs with free alternatives|SPSS prices from IBM's and G2's listings in 2026. Prices vary by country and change often.}}
+
+<!-- wp:paragraph -->
+<p>SPSS is commercial software sold per user. <a href="https://www.g2.com/products/ibm-spss-statistics/pricing" target="_blank" rel="noopener">G2's 2026 pricing summary</a> lists the Base subscription at about US$105 a month or US$1,188 a year with monthly or yearly renewal, and a perpetual Base licence at about US$3,830. IBM's own page shows a Base subscription starting at around US$99 per user per month, with add-ons for advanced statistics, custom tables and forecasting sold separately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Before you pay:</strong> check whether your university already provides SPSS. Many do, through computer labs, a campus licence or a virtual desktop you can reach from home.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"downsides"} -->
+<h2 class="wp-block-heading" id="downsides">The downsides</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Cost</strong> once you leave university, or if your institution does not provide it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Add-ons.</strong> Some common methods, such as mixed models or complex survey analysis, may need an extra module.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Reproducibility.</strong> If you only click menus and do not save syntax, it is hard to show exactly what you did.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Output needs work.</strong> SPSS tables are not in APA format by default, so most people retype or reformat them.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Learning it does not transfer well</strong> to code-based tools like R, Stata or Python, which many fields and employers now expect.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"alternatives"} -->
+<h2 class="wp-block-heading" id="alternatives">The main alternatives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Tool</th><th>Cost</th><th>Style</th><th>Good for</th></tr></thead><tbody><tr><td><a href="https://www.jamovi.org/" target="_blank" rel="noopener">jamovi</a></td><td>Free, open source</td><td>Point and click, built on R</td><td>SPSS users who want a familiar feel for free</td></tr><tr><td><a href="https://jasp-stats.org/" target="_blank" rel="noopener">JASP</a></td><td>Free, open source</td><td>Point and click, built on R</td><td>Classical and Bayesian statistics, teaching</td></tr><tr><td><a href="https://www.gnu.org/software/pspp/" target="_blank" rel="noopener">PSPP</a></td><td>Free, open source</td><td>Looks like SPSS, reads .sav</td><td>Basic analyses on a budget</td></tr><tr><td><a href="https://www.r-project.org/" target="_blank" rel="noopener">R</a> (with RStudio)</td><td>Free, open source</td><td>Code</td><td>Anything, if you will invest in learning it</td></tr><tr><td>Stata</td><td>Paid, student pricing</td><td>Commands plus menus</td><td>Economics, public health, survey and panel data</td></tr><tr><td>Statistics Assistant (The True Scholars)</td><td>Free trial, then monthly</td><td>Plain English or Stata style commands, in the browser</td><td>Getting correct output and APA tables fast</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>jamovi and JASP are the two free tools most often recommended as direct SPSS replacements. Both run R underneath, both open .sav files, and both have menus that SPSS users pick up quickly. jamovi can even show you the R code behind each analysis, which is a gentle way to start learning R.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A different approach: just ask</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> takes another route. You upload a Stata, SPSS, Excel or CSV file and ask in plain English, for example "is satisfaction related to age and income?" or use Stata style commands if you know them. It runs the analysis, explains the result in plain language, and gives you Stata style output, an APA 7 table, a do-file of everything you ran and exports for Word and Excel. It covers t-tests, ANOVA, chi-square, linear and logistic regression, survey weights for datasets like DHS and MICS, panel models, factor analysis, reliability and survival analysis. Nothing to install, so it works on a Mac or an old laptop.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|decide|A short decision guide on whether you need SPSS|Start from what your course, supervisor or job expects, then from your budget.}}
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"decide"} -->
+<h2 class="wp-block-heading" id="decide">So do you need it?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>You probably need SPSS if</strong> your course assessment requires it, your supervisor or team shares SPSS syntax and files, or your job specifically asks for it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>You probably do not need it if</strong> you just need to run standard analyses correctly and report them well. A free tool or a browser based assistant will usually get you there faster and cheaper. What matters to examiners and reviewers is that you chose the right test, checked its assumptions and reported it properly. The software is a detail. Our <a href="/one-way-anova-guide/">one-way ANOVA guide</a> shows what good reporting looks like.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is SPSS free for students?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS itself is not free, but many universities provide it to students at no charge. IBM has also offered student and academic pricing through resellers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I open SPSS .sav files without SPSS?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes. jamovi, JASP, PSPP, R (with the haven package), Stata and the Statistics Assistant can all read .sav files.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is SPSS harder than Excel?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Not really. For statistics, SPSS is easier because the tests are built in and the output is designed for research. Excel is better for data entry and simple calculations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Should I learn SPSS or R?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If you need results this semester, a menu or plain language tool is quicker. If you plan a research career, learning some R or Stata pays off over time.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/one-way-anova-guide/">How to run a one-way ANOVA and read the output</a></p>
+<!-- /wp:paragraph -->
