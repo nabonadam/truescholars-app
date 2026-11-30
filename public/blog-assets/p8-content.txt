@@ -1,0 +1,220 @@
+<!-- wp:paragraph -->
+<p>NVivo is powerful, but it does not do thematic analysis for you. It is a very organised filing cabinet with a good search function. The analysis still happens in your head and in your memos. Many people open NVivo, import their transcripts, create forty codes in the first afternoon and then feel lost. That is not a software problem. It is a process problem.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide maps <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">Braun and Clarke's six phases</a> onto the actual buttons in NVivo, so you know what to do at each stage and, just as important, what NVivo cannot do for you. Screens differ slightly between Windows and Mac and between versions, but the workflow is the same. If you are new to coding itself, read <a href="/how-to-code-qualitative-interview-data/">How to code qualitative interview data</a> first.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#before" style="color:#0f3d2a">Before you open NVivo</a></li><li><a href="#p1" style="color:#0f3d2a">Phase 1: Set up and get familiar</a></li><li><a href="#p2" style="color:#0f3d2a">Phase 2: Code your data</a></li><li><a href="#p3" style="color:#0f3d2a">Phase 3: Build candidate themes</a></li><li><a href="#p4" style="color:#0f3d2a">Phase 4: Review themes with queries</a></li><li><a href="#p5" style="color:#0f3d2a">Phase 5: Define and name themes</a></li><li><a href="#p6" style="color:#0f3d2a">Phase 6: Export and write up</a></li><li><a href="#mistakes" style="color:#0f3d2a">Common mistakes</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+{{FIG|map|Braun and Clarke's six phases mapped to NVivo features|Each phase of thematic analysis, and the NVivo feature that supports it.}}
+
+<!-- wp:heading {"anchor":"before"} -->
+<h2 class="wp-block-heading" id="before">Before you open NVivo</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Clean your transcripts.</strong> Consistent speaker labels (for example <em>Interviewer:</em> and <em>P04:</em>), anonymised names, and one file per participant. Word documents work well.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Prepare a participant sheet.</strong> An Excel file with one row per participant and columns such as age group, role or site. You will import this later as case attributes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Decide your approach.</strong> Inductive or deductive, semantic or latent, and which version of thematic analysis. Our <a href="/thematic-analysis-explained/">thematic analysis guide</a> explains these choices.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"p1"} -->
+<h2 class="wp-block-heading" id="p1">Phase 1: Set up and get familiar</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Create a project</strong> and save it somewhere that is backed up. NVivo projects are single files, so back up often and keep dated copies.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Import your transcripts</strong> into Files (Import, then Files). Put them in a folder such as <em>Interviews</em>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Create a case for each participant.</strong> Select the transcripts, right-click and create cases, then import your participant sheet as a case classification so each person carries their attributes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Read before you code.</strong> Open each transcript and read it through. Use <em>annotations</em> for comments on specific lines and a <em>memo</em> for each participant with your first impressions.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Why cases matter:</strong> attributes such as gender or site are what let you ask later whether a theme shows up more in one group than another. If you skip this step, the most useful queries will not work.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"p2"} -->
+<h2 class="wp-block-heading" id="p2">Phase 2: Code your data</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Now work through each transcript and code meaningful segments. According to <a href="https://help-nv.qsrinternational.com/15/win/Content/coding/coding-techniques.htm" target="_blank" rel="noopener">NVivo's own help pages</a>, there are several ways to code manually. The ones you will use most:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Drag and drop.</strong> Highlight a passage and drag it onto a code in the list. Drop it in the empty space below the codes to create a new one. This is the fastest way once you have some codes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Code Selection.</strong> Right-click the highlighted text and choose to code it to new or existing codes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Code In Vivo.</strong> Creates a code named with the participant's own words. Great for capturing vivid phrases like "I'd just look stupid."</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Quick Coding bar.</strong> Type a code name at the bottom of the screen to apply it without leaving the keyboard.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Older versions of NVivo call codes <em>nodes</em>. If you are following an older tutorial, just read "node" as "code."</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Tips for good codes</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Give every code a short <strong>description</strong> in its properties: what it means and when to apply it. This becomes your codebook.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Keep codes descriptive and close to the data at this stage. Do not jump to themes yet.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Code enough context. A half sentence pulled out of context is hard to interpret three weeks later.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Turn on <strong>coding stripes</strong> to see what you have already coded in a transcript, which helps you stay consistent.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"p3"} -->
+<h2 class="wp-block-heading" id="p3">Phase 3: Build candidate themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After the first full pass you will have a long, flat list of codes. Now you start looking for patterns of shared meaning across them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Create parent codes</strong> for possible themes, such as <em>Office hours feel like a test</em>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Drag related codes under them</strong> to make child codes. A code can be moved, merged or copied as your thinking changes.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Use a mind map</strong> (Explore, then Mind Map) or a concept map to sketch how candidate themes relate before you commit to a structure.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Write a theme memo</strong> for each candidate theme describing its central idea in a sentence or two.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+{{FIG|tree|Example code hierarchy in NVivo with a parent theme and child codes|A parent code holds a candidate theme. Child codes are the evidence beneath it.}}
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Hierarchy is not analysis.</strong> Arranging codes into folders feels productive, but a tidy tree is not a set of themes. Each parent should express a claim, not just a topic. If your parent codes look like your interview questions, keep working.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"p4"} -->
+<h2 class="wp-block-heading" id="p4">Phase 4: Review themes with queries</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is where NVivo earns its price. Queries let you check whether a theme holds up across your dataset:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Query</th><th>What it answers</th><th>Example</th></tr></thead><tbody><tr><td>Coding query</td><td>Show me everything coded at this theme (or a combination of codes)</td><td>All extracts under <em>Office hours feel like a test</em></td></tr><tr><td>Matrix coding query</td><td>How do codes spread across cases or attributes?</td><td>Themes by year of study: is the pattern mostly first years?</td></tr><tr><td>Crosstab query</td><td>Counts of coding across cases or attributes in a quick table</td><td>How many participants in each site mention <em>fear of judgement</em></td></tr><tr><td>Text search query</td><td>Where does a word or phrase appear, coded or not?</td><td>Find every mention of "WhatsApp" to check you have not missed any</td></tr><tr><td>Word frequency query</td><td>Which words come up most?</td><td>A quick check during familiarisation, not a finding on its own</td></tr></tbody></table><figcaption class="wp-element-caption">The queries most useful for reviewing themes.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Read the extracts under each candidate theme from start to finish. Ask: do they share a central idea? Is the theme supported by a range of participants, or just one very quotable person? Does it need splitting, merging or dropping? Then go back to the full transcripts and check you have not missed anything that contradicts the theme.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"p5"} -->
+<h2 class="wp-block-heading" id="p5">Phase 5: Define and name themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For each theme, update its memo with a short definition: the central idea, what is included, what is not, and how it relates to other themes. Rename parent codes so the name says what the theme claims. "Help-seeking" becomes "Asking for help feels like admitting failure."</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"p6"} -->
+<h2 class="wp-block-heading" id="p6">Phase 6: Export and write up</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Export your codebook</strong> with names, descriptions and counts for your appendix.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Export coded extracts</strong> for each theme to Word so you can pick the best quotes while writing.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Export matrix results</strong> to Excel if you want a table of themes by participant group.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Keep your memos.</strong> They are your audit trail and often half of your findings chapter already.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"mistakes"} -->
+<h2 class="wp-block-heading" id="mistakes">Common mistakes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Coding everything.</strong> You do not have to code every line. Code what is relevant to your question.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Too many codes, too early.</strong> Two hundred codes after five transcripts usually means codes are too narrow. Merge as you go.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Letting counts decide.</strong> A theme does not need the most references to matter. NVivo's numbers describe your coding, not importance.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Never writing memos.</strong> Without them, you will not remember why you made decisions, and your methods section becomes guesswork.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>No backups.</strong> A corrupted project file a month before submission is a real and avoidable disaster.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"alt"} -->
+<h2 class="wp-block-heading" id="alt">If NVivo is not working for you</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If cost, a Mac, or the learning curve is getting in the way, see our comparison of <a href="/nvivo-alternatives/">NVivo alternatives in 2026</a>. The <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> follows the same six phases in your browser: participant summaries, initial codes with the exact quotes behind them, an editable codebook, themes and a case by theme matrix. You can export to Word and CSV and continue in NVivo if your supervisor prefers it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own interviews</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Code your interviews with a partner that shows its work</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Qualitative Studio transcribes your interviews, suggests codes with the exact quotes behind them, builds a codebook you can edit and groups it into themes. You stay in charge of every decision. Works in your browser on Mac or Windows.</p>
+<a href="https://app.thetruescholars.com/tools/qual" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can NVivo find themes automatically?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Some versions offer automated theme and sentiment coding, and newer releases have an AI assistant add-on. Treat these as suggestions to check, not as your analysis. Reflexive thematic analysis in particular depends on your interpretation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many codes should I have?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>There is no right number. Many projects end up with somewhere between 30 and 100 codes grouped under a handful of themes. What matters is that each code is clearly defined and used consistently.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Should I use codes or cases for participant details?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use cases with attributes for who participants are (age, role, site) and codes for what they said. Mixing the two makes queries confusing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/thematic-analysis-explained/">Thematic analysis explained</a> · <a href="/nvivo-alternatives/">NVivo alternatives in 2026</a></p>
+<!-- /wp:paragraph -->

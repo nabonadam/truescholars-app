@@ -1,0 +1,211 @@
+<!-- wp:paragraph -->
+<p>The independent samples t-test is probably the first inferential test most researchers run. Two groups, one numeric outcome, one question: is the difference between the averages real or just noise? SPSS makes running it easy. Reading the output is where people get stuck, mostly because SPSS prints two rows of results and does not tell you which one to report.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide walks through the whole thing with a worked example: when to use the test, the exact clicks, every number in the output, the Levene's test decision, effect size, and an APA paragraph you can adapt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#when" style="color:#0f3d2a">When to use an independent samples t-test</a></li><li><a href="#data" style="color:#0f3d2a">Set up your data</a></li><li><a href="#run" style="color:#0f3d2a">Run it in SPSS</a></li><li><a href="#output" style="color:#0f3d2a">Read the output</a></li><li><a href="#effect" style="color:#0f3d2a">Effect size: how big is the difference?</a></li><li><a href="#apa" style="color:#0f3d2a">Report it in APA style</a></li><li><a href="#assumptions" style="color:#0f3d2a">If your data break the assumptions</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"when"} -->
+<h2 class="wp-block-heading" id="when">When to use an independent samples t-test</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use it when you have <strong>one continuous outcome</strong> and <strong>two separate groups</strong> of people. Examples: test anxiety in first generation versus continuing generation students, blood pressure in a treatment versus control group, or satisfaction in two branches of a bank.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|which|Decision guide for choosing between t-tests and ANOVA|Pick the test from your design, not from your data.}}
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Same people measured twice? Use a <strong>paired samples t-test</strong>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Three or more groups? Use a <strong>one-way ANOVA</strong>. Our <a href="/one-way-anova-guide/">ANOVA guide</a> covers it.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Comparing one group with a fixed value? Use a <strong>one-sample t-test</strong>.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"data"} -->
+<h2 class="wp-block-heading" id="data">Set up your data</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS needs one row per person and two columns: the outcome (for example <em>anxiety</em>) and a grouping variable coded with numbers (for example <em>1 = first generation</em>, <em>2 = continuing generation</em>). Add value labels in Variable View so the output is readable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The example</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A researcher measures test anxiety on a 50 point scale in 88 undergraduates: 42 first generation students and 46 continuing generation students. Higher scores mean more anxiety.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">Run it in SPSS</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Go to <strong>Analyze</strong>, then <strong>Compare Means</strong>, then <strong>Independent-Samples T Test</strong>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Move <em>anxiety</em> into <strong>Test Variable(s)</strong>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Move <em>generation</em> into <strong>Grouping Variable</strong>, click <strong>Define Groups</strong> and enter 1 and 2.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Make sure <strong>Estimate effect sizes</strong> is ticked (available in SPSS 27 and later).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Click <strong>OK</strong>, or <strong>Paste</strong> to save the syntax so you can rerun it later.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>T-TEST GROUPS=generation(1 2)
+  /VARIABLES=anxiety
+  /ES DISPLAY(TRUE)
+  /CRITERIA=CI(.95).</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"output"} -->
+<h2 class="wp-block-heading" id="output">Read the output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS gives you three tables. Here is what matters in each.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">1. Group Statistics</h3>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Group</th><th>N</th><th>Mean</th><th>SD</th><th>SE mean</th></tr></thead><tbody><tr><td>First generation</td><td>42</td><td>31.40</td><td>6.90</td><td>1.06</td></tr><tr><td>Continuing generation</td><td>46</td><td>27.20</td><td>6.30</td><td>0.93</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>First generation students scored 4.2 points higher on average. The t-test tells you whether that gap is larger than chance would produce.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">2. Independent Samples Test</h3>
+<!-- /wp:heading -->
+
+{{FIG|levene|Annotated SPSS t-test output showing how to use Levene's test to pick the correct row|Read Levene's test first. It tells you which row to report.}}
+
+<!-- wp:paragraph -->
+<p>This is the table that confuses people. It has two rows: <em>Equal variances assumed</em> and <em>Equal variances not assumed</em>. You only report one.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Levene's test</strong> (the first two columns) checks whether the two groups have similar spread. Here F = 0.04, Sig. = .841.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>If Levene's Sig. is <strong>.05 or above</strong>, use the top row, <em>Equal variances assumed</em>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>If it is <strong>below .05</strong>, use the bottom row, <em>Equal variances not assumed</em> (this is Welch's t-test).</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Our Levene's p is .841, so we read the top row: <strong>t = 2.98, df = 86, two-sided p = .004</strong>, mean difference = 4.20, 95% confidence interval from 1.40 to 7.00.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>One-sided or two-sided p?</strong> Newer versions of SPSS show both. Report the <strong>two-sided p</strong> unless you stated a directional hypothesis in advance and justified it. Picking one-sided after seeing the data is a common way to get into trouble with reviewers.</div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The confidence interval is worth a sentence in your write-up. It says the true difference is plausibly anywhere from about 1.4 to 7 points. It does not include zero, which matches the significant p value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"effect"} -->
+<h2 class="wp-block-heading" id="effect">Effect size: how big is the difference?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A p value tells you the difference is unlikely to be zero. <strong>Cohen's d</strong> tells you how large it is in standard deviation units. SPSS 27 and later prints it in the <em>Independent Samples Effect Sizes</em> table under <em>Point Estimate</em>. Here d = 0.64.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Cohen's d</th><th>Common interpretation</th></tr></thead><tbody><tr><td>around 0.2</td><td>Small</td></tr><tr><td>around 0.5</td><td>Medium</td></tr><tr><td>around 0.8 or more</td><td>Large</td></tr></tbody></table><figcaption class="wp-element-caption">Cohen's benchmarks are rough guides. What counts as meaningful depends on your field.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>On older SPSS versions you can calculate d yourself: the mean difference divided by the pooled standard deviation. Here 4.2 / 6.59 = 0.64.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Report it in APA style</h2>
+<!-- /wp:heading -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>An independent samples t-test showed that first generation students (<em>M</em> = 31.40, <em>SD</em> = 6.90) reported higher test anxiety than continuing generation students (<em>M</em> = 27.20, <em>SD</em> = 6.30), <em>t</em>(86) = 2.98, <em>p</em> = .004, 95% CI [1.40, 7.00], <em>d</em> = 0.64. Levene's test indicated equal variances, <em>F</em> = 0.04, <em>p</em> = .841.</p>
+<!-- /wp:paragraph --><cite>Example APA 7 write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>If you had used the Welch row, report its fractional degrees of freedom, for example <em>t</em>(83.23) = 2.97, and say that equal variances were not assumed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"assumptions"} -->
+<h2 class="wp-block-heading" id="assumptions">If your data break the assumptions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>Unequal variances</td><td>Use the Welch row. Many statisticians recommend reporting Welch by default.</td></tr><tr><td>Strongly skewed data or outliers in small samples</td><td>Use the Mann-Whitney U test (Analyze, Nonparametric Tests, Independent Samples).</td></tr><tr><td>The same people in both groups</td><td>Use a paired samples t-test instead.</td></tr><tr><td>More than two groups</td><td>Use a one-way ANOVA.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"faster"} -->
+<h2 class="wp-block-heading" id="faster">A faster way</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If you would rather skip the menus, the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> reads SPSS files directly. Ask "compare anxiety between first generation and continuing generation students" or type <code>ttest anxiety, by(generation)</code>. You get the test, a plain explanation, the right row chosen for you, Cohen's d and an APA table to paste into Word.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">What does "Sig. (2-tailed)" mean?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It is the p value for a two-sided test. Newer SPSS versions label it "Two-Sided p."</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">My Levene's test is significant. Is my analysis ruined?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No. It just means you report the second row, Welch's t-test, which does not assume equal variances.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How many participants do I need?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>It depends on the effect size you expect. To detect a medium effect (d = 0.5) with 80 percent power at p &lt; .05, you need roughly 64 per group. Free tools such as G*Power will calculate it for your design.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/one-way-anova-guide/">One-way ANOVA guide</a> · <a href="/what-is-spss/">What is SPSS, and do you still need it?</a></p>
+<!-- /wp:paragraph -->
