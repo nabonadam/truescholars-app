@@ -51,7 +51,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
     session: { strategy: "jwt" }, // required for email/password sign-in
     pages: { signIn: "/sign-in" },
     providers: [
-      ...(process.env.AUTH_GOOGLE_ID ? [Google({ allowDangerousEmailAccountLinking: false })] : []),
+      ...(process.env.AUTH_GOOGLE_ID ? [Google({ allowDangerousEmailAccountLinking: true })] : []),
       Credentials({
         credentials: { email: {}, password: {} },
         async authorize(raw, request) {
@@ -83,6 +83,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
       },
     },
     callbacks: {
+      // Google sign-in links to an existing account with the same email, because Google has proven the address.
+      // If that account had never confirmed its email, someone else may have created it with this address:
+      // its password is removed and its other sessions end, so only the real owner keeps access.
+      async signIn({ account, profile }) {
+        if (account?.provider !== "google") return true;
+        const p = profile as { email?: string; email_verified?: boolean } | undefined;
+        if (!p?.email || !p.email_verified) return false;
+        const email = p.email.toLowerCase();
+        const [existing] = await db.select({ id: users.id, verified: users.emailVerified, hasPassword: users.passwordHash }).from(users).where(eq(users.email, email));
+        if (existing && !existing.verified) {
+          await db
+            .update(users)
+            .set({ emailVerified: new Date(), ...(existing.hasPassword ? { passwordHash: null, sessionVersion: sql`${users.sessionVersion} + 1` } : {}) })
+            .where(eq(users.id, existing.id));
+        }
+        return true;
+      },
       async jwt({ token, user }) {
         const userId = user?.id ?? token.sub;
         if (userId) {
