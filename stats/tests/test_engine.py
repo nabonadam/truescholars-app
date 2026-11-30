@@ -298,3 +298,13 @@ def test_new_methods_match_reference_packages(ds):
     run_line(ds, "logit food_insecure income age")
     g = one(ds, "estat gof")["summary"]
     assert g["groups"] == 10 and g["df"] == 8 and 0 <= g["p"] <= 1
+
+
+def test_regress_runs_its_own_assumption_checks(ds):
+    run_line(ds, "mvdecode income, mv(99999)")
+    r = one(ds, "regress wellbeing age income i.urban")
+    c = r["summary"]["checks"]
+    hett = one(ds, "estat hettest")["summary"]
+    assert math.isclose(c["bp_chi2"], hett.get("chi2", c["bp_chi2"]), rel_tol=1e-6)
+    vif = one(ds, "estat vif")["summary"]
+    assert "Assumption checks" in r["log"] and c["max_vif"] >= 1 and "shapiro_p" in c

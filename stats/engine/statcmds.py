@@ -1186,7 +1186,51 @@ def regress(ds: Dataset, cmd: Command) -> Result:
     notes = [f"{c.label if not c.group else c.group + '=' + c.label} was omitted because of collinearity." for c in omitted]
     remember(ds, cmd, "regress", y, sub, cols, b, Vb, df_inf, w if kind else None, {"rmse": rmse, "rss": rss, "n": n, "robust": robust, "cluster": cluster_var, "X": Xc, "yv": yv})
     summ = {"model": "OLS", "depvar": y, "n": n, "r2": r2, "adj_r2": adj, "F": F, "df": [q, F_df2], "p_F": pF, "robust": robust, "cluster": cluster_var, "coefs": [{"term": (c.group + "=" if c.group else "") + c.label, "b": float(b[i]), "se": float(se[i]), "t": float(tval[i]), "p": float(pv[i]), "ci": [float(lo[i]), float(hi[i])]} for i, c in enumerate(cols)] + [{"term": "_cons", "b": float(b[-1]), "p": float(pv[-1])}]}
+    if not kind and q > 0 and n > k + 2:
+        checks = _ols_checks(Xc, yv, resid, cols, robust or bool(cluster_var))
+        summ["checks"] = checks
+        lines += ["", "Assumption checks (run automatically):",
+                  f"  Constant variance (Breusch-Pagan): chi2(1) = {checks['bp_chi2']:.2f}, p = {checks['bp_p']:.4f}",
+                  f"  Normal residuals: skewness = {checks['resid_skew']:.2f}, kurtosis = {checks['resid_kurtosis']:.2f}" + (f", Shapiro-Wilk p = {checks['shapiro_p']:.4f}" if "shapiro_p" in checks else ""),
+                  f"  Multicollinearity: largest VIF = {checks['max_vif']:.2f}" + (f" ({checks['max_vif_term']})" if checks.get("max_vif_term") else "")]
+        if checks["bp_p"] < 0.05 and not (robust or cluster_var):
+            notes.append(f"The spread of residuals is not constant (Breusch-Pagan p {_pp(checks['bp_p'])}). Rerun with robust standard errors: add , robust.")
+        if checks["max_vif"] >= 10:
+            notes.append(f"{checks['max_vif_term']} overlaps strongly with other predictors (VIF = {checks['max_vif']:.1f}). Consider dropping or combining overlapping predictors.")
+        if n < 100 and checks.get("shapiro_p", 1) < 0.05:
+            notes.append(f"Residuals look non-normal in a small sample (Shapiro-Wilk p {_pp(checks['shapiro_p'])}), so p-values may be off. Consider robust standard errors or a transformation of the outcome.")
     return Result(log="\n".join(lines), tables=[t], notes=notes, summary=summ)
+
+
+def _ols_checks(Xc: np.ndarray, yv: np.ndarray, resid: np.ndarray, cols: list, robust: bool) -> dict:
+    """Breusch-Pagan on fitted values (Stata's estat hettest), residual shape, Shapiro-Wilk, and VIFs."""
+    fitted = yv - resid
+    n = len(resid)
+    sig2 = (resid**2).mean()
+    z = resid**2 / sig2
+    Zf = np.column_stack([np.ones(n), fitted])
+    gz = Zf @ np.linalg.lstsq(Zf, z, rcond=None)[0]
+    bp = float(((gz - z.mean()) ** 2).sum() / 2)
+    out = {"bp_chi2": bp, "bp_p": float(st.chi2.sf(bp, 1)), "constant_variance": bool(st.chi2.sf(bp, 1) >= 0.05), "robust_se_used": robust,
+           "resid_skew": float(st.skew(resid)), "resid_kurtosis": float(st.kurtosis(resid, fisher=False))}
+    if 3 <= n <= 5000:
+        out["shapiro_p"] = float(st.shapiro(resid).pvalue)
+    X = Xc[:, :-1] if Xc.shape[1] > 1 else Xc
+    vifs = []
+    if X.shape[1] >= 2:
+        for j in range(X.shape[1]):
+            others = np.column_stack([np.ones(n), np.delete(X, j, axis=1)])
+            xj = X[:, j]
+            r = xj - others @ np.linalg.lstsq(others, xj, rcond=None)[0]
+            tss = ((xj - xj.mean()) ** 2).sum()
+            r2 = 1 - (r**2).sum() / tss if tss else 0.0
+            vifs.append(1 / (1 - r2) if r2 < 1 else float("inf"))
+    if vifs:
+        j = int(np.argmax(vifs))
+        out.update(max_vif=float(vifs[j]), max_vif_term=(cols[j].group + "=" if cols[j].group else "") + cols[j].label, mean_vif=float(np.mean(vifs)))
+    else:
+        out.update(max_vif=1.0, max_vif_term="", mean_vif=1.0)
+    return out
 
 
 def binary_or_count(ds: Dataset, cmd: Command) -> Result:
