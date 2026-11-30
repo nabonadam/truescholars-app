@@ -64,6 +64,9 @@ export default async function StatsHome() {
             )}
             {access && <AccessChip access={access} />}
             {access && access.kind !== "admin" && access.kind !== "ended" && <div className="mt-4 max-w-xs"><UsageMeter tool="stats" dark /></div>}
+            <Link href="/tools/stats/which-test" className="mt-5 inline-flex items-center gap-2 font-bold text-white no-underline hover:text-amber">
+              <Icon name="spark" size={15} className="text-amber" /> Not sure which test to use? Find out in 3 questions ›
+            </Link>
             <div className="mt-6 flex flex-wrap gap-2 text-[13px] text-on-green-muted">
               {["Stata syntax", "APA 7 tables", "Word & Excel export", "Do-file included"].map((t) => (
                 <span key={t} className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1"><Icon name="check" size={13} className="text-amber" /> {t}</span>

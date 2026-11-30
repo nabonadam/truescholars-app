@@ -352,6 +352,9 @@ function Welcome({ sugg, aiEnabled, onAsk, onCmd }: { sugg: ReturnType<typeof su
           </button>
         ))}
       </div>
+      <a href="/tools/stats/which-test" target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-green underline decoration-green/30 underline-offset-2 hover:decoration-green">
+        <Icon name="spark" size={14} /> Not sure which test fits your question? Find out in 3 questions
+      </a>
     </div>
   );
 }
