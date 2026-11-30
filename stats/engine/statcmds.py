@@ -452,6 +452,11 @@ def _trow(lab: str, n: int, mean: float, sd: float, df_: float | None = None) ->
     return f"{lab[:8]:>8} |{n:>8,}{fmt.g(mean, 12)}{fmt.g(se, 12)}{fmt.g(sd, 12)}{fmt.g(lo, 12)}{fmt.g(hi, 12)}"
 
 
+def _pp(p: float) -> str:
+    """p for running text: "< .001" or "= .043"."""
+    return "< .001" if p < 0.001 else "= " + fmt.apa_p(p)
+
+
 def ttest(ds: Dataset, cmd: Command) -> Result:
     args = cmd.args.replace(" ", "")
     head = [f"{'Variable' if cmd.opt('by') is None else 'Group':>8} |     Obs        Mean    Std. err.   Std. dev.   [95% conf. interval]", fmt.rule(9, 68)]
@@ -514,14 +519,14 @@ def ttest(ds: Dataset, cmd: Command) -> Result:
             welch = {"t": wt, "df": wdf, "p": wp, "ci": [wlo, whi], "se": wse}
             lines += ["", f"Levene's test for equal variances: F = {lev.statistic:.3f}, p = {lev.pvalue:.3f}. The variances differ, so Welch's t test is reported:",
                       f"Welch's t({wdf:.2f}) = {wt:.4f}   Pr(|T| > |t|) = {wp:.4f}   95% CI of diff [{fmt.g(wlo).strip()}, {fmt.g(whi).strip()}]"]
-            notes.append(f"Levene's test shows unequal variances (p = {fmt.apa_p(lev.pvalue)}), so Welch's t-test (which does not assume equal variances) is the result to report.")
+            notes.append(f"Levene's test shows unequal variances (p {_pp(lev.pvalue)}), so Welch's t-test (which does not assume equal variances) is the result to report.")
         else:
             lines += ["", f"Levene's test for equal variances: F = {lev.statistic:.3f}, p = {lev.pvalue:.3f}" + ("" if unequal else ". Equal variances can be assumed.")]
     if n1 > 2 and n2 > 2 and max(n1, n2) <= 5000:
         sw_a, sw_b = st.shapiro(a), st.shapiro(b)
         checks.update(shapiro_p=[float(sw_a.pvalue), float(sw_b.pvalue)])
         if min(n1, n2) < 30 and min(sw_a.pvalue, sw_b.pvalue) < 0.05:
-            notes.append(f"Scores look non-normal in at least one small group (Shapiro-Wilk p = {fmt.apa_p(min(sw_a.pvalue, sw_b.pvalue))}). Check with the Mann-Whitney test: ranksum {y}, by({g}).")
+            notes.append(f"Scores look non-normal in at least one small group (Shapiro-Wilk p {_pp(min(sw_a.pvalue, sw_b.pvalue))}). Check with the Mann-Whitney test: ranksum {y}, by({g}).")
     rt_, rdf, rp, (rlo, rhi) = (welch["t"], welch["df"], welch["p"], welch["ci"]) if welch else (t, df_, p2, (lo, hi))
     rows = [[la, f"{n1:,}", fmt.apa_num(m1), fmt.apa_num(s1)], [lb, f"{n2:,}", fmt.apa_num(m2), fmt.apa_num(s2)]]
     note = f"{'Welch' + chr(39) + 's ' if welch else ''}t({fmt.apa_num(rdf, 2 if (welch or unequal) else 0)}) = {fmt.apa_num(rt_)}, p {('< .001' if rp < 0.001 else '= ' + fmt.apa_p(rp))}; mean difference = {fmt.apa_num(diff)}, 95% CI [{fmt.apa_num(rlo)}, {fmt.apa_num(rhi)}]; Cohen's d = {fmt.apa_num(d)}."
@@ -562,7 +567,7 @@ def _ttest_paired(ds, cmd, a, b, head) -> Result:
     if 2 < n <= 5000:
         swp = float(st.shapiro(d).pvalue)
         if n < 30 and swp < 0.05:
-            notes.append(f"The differences look non-normal in a small sample (Shapiro-Wilk p = {fmt.apa_p(swp)}). Check with the Wilcoxon signed-rank test: signrank {a} = {b}.")
+            notes.append(f"The differences look non-normal in a small sample (Shapiro-Wilk p {_pp(swp)}). Check with the Wilcoxon signed-rank test: signrank {a} = {b}.")
     note = f"t({n - 1}) = {fmt.apa_num(t)}, p {('< .001' if p2 < 0.001 else '= ' + fmt.apa_p(p2))}; mean difference = {fmt.apa_num(d.mean())}, 95% CI [{fmt.apa_num(lo)}, {fmt.apa_num(hi)}]; Cohen's d_z = {fmt.apa_num(dz)}."
     rows = [[nice(ds, a), f"{n:,}", fmt.apa_num(x.mean()), fmt.apa_num(x.std())], [nice(ds, b), f"{n:,}", fmt.apa_num(y.mean()), fmt.apa_num(y.std())]]
     return Result(log="\n".join(lines), tables=[Table("Paired-samples t-test", ["Measure", "n", "M", "SD"], rows, note=note)], notes=notes, summary={"test": "paired t", "n": n, "mean_diff": d.mean(), "sd_diff": d.std(), "t": t, "df": n - 1, "p": p2, "ci": [lo, hi], "cohens_dz": dz})
@@ -616,7 +621,7 @@ def oneway(ds: Dataset, cmd: Command) -> Result:
                   f"Levene's test for equal variances: F({k - 1}, {N - k}) = {lv.statistic:.3f}    p = {lv.pvalue:.3f}"]
         checks.update(bartlett_chi2=float(bt.statistic), bartlett_p=float(bt.pvalue), levene_F=float(lv.statistic), levene_p=float(lv.pvalue), equal_variances=bool(lv.pvalue >= 0.05))
         if lv.pvalue < 0.05:
-            notes.append(f"Group variances differ (Levene's test p = {fmt.apa_p(lv.pvalue)}). Use Games-Howell comparisons (oneway {y} {g}, gameshowell), and check the result with the Kruskal-Wallis test (kwallis {y}, by({g})).")
+            notes.append(f"Group variances differ (Levene's test p {_pp(lv.pvalue)}). Use Games-Howell comparisons (oneway {y} {g}, gameshowell), and check the result with the Kruskal-Wallis test (kwallis {y}, by({g})).")
     comps = []
     want_tukey, want_gh = bool(cmd.opt("tukey")), bool(cmd.opt("gameshowell", "games"))
     if cmd.opt("bonferroni") or cmd.opt("scheffe") or cmd.opt("sidak") or want_tukey or want_gh:
