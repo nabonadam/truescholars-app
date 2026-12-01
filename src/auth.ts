@@ -10,6 +10,7 @@ import { getDb } from "@/db";
 import { accounts, sessions, users, verificationTokens } from "@/db/schema";
 import { grantRole, isAdminEmail } from "@/server/vetting";
 import { clearLimit, clientIp, hit } from "@/server/rateLimit";
+import { trackServerEvent } from "@/server/heycatch";
 
 /** Shown on the sign-in form when an account or address has had too many failed tries. */
 export class TooManyAttempts extends CredentialsSignin {
@@ -75,6 +76,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
       }),
     ],
     events: {
+      // a new account made through Google (email sign-ups are reported by signUpAction)
+      async createUser({ user }) {
+        if (user.id) await trackServerEvent(user.id, "signup_completed", { method: "google" }, { set: { email: user.email ?? undefined, name: user.name ?? undefined }, once: { signup_date: new Date().toISOString() } });
+      },
       // Google has already proven the address: no confirmation email needed.
       async signIn({ user, account, profile }) {
         if (account?.provider === "google" && user?.id && (profile as { email_verified?: boolean } | undefined)?.email_verified) {

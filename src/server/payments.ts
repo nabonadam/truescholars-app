@@ -6,6 +6,7 @@ import { paymentEvents } from "@/db/schema";
 import type { VerifiedTransaction } from "@/lib/paystack";
 import { fundMilestone } from "./escrow";
 import { applyToolPayment } from "./toolPlans";
+import { trackServerEvent } from "./heycatch";
 
 export type ApplyResult = "funded" | "already-funded" | "recorded" | "not-successful" | "access-on" | "invalid";
 
@@ -33,15 +34,21 @@ export async function applyVerifiedTransaction(db: DB, tx: VerifiedTransaction):
 
   if (status !== "success") return "not-successful";
   if (meta?.purpose === "milestone" && meta.milestoneId) {
-    return fundMilestone(db, {
+    const funded = await fundMilestone(db, {
       milestoneId: meta.milestoneId,
       amountMinor: tx.amount,
       currency: tx.currency,
       reference: tx.reference,
     });
+    if (funded === "funded" && meta.userId) await trackServerEvent(meta.userId, "order_funded", { amount: tx.amount / 100, currency: tx.currency });
+    return funded;
   }
   if (meta?.purpose === "tool") {
     const r = await applyToolPayment(db, tx);
+    // first time only ("applied"), and not an admin's token payment check
+    if (r === "applied" && meta.userId && meta.check !== true) {
+      await trackServerEvent(meta.userId, "subscription_started", { plan: meta.plan ?? null, months: meta.months ?? null, amount: tx.amount / 100, currency: tx.currency, list_price: meta.price ?? null, list_currency: meta.currency ?? null }, { set: { plan: meta.plan ?? undefined } });
+    }
     return r === "invalid" ? "invalid" : "access-on";
   }
   return "recorded";

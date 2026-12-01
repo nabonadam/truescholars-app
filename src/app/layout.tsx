@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GoogleAdsTag } from "@/components/GoogleAds";
 import { SignupTracker } from "@/components/SignupTracker";
+import { HeyCatchUser } from "@/components/HeyCatchUser";
 
 export const metadata: Metadata = {
   title: { default: "The True Scholars", template: "%s · The True Scholars" },
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <GoogleAdsTag />
         <SignupTracker />
+        <HeyCatchUser />
       </body>
     </html>
   );

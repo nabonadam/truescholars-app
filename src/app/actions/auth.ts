@@ -10,6 +10,7 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { resetPassword, sendPasswordReset, sendVerification } from "@/server/authTokens";
 import { clientIp, hit } from "@/server/rateLimit";
+import { trackServerEvent } from "@/server/heycatch";
 
 export type FormState = { error?: string } | undefined;
 
@@ -39,6 +40,7 @@ export async function signUpAction(_prev: FormState, form: FormData): Promise<Fo
   // Everyone starts as a client; experts become EXPERT only after vetting approval.
   const [created] = await db.insert(users).values({ name: name.slice(0, 120), email, passwordHash: await hashPassword(password), roles: ["CLIENT"] }).returning({ id: users.id });
   await sendVerification(db, { id: created.id, email }).catch(() => false);
+  await trackServerEvent(created.id, "signup_completed", { method: "email", intent }, { set: { email, name: name.slice(0, 120) }, once: { signup_date: new Date().toISOString() } });
 
   await signIn("credentials", { email, password, redirectTo: nextPath(form, intent === "expert" ? "/apply" : "/dashboard") });
   return undefined;

@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
     // Deliveries and message attachments: up to 5 files of 10 MB each.
     serverActions: { bodySizeLimit: "52mb" },
   },
+  // HeyCatch short links: /a to /z and /0 to /9 open the home page tagged with the link they came from
+  async redirects() {
+    return [{ source: "/:l([a-z0-9])", destination: "/?utm_source=heycatch&utm_campaign=:l", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
