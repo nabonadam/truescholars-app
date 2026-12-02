@@ -183,6 +183,13 @@
       "when": 1794693134391,
       "tag": "0025_application_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796225836434,
+      "tag": "0026_stat_intake",
+      "breakpoints": true
     }
   ]
 }

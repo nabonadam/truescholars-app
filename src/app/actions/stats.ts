@@ -8,6 +8,8 @@ import { ENDED } from "@/lib/statsCopy";
 import { accessFor, canRun, requestUpgrade } from "@/server/statsAccess";
 import { StatsError, cancel, confirm, createSampleSession, deleteSession, interpretRun, renameSession, resetData, submit } from "@/server/stats";
 import { QuotaError, metered } from "@/server/usage";
+import { draftPlan, finishIntake, removeDocument, saveIntake } from "@/server/statsIntake";
+import type { Intake } from "@/lib/statsIntake";
 
 /** Running analyses needs an active trial or access; viewing and downloading never does. */
 async function runner() {
@@ -140,4 +142,72 @@ export async function upgradeRequestAction(): Promise<StatsState> {
   revalidatePath("/tools/stats/upgrade");
   revalidatePath("/dashboard");
   return { ok: Date.now() };
+}
+
+// ───────── intake funnel ─────────
+
+export type IntakeState = { error?: string; intake?: Intake; ok?: number } | undefined;
+
+export async function intakeSaveAction(sessionId: string, patch: Record<string, unknown>): Promise<IntakeState> {
+  const user = await requireUser();
+  try {
+    const intake = await saveIntake(getDb(), user.id, sessionId, patch);
+    return { intake, ok: Date.now() };
+  } catch (err) {
+    return known(err);
+  }
+}
+
+export async function intakeRemoveDocAction(sessionId: string, docId: string): Promise<IntakeState> {
+  const user = await requireUser();
+  try {
+    await removeDocument(getDb(), user.id, sessionId, docId);
+  } catch (err) {
+    return known(err);
+  }
+  page(sessionId);
+  return { ok: Date.now() };
+}
+
+/** Drafts the analysis plan from the answers. It only plans: nothing runs until the user approves. */
+export async function intakeDraftAction(sessionId: string): Promise<IntakeState> {
+  let user;
+  try {
+    user = await runner();
+  } catch (err) {
+    return known(err);
+  }
+  try {
+    await metered(getDb(), user, "stats", "stats.ask", () => draftPlan(getDb(), user.id, sessionId), { soft: true });
+  } catch (err) {
+    page(sessionId);
+    return known(err);
+  }
+  page(sessionId);
+  return { ok: Date.now() };
+}
+
+/** The user approved the plan: it runs, the funnel closes and the workspace opens with the results. */
+export async function intakeApproveAction(sessionId: string, runId: string): Promise<IntakeState> {
+  let user;
+  try {
+    user = await runner();
+  } catch (err) {
+    return known(err);
+  }
+  try {
+    await metered(getDb(), user, "stats", "stats.run", () => confirm(getDb(), user.id, runId), { soft: true });
+  } catch (err) {
+    page(sessionId);
+    return known(err);
+  }
+  await finishIntake(getDb(), user.id, sessionId);
+  redirect(`/tools/stats/${sessionId}`);
+}
+
+/** Straight to the workspace: used when the assistant needs a question answered, or can't draft a plan right now. */
+export async function intakeOpenWorkspaceAction(sessionId: string): Promise<IntakeState> {
+  const user = await requireUser();
+  await finishIntake(getDb(), user.id, sessionId);
+  redirect(`/tools/stats/${sessionId}`);
 }

@@ -5,7 +5,8 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { DB } from "@/db";
-import { statDatasets, statRuns, statSessions } from "@/db/schema";
+import { statDatasets, statDocuments, statRuns, statSessions } from "@/db/schema";
+import { studyBrief, type Intake } from "@/lib/statsIntake";
 import { looksLikeStata, splitCommands } from "@/lib/stata";
 import { AiUnavailable, interpret, translate, type VarMeta } from "./statsAi";
 
@@ -123,7 +124,8 @@ export function checkUpload(name: string, size: number) {
 }
 
 /** `gz` is the file gzip-compressed (smaller to store and to move; the engine unpacks it). */
-export async function createSession(db: DB, ownerId: string, file: { name: string; size: number; gz: Buffer }) {
+/** New uploads open the intake funnel first; the sample dataset goes straight to the workspace. */
+export async function createSession(db: DB, ownerId: string, file: { name: string; size: number; gz: Buffer }, opts: { sample?: boolean } = {}) {
   checkUpload(file.name, file.size);
   const name = file.name.replace(/\.[^.]+$/, "").slice(0, 80) || "Dataset";
   const [ds] = await db.insert(statDatasets).values({ ownerId, name, fileName: file.name, size: file.size, data: file.gz }).returning({ id: statDatasets.id });
@@ -136,7 +138,7 @@ export async function createSession(db: DB, ownerId: string, file: { name: strin
   }
   const [s] = await db
     .insert(statSessions)
-    .values({ ownerId, datasetId: ds.id, title: name, nObs: o.nObs, nVars: o.nVars, variables: o.variables })
+    .values({ ownerId, datasetId: ds.id, title: name, nObs: o.nObs, nVars: o.nVars, variables: o.variables, intake: { status: opts.sample ? "sample" : "open", step: 0 } satisfies Intake })
     .returning({ id: statSessions.id });
   if (o.importNotes?.length) {
     // What converting a CSV/Excel file changed, or what a Stata/SPSS file needs before analysis, shown at the top of the session.
@@ -150,7 +152,7 @@ export const SAMPLE_FILE = "ghana_households_simulated.dta";
 
 export async function createSampleSession(db: DB, ownerId: string) {
   const bytes = await readFile(path.join(process.cwd(), "stats", "sample", SAMPLE_FILE));
-  return createSession(db, ownerId, { name: SAMPLE_FILE, size: bytes.length, gz: gzipSync(bytes) });
+  return createSession(db, ownerId, { name: SAMPLE_FILE, size: bytes.length, gz: gzipSync(bytes) }, { sample: true });
 }
 
 export async function listSessions(db: DB, ownerId: string) {
@@ -164,12 +166,12 @@ export async function listSessions(db: DB, ownerId: string) {
 
 export async function getSession(db: DB, ownerId: string, id: string) {
   const [s] = await db
-    .select({ id: statSessions.id, title: statSessions.title, datasetId: statSessions.datasetId, history: statSessions.history, nObs: statSessions.nObs, nVars: statSessions.nVars, variables: statSessions.variables, lastEstimation: statSessions.lastEstimation, lastMargins: statSessions.lastMargins, fileName: statDatasets.fileName, createdAt: statSessions.createdAt })
+    .select({ id: statSessions.id, title: statSessions.title, datasetId: statSessions.datasetId, history: statSessions.history, nObs: statSessions.nObs, nVars: statSessions.nVars, variables: statSessions.variables, lastEstimation: statSessions.lastEstimation, lastMargins: statSessions.lastMargins, intake: statSessions.intake, fileName: statDatasets.fileName, createdAt: statSessions.createdAt })
     .from(statSessions)
     .innerJoin(statDatasets, eq(statDatasets.id, statSessions.datasetId))
     .where(and(eq(statSessions.id, id), eq(statSessions.ownerId, ownerId)));
   if (!s) return null;
-  return { ...s, variables: s.variables as VarMeta[] };
+  return { ...s, variables: s.variables as VarMeta[], intake: (s.intake as Intake | null) ?? null };
 }
 export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
@@ -192,6 +194,24 @@ async function mustRun(db: DB, ownerId: string, runId: string) {
   return { run: r, session: s };
 }
 
+/**
+ * What the user told the intake funnel, plus the text of their questionnaire or codebook (trimmed),
+ * so every plain-English request in the session is planned with the study in mind.
+ */
+export async function studyContext(db: DB, session: Pick<Session, "id" | "intake">, maxDocChars = 14_000) {
+  const brief = studyBrief(session.intake);
+  const docs = await db.select({ kind: statDocuments.kind, fileName: statDocuments.fileName, text: statDocuments.text }).from(statDocuments).where(eq(statDocuments.sessionId, session.id)).orderBy(asc(statDocuments.createdAt));
+  let room = maxDocChars;
+  const parts: string[] = [];
+  for (const d of docs) {
+    if (!d.text || room <= 0) continue;
+    const t = d.text.slice(0, room);
+    room -= t.length;
+    parts.push(`${d.kind === "INSTRUMENT" ? "Questionnaire or interview guide" : "Codebook"} (${d.fileName}):\n${t}`);
+  }
+  return [brief, ...parts].filter(Boolean).join("\n\n");
+}
+
 // ───────── running ─────────
 
 /** Stata typed by the user runs at once; English becomes a plan the user confirms. */
@@ -212,7 +232,7 @@ export async function submit(db: DB, ownerId: string, sessionId: string, input: 
   const recent = (await listRuns(db, sessionId)).filter((r) => r.status === "DONE").slice(-6).flatMap((r) => (r.mode === "PYTHON" ? [`* (Python analysis) ${r.input}`] : r.commands));
   let plan;
   try {
-    plan = await translate(text, { vars: session.variables, nObs: session.nObs, history: session.history, recent }, { full });
+    plan = await translate(text, { vars: session.variables, nObs: session.nObs, history: session.history, recent, study: await studyContext(db, session) }, { full });
   } catch (err) {
     if (err instanceof AiUnavailable) throw new StatsError(err.message);
     throw err;

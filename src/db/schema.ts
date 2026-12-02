@@ -666,10 +666,32 @@ export const statSessions = pgTable(
     variables: jsonb("variables").notNull(),
     lastEstimation: text("last_estimation"), // the last model, so predict / estat / margins work later
     lastMargins: text("last_margins"),
+    // The intake funnel's answers (purpose, how the data was collected, variables or a description, the drafted plan).
+    // null on sessions made before the funnel existed; see src/lib/statsIntake.ts for the shape.
+    intake: jsonb("intake"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [index("stat_sessions_owner_idx").on(t.ownerId, t.updatedAt)],
+);
+
+/** The questionnaire, interview guide or codebook behind a dataset, with the text read from it for the assistant. */
+export const statDocuments = pgTable(
+  "stat_documents",
+  {
+    id: id(),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => statSessions.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // INSTRUMENT | CODEBOOK
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    data: bytea("data").notNull(),
+    text: text("text"), // what was read from it; null while unreadable
+    createdAt: createdAt(),
+  },
+  (t) => [index("stat_documents_session_idx").on(t.sessionId, t.createdAt)],
 );
 
 export const statRuns = pgTable(

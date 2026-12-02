@@ -4,6 +4,8 @@ import { EndAccessButton, GrantForm } from "@/components/StatsAdminForms";
 import { getDb } from "@/db";
 import { requireUser } from "@/server/guards";
 import { listStatsUsers, timeLeft, trialDays } from "@/server/statsAccess";
+import { intakeSummary } from "@/server/statsIntake";
+import { PURPOSES } from "@/lib/statsIntake";
 
 export const metadata: Metadata = { title: "Statistics access" };
 export const dynamic = "force-dynamic";
@@ -13,7 +15,7 @@ const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 export default async function AdminStats({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await requireUser("ADMIN");
   const { q } = await searchParams;
-  const rows = await listStatsUsers(getDb(), q);
+  const [rows, want] = await Promise.all([listStatsUsers(getDb(), q), intakeSummary(getDb())]);
   const now = new Date();
   const status = (r: (typeof rows)[number]) => {
     const trialEnd = new Date(r.trialStartedAt.getTime() + trialDays() * 86_400_000);
@@ -33,6 +35,32 @@ export default async function AdminStats({ searchParams }: { searchParams: Promi
         </p>
       </div>
       <AdminTabs active="/admin/stats" />
+      <div className="rounded-md border border-line bg-white p-5">
+        <h2 className="text-lg font-bold">What people want to do with their data</h2>
+        <p className="mt-1 text-sm text-ink-muted">From the questions asked after each upload (not the sample dataset). {want.started} started · {want.finished} approved a plan or opened the workspace.</p>
+        {want.started === 0 ? (
+          <p className="mt-3 text-sm text-ink-muted">No uploads since the questions were added.</p>
+        ) : (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {([
+              ["Purpose", want.purpose.map(([k, n]) => [PURPOSES[k as keyof typeof PURPOSES] ?? k, n] as const)],
+              ["Data", want.source.map(([k, n]) => [k === "primary" ? "Primary (own data)" : "Secondary", n] as const)],
+              ["Variables step", want.mode.map(([k, n]) => [k === "describe" ? "Described it in words" : "Chose variables", n] as const)],
+              ["Still in progress, at", want.stoppedAt],
+            ] as const).map(([title, list]) => (
+              <div key={title}>
+                <div className="text-xs font-bold tracking-wide text-ink-muted uppercase">{title}</div>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {list.length ? list.map(([k, n]) => <li key={k} className="flex justify-between gap-3"><span>{k}</span><b>{n}</b></li>) : <li className="text-ink-muted">None</li>}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+        {want.other.length > 0 && (
+          <div className="mt-4 text-sm"><span className="font-bold">&ldquo;Something else&rdquo; answers:</span> {want.other.join(" · ")}</div>
+        )}
+      </div>
       <GrantForm />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-muted">{rows.length} {rows.length === 1 ? "person has" : "people have"} tried it · {active} active now{wanting ? ` · ${wanting} waiting for an upgrade` : ""}</p>
