@@ -1,0 +1,996 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import {
+  olsApproveAction,
+  olsPreviewAction,
+  olsProfileAction,
+  olsRemediesAction,
+  olsRestartAction,
+  olsRunAction,
+  olsSaveAction,
+  olsStartAction,
+  olsTestsAction,
+  olsTextsAction,
+  type OlsResult,
+} from "@/app/actions/ols";
+import { Icon } from "@/components/Icons";
+import { ApaTable, StataLog } from "@/components/stats/Output";
+import {
+  LEVELS,
+  STAGES,
+  STAGE_INFO,
+  hypotheses,
+  label as labelOf,
+  methodsText,
+  olsAllowed,
+  questionProblems,
+  stageIndex,
+  type Check,
+  type Level,
+  type OlsState,
+  type OlsVar,
+  type PrepItem,
+  type ProfileItem,
+  type Stage,
+  type Table,
+} from "@/lib/olsAnalyst";
+
+type Out = { command: string; ok: boolean; error?: string; log?: string; images?: { title: string; png: string }[] };
+type Var = { name: string; label: string };
+
+export function OlsAnalyst(props: { session: { id: string; title: string; fileName: string; nObs: number; nVars: number }; variables: Var[]; state: OlsState | null; outputs: Record<string, Out[]>; canRun: boolean }) {
+  const { session, variables, outputs, canRun } = props;
+  const router = useRouter();
+  const [state, setState] = useState<OlsState | null>(props.state);
+  const [view, setView] = useState<Stage | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, start] = useTransition();
+  const serverKey = JSON.stringify(props.state);
+  useEffect(() => setState(props.state), [serverKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const act = (fn: () => Promise<OlsResult>, after?: (r: OlsResult) => void) => {
+    setError(null);
+    start(async () => {
+      const r = await fn();
+      if (r.error) return setError(r.error);
+      if (r.state) setState(r.state);
+      after?.(r);
+      router.refresh();
+    });
+  };
+  const ctx: Ctx = { sessionId: session.id, state: state!, busy, act, outputs, variables, canRun };
+
+  return (
+    <div className="bg-parchment pb-16">
+      <div className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-[1080px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+          <Link href={`/tools/stats/${session.id}`} className="grid h-9 w-9 place-items-center rounded-full text-ink-muted no-underline hover:bg-parchment" aria-label="Back to the workspace">
+            <span className="text-xl leading-none">‹</span>
+          </Link>
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-display text-[17px] font-bold">OLS analyst · {session.title}</div>
+            <div className="text-[13px] text-ink-muted">
+              {session.fileName} · {session.nObs.toLocaleString()} rows · {session.nVars} variables
+            </div>
+          </div>
+          {state && (
+            <button
+              type="button"
+              className="text-sm text-ink-muted underline"
+              disabled={busy}
+              onClick={() => {
+                if (confirm("Start the OLS analyst over? Your runs stay in the workspace.")) act(() => olsRestartAction(session.id), () => setView(null));
+              }}
+            >
+              Start over
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!state ? (
+        <Welcome sessionId={session.id} busy={busy} canRun={canRun} onStart={(mode) => act(() => olsStartAction(session.id, mode))} />
+      ) : (
+        <div className="mx-auto mt-6 grid max-w-[1080px] gap-5 px-3 sm:px-6 lg:grid-cols-[230px_1fr]">
+          <nav aria-label="Stages" className="lg:sticky lg:top-4 lg:self-start">
+            <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+              {STAGES.map((s) => {
+                const done = !!state.approved[s];
+                const current = state.stage === s;
+                const reachable = stageIndex(s) <= stageIndex(state.stage);
+                const shown = (view ?? state.stage) === s;
+                return (
+                  <li key={s} className="shrink-0">
+                    <button
+                      type="button"
+                      disabled={!reachable}
+                      onClick={() => setView(s === state.stage ? null : s)}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm ${shown ? "bg-white shadow-sm ring-1 ring-line" : ""} ${reachable ? "" : "opacity-45"}`}
+                      aria-current={current ? "step" : undefined}
+                    >
+                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[13px] font-bold ${done ? "border-green bg-green text-white" : current ? "border-amber bg-amber text-ink" : "border-line bg-white text-ink-muted"}`}>
+                        {done ? <Icon name="check" size={14} /> : STAGE_INFO[s].letter}
+                      </span>
+                      <span className={current ? "font-bold" : ""}>{STAGE_INFO[s].title}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <main className="min-w-0">
+            <div className="rounded-[24px] border border-line bg-white p-5 sm:p-8">
+              <StagePanel stage={view ?? state.stage} ctx={ctx} />
+              {error && (
+                <p role="alert" className="mt-5 rounded-sm bg-amber-tint px-4 py-3 text-[14.5px] text-ink">
+                  {error}
+                </p>
+              )}
+            </div>
+            {state.log.length > 0 && <StageLog state={state} />}
+          </main>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type Ctx = {
+  sessionId: string;
+  state: OlsState;
+  busy: boolean;
+  act: (fn: () => Promise<OlsResult>, after?: (r: OlsResult) => void) => void;
+  outputs: Record<string, Out[]>;
+  variables: Var[];
+  canRun: boolean;
+};
+
+function Welcome({ busy, canRun, onStart }: { sessionId: string; busy: boolean; canRun: boolean; onStart: (mode: "general" | "course") => void }) {
+  const [mode, setMode] = useState<"general" | "course">("general");
+  return (
+    <div className="mx-auto mt-8 max-w-[760px] px-3 sm:px-6">
+      <div className="rounded-[28px] border border-line bg-white p-6 sm:p-10">
+        <p className="text-[13px] font-bold tracking-wide text-amber uppercase">OLS analyst</p>
+        <h1 className="mt-1 font-display text-[28px] leading-tight font-bold">Linear regression, one checked step at a time</h1>
+        <p className="mt-3 text-[15.5px] text-ink-muted">
+          For when you know you want an OLS regression. The analyst follows one established workflow, from the research question to the final model and write-up. You decide at every stage; nothing moves on until you approve it.
+        </p>
+        <ol className="mt-6 grid gap-2 sm:grid-cols-2">
+          {STAGES.map((s) => (
+            <li key={s} className="flex gap-3 rounded-xl bg-parchment px-3 py-2.5 text-sm">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[12px] font-bold">{STAGE_INFO[s].letter}</span>
+              <span>
+                <b>{STAGE_INFO[s].title}.</b> <span className="text-ink-muted">{STAGE_INFO[s].goal}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <ul className="mt-6 space-y-1.5 text-[14.5px] text-ink-muted">
+          <li>Every number comes from the statistics engine. The tables are built by code from that output, not written by AI.</li>
+          <li>Every step runs as Stata commands, so the whole analysis exports as a do-file you can run in Stata.</li>
+        </ul>
+        <fieldset className="mt-7">
+          <legend className="text-sm font-bold">Which conventions?</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                ["general", "General research", "Standard practice for theses, papers and reports. Includes the optional functional-form test."],
+                ["course", "Course assignment", "Only the commands taught in a first graduate statistics course, with the instructor-style conventions."],
+              ] as const
+            ).map(([v, t, d]) => (
+              <label key={v} className={`cursor-pointer rounded-xl border p-3 text-sm ${mode === v ? "border-ink bg-parchment" : "border-line"}`}>
+                <input type="radio" name="mode" className="mr-2" checked={mode === v} onChange={() => setMode(v)} />
+                <b>{t}</b>
+                <span className="mt-1 block text-ink-muted">{d}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <button type="button" className="btn-primary mt-7" disabled={busy || !canRun} onClick={() => onStart(mode)}>
+          {busy ? "Starting…" : "Start →"}
+        </button>
+        {!canRun && <p className="mt-3 text-sm text-ink-muted">Your trial has ended. Upgrade to run analyses.</p>}
+      </div>
+    </div>
+  );
+}
+
+function StagePanel({ stage, ctx }: { stage: Stage; ctx: Ctx }) {
+  const readOnly = stage !== ctx.state.stage || !!ctx.state.approved[stage];
+  const head = (
+    <div className="mb-6">
+      <p className="text-[13px] font-bold tracking-wide text-amber uppercase">
+        Stage {STAGE_INFO[stage].letter}
+        {ctx.state.approved[stage] ? " · approved" : ""}
+      </p>
+      <h2 className="mt-1 font-display text-[24px] leading-tight font-bold">{STAGE_INFO[stage].title}</h2>
+      <p className="mt-1.5 text-[15px] text-ink-muted">{STAGE_INFO[stage].goal}</p>
+    </div>
+  );
+  return (
+    <>
+      {head}
+      {stage === "question" && <QuestionStage ctx={ctx} readOnly={readOnly} />}
+      {stage === "inspect" && <InspectStage ctx={ctx} readOnly={readOnly} />}
+      {stage === "prepare" && <PrepareStage ctx={ctx} readOnly={readOnly} />}
+      {stage === "describe" && <RunStage ctx={ctx} stage="describe" readOnly={readOnly} />}
+      {stage === "screen" && <RunStage ctx={ctx} stage="screen" readOnly={readOnly} />}
+      {stage === "models" && <RunStage ctx={ctx} stage="models" readOnly={readOnly} />}
+      {stage === "diagnose" && <RunStage ctx={ctx} stage="diagnose" readOnly={readOnly} />}
+      {stage === "final" && <RunStage ctx={ctx} stage="final" readOnly={readOnly} />}
+    </>
+  );
+}
+
+// ───────── A ─────────
+
+function QuestionStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
+  const { state, variables, act, busy, sessionId } = ctx;
+  const [d, setD] = useState<OlsState>(state);
+  const key = JSON.stringify(state);
+  useEffect(() => setD(state), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (patch: Partial<OlsState>) => setD((x) => ({ ...x, ...patch }));
+  const setVar = (name: string, patch: Partial<OlsVar>) => set({ vars: d.vars.map((v) => (v.name === name ? { ...v, ...patch } : v)) });
+  const prof = useMemo(() => new Map((d.profile ?? []).map((p) => [p.name, p])), [d.profile]);
+  const fields = (x: OlsState): Partial<OlsState> => ({ question: x.question, unit: x.unit, dv: x.dv, dvLevel: x.dvLevel, vars: x.vars, labels: x.labels, interaction: x.interaction, sampleIf: x.sampleIf, weight: x.weight, alpha: x.alpha, vifCut: x.vifCut, mode: x.mode });
+  const profiled = !!d.profile && [d.dv, ...d.vars.map((v) => v.name)].every((n) => prof.has(n));
+  const dirty = JSON.stringify(fields(d)) !== JSON.stringify(fields(state));
+  const problems = questionProblems(d);
+  const [adding, setAdding] = useState("");
+  const options = variables.filter((v) => v.name !== d.dv && !d.vars.some((x) => x.name === v.name));
+  const vlabel = (v: Var) => (v.label ? `${v.name} — ${v.label.slice(0, 60)}` : v.name);
+
+  if (readOnly) {
+    return (
+      <div className="space-y-3 text-[15px]">
+        <p>
+          <b>Question.</b> {state.question}
+        </p>
+        <p>
+          <b>Outcome.</b> {labelOf(state, state.dv)} ({state.dvLevel})
+        </p>
+        <ul className="list-disc pl-5">
+          {state.vars.map((v) => (
+            <li key={v.name}>
+              {labelOf(state, v.name)} — {v.level}
+              {v.level === "ordinal" ? (v.asContinuous === false ? ", as categories" : ", as continuous") : ""}
+              {v.role === "focal" ? ", focal" : ", control"}
+              {v.base !== null && v.base !== undefined ? `, reference = ${v.base}` : ""}
+            </li>
+          ))}
+        </ul>
+        {hypotheses(state).map((h) => (
+          <p key={h} className="text-ink-muted">
+            {h}
+          </p>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-7">
+      <Field label="Research question" hint="One sentence that names the outcome, the main predictor, and any group difference: “Does X affect Y, and does that effect differ by Z?”">
+        <textarea className="field min-h-[80px]" value={d.question} onChange={(e) => set({ question: e.target.value })} maxLength={600} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Outcome (dependent variable)" hint="OLS needs an interval/ratio outcome.">
+          <select className="field" value={d.dv} onChange={(e) => set({ dv: e.target.value, dvLevel: undefined, vars: d.vars.filter((v) => v.name !== e.target.value) })}>
+            <option value="">Choose…</option>
+            {variables.map((v) => (
+              <option key={v.name} value={v.name}>
+                {vlabel(v)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Unit of analysis" hint="Every variable must be measured on this unit.">
+          <input className="field" value={d.unit} onChange={(e) => set({ unit: e.target.value })} placeholder="individuals, households, states…" />
+        </Field>
+      </div>
+
+      <Field label="Predictors (independent variables)" hint="Focal: the predictors your question is about. Controls: variables theory ties to both the outcome and the focal predictor.">
+        <div className="space-y-2">
+          {d.vars.map((v) => (
+            <div key={v.name} className="flex flex-wrap items-center gap-2 rounded-xl bg-parchment px-3 py-2 text-sm">
+              <span className="min-w-0 flex-1 truncate font-mono">{v.name}</span>
+              <select className="field w-auto py-1" value={v.role} onChange={(e) => setVar(v.name, { role: e.target.value as OlsVar["role"] })}>
+                <option value="focal">Focal</option>
+                <option value="control">Control</option>
+              </select>
+              <button type="button" className="text-ink-muted underline" onClick={() => set({ vars: d.vars.filter((x) => x.name !== v.name), interaction: d.interaction && (d.interaction.x === v.name || d.interaction.z === v.name) ? null : d.interaction })}>
+                Remove
+              </button>
+            </div>
+          ))}
+          <div className="flex gap-2">
+            <select className="field" value={adding} onChange={(e) => setAdding(e.target.value)}>
+              <option value="">Add a predictor…</option>
+              {options.map((v) => (
+                <option key={v.name} value={v.name}>
+                  {vlabel(v)}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="btn-outline shrink-0"
+              disabled={!adding}
+              onClick={() => {
+                set({ vars: [...d.vars, { name: adding, level: undefined as unknown as Level, role: d.vars.length ? "control" : "focal" }] });
+                setAdding("");
+              }}
+            >
+              Add
+            </button>
+          </div>
+        </div>
+      </Field>
+
+      <Field label="Does the question ask whether an effect differs between groups?" hint="An interaction (moderation): the effect of X on the outcome depends on Z. Leave it off if the question doesn't ask this.">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={!!d.interaction} onChange={(e) => set({ interaction: e.target.checked ? { x: d.vars[0]?.name ?? "", z: d.vars[1]?.name ?? "" } : null })} />
+          Yes, test an interaction
+        </label>
+        {d.interaction && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <span>Does the effect of</span>
+            <select className="field w-auto" value={d.interaction.x} onChange={(e) => set({ interaction: { ...d.interaction!, x: e.target.value } })}>
+              {d.vars.map((v) => (
+                <option key={v.name}>{v.name}</option>
+              ))}
+            </select>
+            <span>differ by</span>
+            <select className="field w-auto" value={d.interaction.z} onChange={(e) => set({ interaction: { ...d.interaction!, z: e.target.value } })}>
+              {d.vars.map((v) => (
+                <option key={v.name}>{v.name}</option>
+              ))}
+            </select>
+            <span>?</span>
+          </div>
+        )}
+      </Field>
+
+      <details className="rounded-xl border border-line p-4">
+        <summary className="cursor-pointer text-sm font-bold">Sample, weights and thresholds</summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label="Analytic sample (optional)" hint="A Stata condition that keeps only the groups you compare, e.g. hispanic<=1.">
+            <input className="field font-mono" value={d.sampleIf} onChange={(e) => set({ sampleIf: e.target.value })} placeholder="leave empty for everyone" />
+          </Field>
+          <Field label="Survey weight (optional)" hint="Used as [pw=…] in the regressions. Diagnostics run unweighted.">
+            <select className="field" value={d.weight?.var ?? ""} onChange={(e) => set({ weight: e.target.value ? { var: e.target.value, kind: "pw" } : null })}>
+              <option value="">No weight</option>
+              {variables.map((v) => (
+                <option key={v.name} value={v.name}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Significance level (α)">
+            <select className="field" value={d.alpha} onChange={(e) => set({ alpha: Number(e.target.value) })}>
+              <option value={0.05}>.05 (95% confidence)</option>
+              <option value={0.01}>.01 (99% confidence)</option>
+            </select>
+          </Field>
+          <Field label="VIF cut-off">
+            <select className="field" value={d.vifCut} onChange={(e) => set({ vifCut: Number(e.target.value) })}>
+              <option value={10}>10 (common rule)</option>
+              <option value={5}>5 (stricter)</option>
+            </select>
+          </Field>
+        </div>
+      </details>
+
+      <div className="flex flex-wrap gap-2 border-t border-line pt-5">
+        <button type="button" className="btn-outline" disabled={busy || !d.dv || !d.vars.length} onClick={() => act(() => olsSaveAction(sessionId, fields(d)), () => act(() => olsProfileAction(sessionId)))}>
+          {busy ? "Checking…" : profiled && !dirty ? "Check the variables again" : "Save and check the variables →"}
+        </button>
+      </div>
+
+      {profiled && (
+        <div className="space-y-4">
+          <h3 className="font-display text-[19px] font-bold">Levels of measurement</h3>
+          <p className="text-[14.5px] text-ink-muted">The level decides every later choice of statistic, test and how the variable enters the model. The suggestion comes from the values; confirm or change it.</p>
+          <VarCard p={prof.get(d.dv)!} isDv state={d} onLabel={(t) => set({ labels: { ...d.labels, [d.dv]: t } })} onLevel={(l) => set({ dvLevel: l })} />
+          {d.vars.map((v) => (
+            <VarCard key={v.name} p={prof.get(v.name)!} v={v} state={d} onLabel={(t) => set({ labels: { ...d.labels, [v.name]: t } })} onVar={(patch) => setVar(v.name, patch)} />
+          ))}
+          <div className="rounded-xl bg-parchment p-4 text-[14.5px]">
+            <b>Hypotheses</b>
+            {hypotheses(d).map((h) => (
+              <p key={h} className="mt-1">
+                {h}
+              </p>
+            ))}
+            <p className="mt-1 text-ink-muted">We reject or fail to reject H0; we never “accept” it. α = {String(d.alpha).replace(/^0/, "")}.</p>
+          </div>
+        </div>
+      )}
+
+      {problems.length > 0 && (profiled || d.question) && (
+        <ul className="list-disc space-y-1 pl-5 text-[14px] text-ink-muted">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      <div className="flex justify-end border-t border-line pt-5">
+        <button type="button" className="btn-primary" disabled={busy || problems.length > 0 || !profiled} onClick={() => act(() => olsSaveAction(sessionId, fields(d)), () => act(() => olsApproveAction(sessionId, "question")))}>
+          Approve and continue →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function VarCard({ p, v, isDv, state, onLabel, onLevel, onVar }: { p: ProfileItem; v?: OlsVar; isDv?: boolean; state: OlsState; onLabel: (t: string) => void; onLevel?: (l: Level) => void; onVar?: (patch: Partial<OlsVar>) => void }) {
+  const level = (isDv ? state.dvLevel : v?.level) ?? (p.suggested === "constant" ? undefined : p.suggested);
+  const allowed = isDv && level ? olsAllowed(level, p.distinct) : null;
+  const validValues = p.values.filter((x) => !x.missingCode);
+  const needsBase = v && (v.level === "binary" || v.level === "nominal" || (v.level === "ordinal" && v.asContinuous === false));
+  return (
+    <div className="rounded-xl border border-line p-4">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="font-mono text-[15px] font-bold">{p.name}</span>
+        <span className="text-[13px] text-ink-muted">{isDv ? "Outcome" : v?.role === "focal" ? "Focal predictor" : "Control"}</span>
+        {p.label && <span className="text-[13px] text-ink-muted">· {p.label}</span>}
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Field label="Name in tables and text">
+          <input className="field" value={state.labels[p.name] ?? ""} onChange={(e) => onLabel(e.target.value)} maxLength={80} />
+        </Field>
+        <Field label="Level of measurement" hint={`Suggested: ${p.suggested}. ${p.reason}`}>
+          <select className="field" value={level ?? ""} onChange={(e) => (isDv ? onLevel?.(e.target.value as Level) : onVar?.({ level: e.target.value as Level, base: null }))}>
+            <option value="">Choose…</option>
+            {LEVELS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label} — {l.hint}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      {validValues.length > 0 && (
+        <p className="mt-2 text-[13px] text-ink-muted">
+          Values:{" "}
+          {validValues
+            .slice(0, 10)
+            .map((x) => `${x.value}${x.label ? ` = ${x.label}` : ""} (${x.n.toLocaleString()})`)
+            .join(" · ")}
+          {validValues.length > 10 ? " · …" : ""}
+        </p>
+      )}
+      {p.missingCodes.length > 0 && (
+        <p className="mt-1 text-[13px] text-ink">
+          Possible missing-data codes: {p.missingCodes.map((m) => `${m.value}${m.label ? ` (${m.label})` : ""}, n = ${m.n.toLocaleString()}`).join("; ")}. You'll set these to missing in stage C.
+        </p>
+      )}
+      {allowed && <p className={`mt-2 text-[14px] ${allowed.ok ? "text-green" : "font-bold text-ink"}`}>{allowed.why}</p>}
+      {v && v.level === "ordinal" && (
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={v.asContinuous !== false} onChange={(e) => onVar?.({ asContinuous: e.target.checked, base: null })} />
+          Treat as continuous (usual for many ordered levels, like a 7-point party ID or 5 education levels)
+        </label>
+      )}
+      {v && needsBase && (
+        <Field label="Reference group" hint="Every other group is compared with this one. Pick the comparison your question asks for.">
+          <select className="field" value={v.base ?? ""} onChange={(e) => onVar?.({ base: e.target.value === "" ? null : Number(e.target.value) })}>
+            <option value="">Choose…</option>
+            {validValues.map((x) => (
+              <option key={x.value} value={x.value}>
+                {x.value}
+                {x.label ? ` = ${x.label}` : ""}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      {v && v.role === "focal" && (
+        <Field label="Expected direction (Ha)" hint="Two-tailed unless theory gives a direction.">
+          <select className="field" value={v.direction ?? "two"} onChange={(e) => onVar?.({ direction: e.target.value as OlsVar["direction"] })}>
+            <option value="two">Related (two-tailed)</option>
+            <option value="positive">Positive</option>
+            <option value="negative">Negative</option>
+          </select>
+        </Field>
+      )}
+    </div>
+  );
+}
+
+// ───────── B ─────────
+
+function InspectStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
+  const { state, act, busy, sessionId, outputs } = ctx;
+  const res = state.results.inspect;
+  const flagged = (state.profile ?? []).filter((p) => p.missingCodes.length);
+  return (
+    <div className="space-y-5">
+      <p className="text-[15px]">Read each variable's raw coding before changing anything: its values, value labels, range and the codes used for missing data (refused, don't know, not asked).</p>
+      <Commands list={["describe, short", `codebook ${[state.dv, ...state.vars.map((v) => v.name)].join(" ")}`]} />
+      {!readOnly && (
+        <button type="button" className="btn-outline" disabled={busy} onClick={() => act(() => olsRunAction(sessionId, "inspect"))}>
+          {busy ? "Running…" : res ? "Run again" : "Run"}
+        </button>
+      )}
+      {res && <Logs out={outputs[res.runId]} open />}
+      {res && (
+        <div className="rounded-xl bg-parchment p-4 text-[14.5px]">
+          <b>Missing-data codes found</b>
+          {flagged.length ? (
+            <ul className="mt-1 list-disc pl-5">
+              {flagged.map((p) => (
+                <li key={p.name}>
+                  {p.name}: {p.missingCodes.map((m) => `${m.value}${m.label ? ` (${m.label})` : ""}`).join(", ")}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1">None found in the labels or as negative values. Check the codebook above for others (such as 99 or 999).</p>
+          )}
+        </div>
+      )}
+      {!readOnly && res && <Approve ctx={ctx} stage="inspect" />}
+    </div>
+  );
+}
+
+// ───────── C ─────────
+
+function PrepareStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
+  const { state, act, busy, sessionId, outputs } = ctx;
+  const res = state.results.prepare;
+  const all = [state.dv, ...state.vars.map((v) => v.name)];
+  const prof = new Map((state.profile ?? []).map((p) => [p.name, p]));
+  const [items, setItems] = useState<PrepItem[]>(() =>
+    all.flatMap((n) => {
+      const p = prof.get(n);
+      return p && p.missingCodes.length ? [{ name: n, label: labelOf(state, n), missing: p.missingCodes.map((m) => m.value), newName: `${n.slice(0, 29)}_r` }] : [];
+    }),
+  );
+  const [cmds, setCmds] = useState<string[] | null>(null);
+  const setItem = (name: string, patch: Partial<PrepItem> | null) =>
+    setItems((xs) => {
+      const rest = xs.filter((x) => x.name !== name);
+      if (patch === null) return rest;
+      const cur = xs.find((x) => x.name === name) ?? { name, label: labelOf(state, name) };
+      return [...rest, { ...cur, ...patch }];
+    });
+  useEffect(() => setCmds(null), [JSON.stringify(items)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (readOnly) {
+    return res ? (
+      <div className="space-y-4">
+        <Commands list={(res.payload.commands as string[]) ?? []} />
+        <Logs out={outputs[res.runId]} />
+      </div>
+    ) : (
+      <p className="text-[15px]">Nothing needed preparing.</p>
+    );
+  }
+  return (
+    <div className="space-y-5">
+      <p className="text-[15px]">The course rule: never overwrite an original variable. Each change goes into a new variable, which is labelled and checked against the original.</p>
+      {all.map((n) => {
+        const p = prof.get(n);
+        if (!p) return null;
+        const it = items.find((x) => x.name === n);
+        const v = state.vars.find((x) => x.name === n);
+        const canDummy = v && p.values.length > 0 && p.values.length <= 15 && v.level !== "interval";
+        return (
+          <div key={n} className="rounded-xl border border-line p-4 text-sm">
+            <div className="font-mono font-bold">{n}</div>
+            {p.missingCodes.length > 0 || it?.missing?.length ? (
+              <div className="mt-2">
+                <b>Set to missing:</b>{" "}
+                {p.missingCodes.map((m) => (
+                  <label key={m.value} className="mr-3 inline-flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      checked={!!it?.missing?.includes(m.value)}
+                      onChange={(e) => {
+                        const cur = it?.missing ?? [];
+                        const next = e.target.checked ? [...cur, m.value] : cur.filter((x) => x !== m.value);
+                        setItem(n, next.length || it?.dummy ? { missing: next, newName: it?.newName ?? `${n.slice(0, 29)}_r` } : null);
+                      }}
+                    />
+                    {m.value}
+                    {m.label ? ` (${m.label})` : ""}
+                  </label>
+                ))}
+                {!it?.dummy && it?.missing?.length ? (
+                  <span className="mt-2 flex items-center gap-2">
+                    New variable: <input className="field w-48 py-1 font-mono" value={it.newName ?? ""} onChange={(e) => setItem(n, { newName: e.target.value })} />
+                  </span>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-1 text-ink-muted">No missing-data codes found.</p>
+            )}
+            {canDummy && (
+              <div className="mt-3">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={!!it?.dummy}
+                    onChange={(e) =>
+                      setItem(n, e.target.checked ? { dummy: { newName: `${n.slice(0, 26)}_d`, group1: [], group0: [], label1: "", label0: "" } } : it?.missing?.length ? { dummy: null } : null)
+                    }
+                  />
+                  Build a 0/1 dummy from it (1 = the group of interest, 0 = the comparison group, everyone else missing)
+                </label>
+                {it?.dummy && <DummyBuilder p={p} d={it.dummy} onChange={(dummy) => setItem(n, { dummy })} />}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {items.length > 0 ? (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-outline" disabled={busy} onClick={() => act(() => olsPreviewAction(sessionId, "prepare", items), (r) => setCmds(r.commands ?? []))}>
+              Show the commands
+            </button>
+            {cmds && (
+              <button type="button" className="btn-primary" disabled={busy || !ctx.canRun} onClick={() => act(() => olsRunAction(sessionId, "prepare", items))}>
+                {busy ? "Running…" : "Run these commands"}
+              </button>
+            )}
+          </div>
+          {cmds && <Commands list={cmds} />}
+        </>
+      ) : (
+        <p className="text-[14.5px] text-ink-muted">Nothing selected: the variables will be used as they are.</p>
+      )}
+      {res && <Logs out={outputs[res.runId]} open />}
+      {(res || items.length === 0) && <Approve ctx={ctx} stage="prepare" />}
+    </div>
+  );
+}
+
+function DummyBuilder({ p, d, onChange }: { p: ProfileItem; d: NonNullable<PrepItem["dummy"]>; onChange: (d: NonNullable<PrepItem["dummy"]>) => void }) {
+  const vals = p.values.filter((x) => !x.missingCode);
+  const toggle = (k: "group1" | "group0", v: number, on: boolean) => {
+    const other = k === "group1" ? "group0" : "group1";
+    onChange({ ...d, [k]: on ? [...d[k], v] : d[k].filter((x) => x !== v), [other]: d[other].filter((x) => x !== v) });
+  };
+  return (
+    <div className="mt-2 space-y-2 rounded-lg bg-parchment p-3">
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+        <span className="text-ink-muted">Value</span>
+        <span className="text-center text-ink-muted">1 (group)</span>
+        <span className="text-center text-ink-muted">0 (reference)</span>
+        {vals.map((x) => (
+          <div key={x.value} className="contents">
+            <span>
+              {x.value}
+              {x.label ? ` = ${x.label}` : ""} <span className="text-ink-muted">({x.n.toLocaleString()})</span>
+            </span>
+            <input type="checkbox" className="justify-self-center" checked={d.group1.includes(x.value)} onChange={(e) => toggle("group1", x.value, e.target.checked)} />
+            <input type="checkbox" className="justify-self-center" checked={d.group0.includes(x.value)} onChange={(e) => toggle("group0", x.value, e.target.checked)} />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <input className="field font-mono" value={d.newName} onChange={(e) => onChange({ ...d, newName: e.target.value })} placeholder="new name" />
+        <input className="field" value={d.label1} onChange={(e) => onChange({ ...d, label1: e.target.value })} placeholder="Name of group 1 (e.g. Hispanic)" />
+        <input className="field" value={d.label0} onChange={(e) => onChange({ ...d, label0: e.target.value })} placeholder="Name of group 0 (e.g. White)" />
+      </div>
+    </div>
+  );
+}
+
+// ───────── D–H ─────────
+
+const RUN_INTRO: Partial<Record<Stage, string>> = {
+  describe: "The analytic sample is every case with a valid value on every model variable (as the regression will use). It is marked once as analytic, and every description uses it.",
+  screen: "Each predictor is tested against the outcome on its own. The test follows from the levels of measurement; a bivariate result is not the final answer, since an effect can change once other variables are controlled.",
+  models: "First the correlation matrix (Table 2), then the focal predictor alone, then the main-effects model with controls" + "; the interaction model comes last when the question asks for it.",
+  diagnose: "The four core checks run on the main-effects model (no interaction: an interaction inflates VIFs by construction). Each check has a picture and a formal test.",
+  final: "The final model with the remedies you chose. Only significant results are interpreted; the others stay in the table without comment.",
+};
+
+function RunStage({ ctx, stage, readOnly }: { ctx: Ctx; stage: Stage; readOnly: boolean }) {
+  const { state, act, busy, sessionId, outputs } = ctx;
+  const res = state.results[stage];
+  const [preview, setPreview] = useState<{ commands: string[]; tests?: { var: string; test: string; why: string }[] } | null>(null);
+  const deps = JSON.stringify([state.vars, state.remedies, state.stage]);
+  useEffect(() => {
+    if (readOnly || res) return;
+    let live = true;
+    olsPreviewAction(sessionId, stage).then((r) => live && !r.error && setPreview({ commands: r.commands ?? [], tests: r.tests as { var: string; test: string; why: string }[] | undefined }));
+    return () => {
+      live = false;
+    };
+  }, [deps, stage, readOnly, !!res]); // eslint-disable-line react-hooks/exhaustive-deps
+  const p = res?.payload ?? {};
+  return (
+    <div className="space-y-5">
+      <p className="text-[15px]">{RUN_INTRO[stage]}</p>
+      {!res && preview && stage === "screen" && preview.tests && <TestChoice ctx={ctx} tests={preview.tests} />}
+      {!res && preview && <Commands list={preview.commands} />}
+      {!readOnly && !res && (
+        <button type="button" className="btn-primary" disabled={busy || !preview || !ctx.canRun} onClick={() => act(() => olsRunAction(sessionId, stage))}>
+          {busy ? "Running…" : "Run these commands"}
+        </button>
+      )}
+      {res && (
+        <>
+          {stage === "describe" && <Tables tables={[p.table1 as Table]} downloads={[["table1", "Table 1 as PNG"]]} sessionId={sessionId} />}
+          {stage === "screen" && <ScreenResults p={p} />}
+          {stage === "models" && <Tables tables={[p.table2 as Table, p.comparison as Table]} downloads={[["table2", "Table 2 as PNG"]]} sessionId={sessionId} />}
+          {stage === "diagnose" && <DiagnoseResults ctx={ctx} p={p} readOnly={readOnly} images={(outputs[res.runId] ?? []).flatMap((o) => o.images ?? [])} />}
+          {stage === "final" && <FinalResults ctx={ctx} p={p} />}
+          {stage !== "diagnose" && <Images out={outputs[res.runId]} />}
+          <Logs out={outputs[res.runId]} />
+          {!readOnly && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+              <button type="button" className="btn-outline" disabled={busy} onClick={() => act(() => olsRunAction(sessionId, stage))}>
+                Run again
+              </button>
+              <Approve ctx={ctx} stage={stage} inline />
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function TestChoice({ ctx, tests }: { ctx: Ctx; tests: { var: string; test: string; why: string }[] }) {
+  const names: Record<string, string> = { ttest: "Two-sample t-test", anova: "One-way ANOVA", pwcorr: "Pearson's r" };
+  return (
+    <div className="space-y-2">
+      {tests.map((t) => (
+        <div key={t.var} className="flex flex-wrap items-center gap-3 rounded-xl bg-parchment px-3 py-2 text-sm">
+          <span className="w-36 shrink-0 truncate font-bold">{labelOf(ctx.state, t.var)}</span>
+          <select className="field w-auto py-1" value={t.test} disabled={ctx.busy} onChange={(e) => ctx.act(() => olsTestsAction(ctx.sessionId, { [t.var]: e.target.value as "ttest" | "anova" | "pwcorr" }))}>
+            {Object.entries(names).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <span className="min-w-0 flex-1 text-ink-muted">{t.why}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ScreenResults({ p }: { p: Record<string, unknown> }) {
+  return (
+    <div className="space-y-4">
+      <Tables tables={[p.table as Table]} />
+      <ul className="list-disc space-y-1.5 pl-5 text-[14.5px]">
+        {((p.sentences as string[]) ?? []).map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function DiagnoseResults({ ctx, p, readOnly, images }: { ctx: Ctx; p: Record<string, unknown>; readOnly: boolean; images: { title: string; png: string }[] }) {
+  const checks = (p.checks as Check[]) ?? [];
+  const [rem, setRem] = useState(ctx.state.remedies);
+  useEffect(() => setRem(ctx.state.remedies), [JSON.stringify(ctx.state.remedies)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pics: Record<string, string[]> = { influence: ["Added-variable"], heteroskedasticity: ["Residuals versus fitted"], normality: ["Histogram", "normal probability"], specification: [] };
+  const het = checks.find((c) => c.key === "heteroskedasticity");
+  const inf = checks.find((c) => c.key === "influence");
+  return (
+    <div className="space-y-4">
+      <p className="text-[14px] text-ink-muted">Model checked: <span className="font-mono">{String(p.model)}</span></p>
+      {checks.map((c) => (
+        <div key={c.key} className={`rounded-xl border p-4 ${c.problem ? "border-amber" : "border-line"}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <b className="text-[16px]">
+              {c.title}
+              {c.optional ? " (optional)" : ""}
+            </b>
+            <span className={`rounded-full px-2.5 py-0.5 text-[12.5px] font-bold ${c.problem ? "bg-amber-tint text-ink" : "bg-green/10 text-green"}`}>{c.problem ? "Needs attention" : "OK"}</span>
+          </div>
+          <p className="mt-1 text-[13px] text-ink-muted">{c.method}</p>
+          <p className="mt-2 text-[14.5px]">{c.finding}</p>
+          {c.remedies.length > 0 && (
+            <ul className="mt-2 list-disc pl-5 text-[14px]">
+              {c.remedies.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {images
+              .filter((im) => (pics[c.key] ?? []).some((k) => im.title.toLowerCase().includes(k.toLowerCase())))
+              .map((im) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={im.title} src={`data:image/png;base64,${im.png}`} alt={im.title} className="w-full rounded-lg border border-line" />
+              ))}
+          </div>
+        </div>
+      ))}
+      <div className="rounded-xl bg-parchment p-4">
+        <b>Remedies for the final model</b>
+        <p className="mt-1 text-[13.5px] text-ink-muted">Ticked where a check found a problem. Your choice; it is logged and goes into the methods.</p>
+        <label className="mt-2 flex items-center gap-2 text-sm">
+          <input type="checkbox" disabled={readOnly} checked={rem.robust} onChange={(e) => setRem({ ...rem, robust: e.target.checked })} />
+          Robust standard errors{het?.problem ? " (recommended: heteroskedasticity found)" : ""}
+        </label>
+        <label className="mt-1 flex items-center gap-2 text-sm">
+          <input type="checkbox" disabled={readOnly || !inf?.problem} checked={rem.dropInfluential} onChange={(e) => setRem({ ...rem, dropInfluential: e.target.checked })} />
+          Re-run without the cases with Cook's D above 1{inf?.problem ? "" : " (none found)"}
+        </label>
+        {!readOnly && JSON.stringify(rem) !== JSON.stringify(ctx.state.remedies) && (
+          <button type="button" className="btn-outline mt-3" disabled={ctx.busy} onClick={() => ctx.act(() => olsRemediesAction(ctx.sessionId, rem))}>
+            Save the remedies
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FinalResults({ ctx, p }: { ctx: Ctx; p: Record<string, unknown> }) {
+  const { state, sessionId, act, busy } = ctx;
+  const interp = p.interpretation as { fit: string; terms: { term: string; significant: boolean; text: string }[] };
+  const generated = {
+    results: [interp.fit, ...interp.terms.filter((t) => t.significant).map((t) => t.text)],
+    diagnostics: (p.diagnosticsText as string) ?? "",
+    lay: (p.lay as string) ?? "",
+    methods: methodsText(state, state.results.describe?.payload.n as number | undefined),
+  };
+  const [t, setT] = useState({ results: state.texts?.results ?? generated.results, diagnostics: state.texts?.diagnostics ?? generated.diagnostics, lay: state.texts?.lay ?? generated.lay, methods: state.texts?.methods ?? generated.methods });
+  const dirty = JSON.stringify(t) !== JSON.stringify({ results: state.texts?.results ?? generated.results, diagnostics: state.texts?.diagnostics ?? generated.diagnostics, lay: state.texts?.lay ?? generated.lay, methods: state.texts?.methods ?? generated.methods });
+  const nonsig = interp.terms.filter((x) => !x.significant);
+  return (
+    <div className="space-y-6">
+      <Tables tables={[p.table3 as Table]} downloads={[["table3", "Table 3 as PNG"]]} sessionId={sessionId} />
+      <Section title="Results">
+        {t.results.map((r, i) => (
+          <textarea key={i} className="field min-h-[70px] text-[14.5px]" value={r} onChange={(e) => setT({ ...t, results: t.results.map((x, j) => (j === i ? e.target.value : x)) })} />
+        ))}
+        {nonsig.length > 0 && <p className="text-[13.5px] text-ink-muted">Not interpreted (not significant): {nonsig.map((x) => x.term).join(", ")}.</p>}
+      </Section>
+      <Section title="Diagnostics paragraph">
+        <textarea className="field min-h-[140px] text-[14.5px]" value={t.diagnostics} onChange={(e) => setT({ ...t, diagnostics: e.target.value })} />
+      </Section>
+      <Section title="In plain words (lay summary)">
+        <textarea className="field min-h-[80px] text-[14.5px]" value={t.lay} onChange={(e) => setT({ ...t, lay: e.target.value })} />
+      </Section>
+      <Section title="Data and methods">
+        <textarea className="field min-h-[140px] text-[14.5px]" value={t.methods} onChange={(e) => setT({ ...t, methods: e.target.value })} />
+      </Section>
+      <p className="text-[13.5px] text-ink-muted">The text is built from the course's templates and the model's own numbers. Edit the wording freely; if you change a number, check it against Table 3.</p>
+      <div className="flex flex-wrap gap-2">
+        {dirty && (
+          <button type="button" className="btn-outline" disabled={busy} onClick={() => act(() => olsTextsAction(sessionId, t))}>
+            Save the text
+          </button>
+        )}
+        <a className="btn-primary no-underline" href={`/api/stats/${sessionId}/ols?file=report`}>
+          Word report
+        </a>
+        <a className="btn-outline no-underline" href={`/api/stats/${sessionId}/dofile`}>
+          Do-file
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// ───────── shared ─────────
+
+function Approve({ ctx, stage, inline }: { ctx: Ctx; stage: Stage; inline?: boolean }) {
+  if (ctx.state.approved[stage]) return null;
+  const btn = (
+    <button type="button" className="btn-primary" disabled={ctx.busy} onClick={() => ctx.act(() => olsApproveAction(ctx.sessionId, stage))}>
+      {stage === "final" ? "Approve the final model" : "Approve and continue →"}
+    </button>
+  );
+  return inline ? btn : <div className="flex justify-end border-t border-line pt-5">{btn}</div>;
+}
+
+function Commands({ list }: { list: string[] }) {
+  return (
+    <div className="rounded-xl bg-[#16261e] px-4 py-3">
+      <div className="mb-1.5 text-[12px] font-bold tracking-wide text-[#8fbfa3] uppercase">Stata commands</div>
+      <pre className="overflow-x-auto font-mono text-[12.5px] leading-[1.5] whitespace-pre text-white">{list.join("\n")}</pre>
+    </div>
+  );
+}
+
+function Logs({ out, open }: { out?: Out[]; open?: boolean }) {
+  if (!out?.length) return null;
+  return (
+    <details open={open} className="rounded-xl bg-[#16261e] px-4 py-3">
+      <summary className="cursor-pointer text-[13px] font-bold text-[#8fbfa3]">Stata output ({out.length} commands)</summary>
+      <div className="mt-2 space-y-3">
+        {out.map((o, i) => (
+          <div key={i}>
+            <div className="font-mono text-[13px] text-white">
+              <span className="mr-2 text-amber">.</span>
+              {o.command}
+            </div>
+            {o.ok ? o.log ? <StataLog text={o.log} /> : null : <p className="font-mono text-[12.5px] text-[#f7a8a8]">{o.error}</p>}
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function Images({ out }: { out?: Out[] }) {
+  const imgs = (out ?? []).flatMap((o) => o.images ?? []);
+  if (!imgs.length) return null;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {imgs.map((im) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={im.title} src={`data:image/png;base64,${im.png}`} alt={im.title} className="w-full rounded-lg border border-line" />
+      ))}
+    </div>
+  );
+}
+
+function Tables({ tables, downloads, sessionId }: { tables: Table[]; downloads?: [string, string][]; sessionId?: string }) {
+  return (
+    <div className="space-y-3">
+      {tables.filter(Boolean).map((t, i) => {
+        const num = t.title.match(/^Table (\d+)\./)?.[1];
+        return <ApaTable key={i} n={num ? Number(num) : i + 1} table={{ ...t, title: t.title.replace(/^Table\s*\d*\.\s*/, ""), note: t.note.replace(/^Note\.\s*/, "") }} />;
+      })}
+      {downloads && sessionId && (
+        <div className="flex flex-wrap gap-3 text-sm">
+          {downloads.map(([f, l]) => (
+            <a key={f} href={`/api/stats/${sessionId}/ols?file=${f}`} className="underline">
+              {l}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <h3 className="font-display text-[18px] font-bold">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="text-[14px] font-bold">{label}</span>
+      {hint && <span className="mt-0.5 block text-[13px] text-ink-muted">{hint}</span>}
+      <span className="mt-1.5 block">{children}</span>
+    </label>
+  );
+}
+
+function StageLog({ state }: { state: OlsState }) {
+  return (
+    <details className="mt-4 rounded-[20px] border border-line bg-white p-5">
+      <summary className="cursor-pointer font-bold">Decision log ({state.log.length})</summary>
+      <ol className="mt-3 space-y-2 text-[14px]">
+        {state.log.map((l, i) => (
+          <li key={i}>
+            <b>
+              {STAGE_INFO[l.stage].letter}. {STAGE_INFO[l.stage].title}
+            </b>{" "}
+            <span className="text-ink-muted">({new Date(l.at).toLocaleString()})</span>
+            <div>{l.text}</div>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}

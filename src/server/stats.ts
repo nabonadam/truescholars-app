@@ -397,7 +397,7 @@ export function doFile(session: Session, runs: Run[]) {
     }
     const okCommands = r.results.filter((x) => x.ok).map((x) => x.command);
     if (!okCommands.length) continue;
-    lines.push(r.mode === "ENGLISH" ? `* ${r.input.replace(/\n/g, " ")}` : "*" + "-".repeat(40));
+    lines.push(r.mode === "ENGLISH" || r.input.startsWith("OLS analyst") ? `* ${r.input.replace(/\n/g, " ")}` : "*" + "-".repeat(40));
     lines.push(...okCommands, "");
   }
   return lines.join("\n");

@@ -273,6 +273,9 @@ function TopBar({ session, access, hasTables, onVars, onDoFile }: { session: Ses
         </div>
       </div>
       <button type="button" onClick={onVars} className="btn-outline min-h-9 px-3 text-sm lg:hidden">Variables</button>
+      <Link href={`/tools/stats/${session.id}/ols`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-bold text-ink no-underline hover:border-green" title="Linear regression, step by step">
+        OLS analyst
+      </Link>
       <button type="button" onClick={onDoFile} className="hidden min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-bold hover:border-green sm:inline-flex">
         <Icon name="code" size={15} /> Do-file
       </button>
