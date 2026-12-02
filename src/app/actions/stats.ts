@@ -10,6 +10,7 @@ import { StatsError, cancel, confirm, createSampleSession, deleteSession, interp
 import { QuotaError, metered } from "@/server/usage";
 import { draftPlan, finishIntake, removeDocument, saveIntake } from "@/server/statsIntake";
 import type { Intake } from "@/lib/statsIntake";
+import { analyst } from "@/lib/statsAnalysts";
 
 /** Running analyses needs an active trial or access; viewing and downloading never does. */
 async function runner() {
@@ -26,7 +27,8 @@ const known = (err: unknown): StatsState => {
   throw err;
 };
 
-export async function sampleAction(): Promise<StatsState> {
+export async function sampleAction(_prev?: StatsState, form?: FormData): Promise<StatsState> {
+  const analyst = analystOf(form?.get("analyst"));
   let user;
   try {
     user = await runner();
@@ -39,7 +41,12 @@ export async function sampleAction(): Promise<StatsState> {
   } catch (err) {
     return known(err);
   }
-  redirect(`/tools/stats/${id}`);
+  redirect(`/tools/stats/${id}${analyst ? `/${analyst}` : ""}`);
+}
+
+/** A custom analyst's slug from a form or header, only when it is a live analyst. */
+function analystOf(v: unknown) {
+  return typeof v === "string" && analyst(v) ? v : null;
 }
 
 const page = (id: string) => revalidatePath(`/tools/stats/${id}`);

@@ -10,6 +10,7 @@ import { ago } from "@/lib/time";
 import { Icon } from "@/components/Icons";
 import { SampleButton, UploadForm } from "@/components/stats/UploadForm";
 import { UsageMeter } from "@/components/UsageMeter";
+import { ANALYSTS } from "@/lib/statsAnalysts";
 
 export const metadata = { title: "Statistics Assistant" };
 
@@ -68,7 +69,7 @@ export default async function StatsHome() {
               <Icon name="spark" size={15} className="text-amber" /> Not sure which test to use? Find out in 3 questions ›
             </Link>
             <div className="mt-6 flex flex-wrap gap-2 text-[13px] text-on-green-muted">
-              {["Stata syntax", "APA 7 tables", "OLS analyst, step by step", "Word & Excel export", "Do-file included"].map((t) => (
+              {["Stata syntax", "APA 7 tables", "Word & Excel export", "Do-file included"].map((t) => (
                 <span key={t} className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1"><Icon name="check" size={13} className="text-amber" /> {t}</span>
               ))}
             </div>
@@ -76,6 +77,8 @@ export default async function StatsHome() {
           <Preview />
         </div>
       </section>
+
+      <Analysts />
 
       <section className="mx-auto max-w-6xl px-5 py-10">
         {user && (
@@ -144,6 +147,39 @@ export default async function StatsHome() {
         </p>
       </section>
     </div>
+  );
+}
+
+/** The custom analysts, shown before anyone uploads: each is a dedicated workflow for one kind of analysis. */
+function Analysts() {
+  return (
+    <section className="border-b border-line bg-parchment">
+      <div className="mx-auto max-w-6xl px-5 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-bold tracking-[0.08em] text-amber-deep uppercase">Custom analysts</p>
+            <h2 className="mt-1 text-2xl font-extrabold">Know which analysis you need? Use a dedicated analyst</h2>
+            <p className="mt-1 max-w-2xl text-ink-muted">Each analyst follows one established workflow from start to write-up. You approve every step, and every number comes from the engine.</p>
+          </div>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {ANALYSTS.map((a) => (
+            <Link key={a.slug} href={`/tools/stats/analysts/${a.slug}`} className="group card flex flex-col p-5 no-underline transition hover:border-green">
+              <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-green text-amber">
+                <Icon name="chart" size={20} />
+              </span>
+              <h3 className="mt-3 text-lg font-bold text-ink">{a.name}</h3>
+              <p className="mt-1 flex-1 text-sm text-ink-muted">{a.short}</p>
+              <span className="mt-4 text-sm font-bold text-green">See how it works ›</span>
+            </Link>
+          ))}
+          <div className="flex flex-col justify-center rounded-md border border-dashed border-line p-5 text-sm text-ink-muted">
+            <b className="text-ink">More analysts are on the way</b>
+            <span className="mt-1">Each one built on an established workflow for its method.</span>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

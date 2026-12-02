@@ -9,7 +9,7 @@ type Event = { event: string; properties: Record<string, unknown>; [k: string]: 
 
 // pages with a user's own content; the public tool pages (/tools/stats, /tools/stats/which-test,
 // /tools/*/upgrade) and the marketplace listings stay as they are
-const PRIVATE = /^\/(tools\/(lit|qual|stats)\/(?!upgrade\/?$|which-test\/?$)[^/]+|messages|orders\/|jobs\/[^/]+|disputes|s\/|admin|earnings|proposals|settings)/;
+const PRIVATE = /^\/(tools\/(lit|qual|stats)\/(?!upgrade\/?$|which-test\/?$|analysts\/)[^/]+|messages|orders\/|jobs\/[^/]+|disputes|s\/|admin|earnings|proposals|settings)/;
 const SHARE_TOKEN = /\/s\/[^/?#\s"']+/g;
 const TEXT_KEYS = new Set(["$el_text", "el_text", "text", "$el_value", "value", "aria-label", "attr__aria-label", "attr__title", "attr__placeholder", "attr__value", "attr__alt"]);
 

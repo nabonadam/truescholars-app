@@ -125,7 +125,7 @@ export function checkUpload(name: string, size: number) {
 
 /** `gz` is the file gzip-compressed (smaller to store and to move; the engine unpacks it). */
 /** New uploads open the intake funnel first; the sample dataset goes straight to the workspace. */
-export async function createSession(db: DB, ownerId: string, file: { name: string; size: number; gz: Buffer }, opts: { sample?: boolean } = {}) {
+export async function createSession(db: DB, ownerId: string, file: { name: string; size: number; gz: Buffer }, opts: { sample?: boolean; analyst?: boolean } = {}) {
   checkUpload(file.name, file.size);
   const name = file.name.replace(/\.[^.]+$/, "").slice(0, 80) || "Dataset";
   const [ds] = await db.insert(statDatasets).values({ ownerId, name, fileName: file.name, size: file.size, data: file.gz }).returning({ id: statDatasets.id });
@@ -138,7 +138,7 @@ export async function createSession(db: DB, ownerId: string, file: { name: strin
   }
   const [s] = await db
     .insert(statSessions)
-    .values({ ownerId, datasetId: ds.id, title: name, nObs: o.nObs, nVars: o.nVars, variables: o.variables, intake: { status: opts.sample ? "sample" : "open", step: 0 } satisfies Intake })
+    .values({ ownerId, datasetId: ds.id, title: name, nObs: o.nObs, nVars: o.nVars, variables: o.variables, intake: { status: opts.sample ? "sample" : opts.analyst ? "done" : "open", step: 0 } satisfies Intake })
     .returning({ id: statSessions.id });
   if (o.importNotes?.length) {
     // What converting a CSV/Excel file changed, or what a Stata/SPSS file needs before analysis, shown at the top of the session.

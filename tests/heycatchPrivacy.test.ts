@@ -9,6 +9,8 @@ describe("HeyCatch privacy filter", () => {
     expect(isPrivatePath("/s/tok")).toBe(true);
     expect(isPrivatePath("/tools/stats")).toBe(false);
     expect(isPrivatePath("/tools/stats/which-test")).toBe(false);
+    expect(isPrivatePath("/tools/stats/analysts/ols")).toBe(false);
+    expect(isPrivatePath("/tools/stats/abc123/ols")).toBe(true);
     expect(isPrivatePath("/tools/lit/upgrade")).toBe(false);
     expect(isPrivatePath("/services")).toBe(false);
   });

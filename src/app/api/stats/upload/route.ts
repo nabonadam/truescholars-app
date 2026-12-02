@@ -6,6 +6,7 @@ import { ENDED } from "@/lib/statsCopy";
 import { accessFor, canRun } from "@/server/statsAccess";
 import { StatsError, checkUpload, createSession, maxDatasetMb } from "@/server/stats";
 import { hit } from "@/server/rateLimit";
+import { analyst } from "@/lib/statsAnalysts";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -40,7 +41,9 @@ export async function POST(req: Request) {
     }
     gzip.end();
     await done;
-    const id = await createSession(getDb(), session.user.id, { name, size, gz: Buffer.concat(chunks) });
+    // a custom analyst asks its own questions, so the general intake is skipped
+    const toAnalyst = !!analyst(req.headers.get("x-analyst") ?? "");
+    const id = await createSession(getDb(), session.user.id, { name, size, gz: Buffer.concat(chunks) }, { analyst: toAnalyst });
     return Response.json({ id });
   } catch (err) {
     if (err instanceof StatsError) return Response.json({ error: err.message }, { status: 400 });
