@@ -98,7 +98,7 @@ def _rule_matcher(spec: str, s: pd.Series):
             lo_v = s.min() if lo == "min" else float(lo)
             hi_v = s.max() if hi == "max" else float(hi)
             mask |= (s >= lo_v) & (s <= hi_v)
-        elif part == ".":
+        elif re.fullmatch(r"\.[a-z]?", part):  # . and Stata's extended missing codes (.a-.z) all read as missing here
             mask |= s.isna()
         else:
             mask |= s == float(part)
@@ -133,7 +133,7 @@ def recode(ds: Dataset, cmd: Command) -> Result:
             lhs, rhs = r.split("=", 1)
             lab = re.search(r'"([^"]*)"', rhs)
             val_txt = re.sub(r'"[^"]*"', "", rhs).strip()
-            val = np.nan if val_txt == "." else float(val_txt)
+            val = np.nan if re.fullmatch(r"\.[a-z]?", val_txt) else float(val_txt)
             if lab:
                 labels[int(val) if not np.isnan(val) and float(val).is_integer() else val] = lab.group(1)
             match = _rule_matcher(lhs, s)
@@ -193,6 +193,34 @@ def rename(ds: Dataset, cmd: Command) -> Result:
         if old in d:
             d[new] = d.pop(old)
     return Result(log="", changes_data=True)
+
+
+def rename_case(ds: Dataset, how: str) -> Result:
+    """rename *, lower (upper, proper): every variable name's case at once."""
+    f = {"lower": str.lower, "upper": str.upper, "proper": lambda x: x[:1].upper() + x[1:].lower()}[how]
+    mapping = {c: f(c) for c in ds.df.columns if f(c) != c}
+    if len({f(c) for c in ds.df.columns}) < len(ds.df.columns):
+        raise StataError(f"rename *, {how} would give two variables the same name")
+    ds.df = ds.df.rename(columns=mapping)
+    for d in (ds.var_labels, ds.value_labels):
+        for old, new in mapping.items():
+            if old in d:
+                d[new] = d.pop(old)
+    return Result(log="", changes_data=bool(mapping))
+
+
+def lookfor(ds: Dataset, words: str) -> Result:
+    """Variables whose name or label contains any of the words (Stata's lookfor)."""
+    ws = [w.lower() for w in words.replace('"', " ").split()]
+    hits = [c for c in ds.df.columns if any(w in c.lower() or w in (ds.label(c) or "").lower() for w in ws)]
+    lines = ["", "Variable      Storage   Display    Value", "    name         type    format    label      Variable label", "-" * 78]
+    for c in hits:
+        typ = "str" if not is_numeric(ds.df[c]) else "double"
+        lab = "lbl" if c in ds.value_labels else ""
+        lines.append(f"{c[:12]:<13} {typ:<9} {'%10.0g':<10} {lab:<10} {(ds.label(c) or '')[:40]}")
+    if not hits:
+        lines.append("(no variables found)")
+    return Result(log="\n".join(lines), summary={"lookfor": hits})
 
 
 def label(ds: Dataset, cmd: Command) -> Result:

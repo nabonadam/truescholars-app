@@ -11,4 +11,9 @@ describe("telling Stata from English", () => {
   it("splits a do-file block into commands", () => {
     expect(splitCommands("* note\n\nsu age\n  tab sex  \n// x")).toEqual(["su age", "tab sex"]);
   });
+  it("reads do-files the way Stata does", () => {
+    expect(splitCommands("* Step 1: Describe\nreg y x1 /// first\n   x2, robust // note\n/* block\nsu y */\nsu y")).toEqual(["* Step 1: Describe", "reg y x1 x2, robust", "su y"]);
+    expect(splitCommands('#delimit ;\ntwoway (scatter y x,\n mcolor(gs6)) (lfit y x),\n title("A b") ;\n#delimit cr\nsu y')).toEqual(['twoway (scatter y x, mcolor(gs6)) (lfit y x), title("A b")', "su y"]);
+    expect(looksLikeStata("regress y x1 ///\n  x2\nrvfplot, yline(0)\nsktest r")).toBe(true);
+  });
 });

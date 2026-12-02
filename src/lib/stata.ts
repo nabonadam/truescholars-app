@@ -8,7 +8,7 @@ export const STATA_COMMANDS = [
   "somersd", "lambda", "egen", "xtile", "sample", "set", "version", "sort", "gsort", "predict", "estat",
   "margins", "marginsplot", "lroc", "swilk", "histogram", "graph", "scatter", "twoway", "clear", "quietly",
   "svyset", "xtset", "xtreg", "mixed", "ologit", "oprobit", "mlogit", "nbreg", "ivregress", "factor", "rotate", "alpha",
-  "stset", "stcox", "sts",
+  "stset", "stcox", "sts", "sktest", "pnorm", "rvfplot", "avplots", "vif", "hettest", "lookfor",
 ] as const;
 
 const ABBREV = new Set([
@@ -27,13 +27,9 @@ const KNOWN_ELSEWHERE = new Set([
 
 const WORD = /^([a-z][a-z0-9]*)\b/i;
 
-/** True when every non-empty, non-comment line starts with a Stata command (or a by-prefix). */
+/** True when every command (after comments and line joins are removed) starts with a Stata command (or a by-prefix). */
 export function looksLikeStata(input: string): boolean {
-  const lines = input
-    .split("\n")
-    .map((l) => l.trim())
-    // comments are dropped, except a full analysis's "* Step 2: ..." headings, which lay out the results
-    .filter((l) => l && ((!l.startsWith("*") && !l.startsWith("//")) || /^\*\s*Step\s+\d+\s*:/i.test(l)));
+  const lines = splitCommands(input).filter((l) => !/^\*\s*Step\s+\d+\s*:/i.test(l));
   if (!lines.length) return false;
   return lines.every((l) => {
     const m = l.match(WORD);
@@ -46,10 +42,58 @@ export function looksLikeStata(input: string): boolean {
   });
 }
 
+/** Removes a // comment outside quotes (Stata needs it at the line start or after a space). */
+function stripInline(line: string): string {
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') q = !q;
+    if (!q && line.startsWith("//", i) && (i === 0 || line[i - 1] === " " || line[i - 1] === "\t")) return line.slice(0, i).trimEnd();
+  }
+  return line.trimEnd();
+}
+
+/** Splits a do-file into commands the way Stata reads it: comment lines, /* *\/ and // comments, /// line joins,
+ * and #delimit ; blocks. A full analysis's "* Step 2: ..." headings are kept, since they lay out the results.
+ * Mirrors stats/engine/dofile.py. */
 export function splitCommands(input: string): string[] {
-  return input
-    .split("\n")
-    .map((l) => l.trim())
-    // comments are dropped, except a full analysis's "* Step 2: ..." headings, which lay out the results
-    .filter((l) => l && ((!l.startsWith("*") && !l.startsWith("//")) || /^\*\s*Step\s+\d+\s*:/i.test(l)));
+  const text = input.replace(/\r\n/g, "\n").replace(/\/\*[\s\S]*?\*\//g, " ");
+  const out: string[] = [];
+  const push = (c: string) => {
+    const t = c.replace(/\s+/g, " ").trim();
+    if (t) out.push(t);
+  };
+  let semi = false;
+  let buf = "";
+  for (const raw of text.split("\n")) {
+    let line = raw.trim();
+    const d = line.match(/^#d(?:e|el|eli|elim|elimi|elimit)?\s+(;|cr)\s*$/i);
+    if (d) {
+      push(buf);
+      buf = "";
+      semi = d[1] === ";";
+      continue;
+    }
+    if (!buf.trim() && line.startsWith("*")) {
+      if (/^\*\s*Step\s+\d+\s*:/i.test(line)) out.push(line);
+      continue;
+    }
+    line = line.replace(/\s*\/\/\/.*$/, " ///");
+    const joined = line.endsWith("///");
+    line = stripInline(joined ? line.slice(0, -3) : line);
+    if (semi) {
+      buf += " " + line;
+      while (buf.includes(";")) {
+        const i = buf.indexOf(";");
+        push(buf.slice(0, i));
+        buf = buf.slice(i + 1);
+      }
+      continue;
+    }
+    buf += " " + line;
+    if (joined) continue;
+    push(buf);
+    buf = "";
+  }
+  push(buf);
+  return out;
 }

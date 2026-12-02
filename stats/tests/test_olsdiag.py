@@ -91,3 +91,21 @@ def test_prtest_single_equals():
     a, b = run(d, "prtest v == .5"), run(d, "prtest v = .5")
     assert b["ok"], b.get("error")
     assert a["log"] == b["log"]
+
+
+def test_do_file_reading():
+    from engine.dofile import split_do
+
+    text = '* c\nreg y x1 /// a\n  x2, robust // n\n/* b\nsu y */\n#delimit ;\ngraph box y,\n over(g) ;\n#delimit cr\nsu y'
+    assert split_do(text) == ["reg y x1 x2, robust", "graph box y, over(g)", "su y"]
+
+
+def test_class_dofile_commands():
+    rng = np.random.default_rng(2)
+    df = pd.DataFrame({"A": rng.integers(1, 5, 50).astype(float), "Cls": rng.integers(1, 4, 50).astype(float)})
+    d = Dataset(df, {"A": "approval of the president"})
+    assert run(d, "rename *, lower")["ok"] and list(d.df.columns) == ["a", "cls"]
+    assert run(d, "lookfor president")["summary"]["lookfor"] == ["a"]
+    run(d, 'recode a (1/2=1 "support") (3/4=0 "no") (.v=.), gen(a2)')
+    assert set(d.df.a2.dropna().unique()) <= {0.0, 1.0}
+    assert run(d, "graph pie, over(cls) plabel(_all percent)")["images"]

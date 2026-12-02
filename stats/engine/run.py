@@ -159,6 +159,12 @@ def run_line(ds: Dataset, line: str) -> Result:
         # Stata's quietly: the command runs (estimates and new variables are kept) but prints nothing
         r = run_line(ds, stripped)
         return Result(log="", changes_data=r.changes_data, summary={**(r.summary or {}), "quietly": True})
+    m = re.match(r"^ren(?:a|am|ame)?\s*\*\s*,\s*(lower|upper|proper)\s*$", stripped, re.I)
+    if m:  # rename *, lower
+        return dc.rename_case(ds, m.group(1).lower())
+    m = re.match(r"^lookfor\s+(.+)$", stripped, re.I)
+    if m:
+        return dc.lookfor(ds, m.group(1))
     from . import expr as _expr
 
     _expr.RNG = ds.rng

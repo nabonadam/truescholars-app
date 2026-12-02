@@ -131,7 +131,34 @@ def graph(ds: Dataset, cmd: Command) -> Result:
     if what == "twoway":
         cmd.args = rest
         return twoway(ds, cmd)
-    raise StataError("graph supports: bar, hbar, box, hbox, twoway")
+    if what == "pie":
+        return _pie(ds, cmd, rest)
+    raise StataError("graph supports: bar, hbar, box, hbox, pie, twoway")
+
+
+def _pie(ds: Dataset, cmd: Command, rest: str) -> Result:
+    """graph pie, over(group) [plabel(_all percent)]: slices are each category's share of observations."""
+    overs = _overs(ds, cmd)
+    if not overs or rest.strip():
+        raise StataError("use: graph pie, over(group)")
+    v = overs[0]
+    data = sample(ds, cmd, [v])
+    kind, w = weights(ds, cmd, data, "aw fw pw iw")
+    ww = np.ones(len(data)) if w is None else np.asarray(w, dtype=float)
+    levels = _levels(ds, data[v], False)
+    sizes = [float(ww[(data[v] == lv).to_numpy()].sum()) for lv in levels]
+    labels = [level_label(ds, v, lv) for lv in levels]
+    fig, ax = _fig()
+    show_pct = "percent" in str(cmd.opt("plabel") or "")
+    ax.pie(sizes, colors=[PALETTE[i % len(PALETTE)] for i in range(len(sizes))], startangle=90, counterclock=False,
+           autopct=(lambda p: f"{p:.1f}%") if show_pct else None, pctdistance=0.72, textprops={"fontsize": 8, "color": "white"},
+           wedgeprops={"edgecolor": "white", "linewidth": 0.8})
+    ax.axis("equal")
+    ax.legend(labels, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=min(3, len(labels)), fontsize=8.5, frameon=False)
+    title = _q(cmd.opt("title"))
+    if title:
+        ax.set_title(title)
+    return _result(_png(fig, f"Pie chart of {v}"), f"pie chart of {v}")
 
 
 def _overs(ds: Dataset, cmd: Command) -> list[str]:
@@ -144,8 +171,11 @@ def _overs(ds: Dataset, cmd: Command) -> list[str]:
 
 
 def _bar(ds: Dataset, cmd: Command, rest: str, horizontal: bool) -> Result:
-    m = re.match(r"^\(\s*(mean|median|sum|count|percent|max|min|sd)\s*\)\s*(.*)$", rest.strip(), re.I)
+    m = re.match(r"^\(\s*(mean|median|sum|count|percent|max|min|sd|asis)\s*\)\s*(.*)$", rest.strip(), re.I)
     stat = (m.group(1).lower() if m else "mean")
+    asis = stat == "asis"
+    if asis:
+        stat = "sum"  # (asis): each bar is the value itself, so the data must hold one row per bar (checked below)
     yspec = (m.group(2) if m else rest).strip()
     ys = [resolve_var(t, ds.df) for t in yspec.split()] if yspec else []
     overs = _overs(ds, cmd)
@@ -203,6 +233,8 @@ def _bar(ds: Dataset, cmd: Command, rest: str, horizontal: bool) -> Result:
                 mask = data[overs[0]] == a
                 if b is not None:
                     mask &= data[overs[1]] == b
+                if asis and int(mask.sum()) > 1:
+                    raise StataError("graph bar (asis) needs one row per bar; use (mean) or (sum) to combine rows")
                 vals.append(agg(data[mask], y))
             offs = np.array(pos) - 0.4 + width * (si + 0.5)
             color = PALETTE[si % len(PALETTE)] if nbars > 1 else PALETTE[0]
@@ -224,7 +256,7 @@ def _bar(ds: Dataset, cmd: Command, rest: str, horizontal: bool) -> Result:
         ax.grid(axis="x", visible=False)
     if len(series) > 1 and not cmd.opt("legend") == "off":
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12 if not horizontal else -0.1), ncol=min(4, len(series)), fontsize=8.5)
-    ylab = {"percent": "Percent", "count": "Frequency"}.get(stat, f"{stat} of {nice(ds, series[0])}" if len(series) == 1 and series[0] else stat)
+    ylab = nice(ds, series[0]) if asis and series[0] else {"percent": "Percent", "count": "Frequency"}.get(stat, f"{stat} of {nice(ds, series[0])}" if len(series) == 1 and series[0] else stat)
     _finish(ax, cmd, _q(cmd.opt("title")), None, None)
     (ax.set_xlabel if horizontal else ax.set_ylabel)(_q(cmd.opt("ytitle")) or ylab)
     what = f"{stat} of {', '.join(ys)}" if ys else "percent"

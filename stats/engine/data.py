@@ -96,6 +96,12 @@ def load_path(path: str, filename: str) -> Dataset:
 
             reader = pyreadstat.read_dta if ext == "dta" else pyreadstat.read_sav
             df, meta = reader(path, apply_value_formats=False)
+            # pyreadstat returns object columns (ints mixed with NaN) for numeric variables holding Stata's extended
+            # missing values (.a-.z), as in the GSS: they are numbers, and the extended codes are missing (.)
+            types = getattr(meta, "readstat_variable_types", None) or {}
+            for c in df.columns:
+                if df[c].dtype == object and types.get(c, "string") != "string":
+                    df[c] = pd.to_numeric(df[c], errors="coerce")
             var_labels = {k: v for k, v in zip(meta.column_names, meta.column_labels or []) if v}
             value_labels = {k: {(int(c) if isinstance(c, float) and c.is_integer() else c): lab for c, lab in v.items()} for k, v in (meta.variable_value_labels or {}).items()}
             notes, fixes = stata_file_notes(df, value_labels, ext)
