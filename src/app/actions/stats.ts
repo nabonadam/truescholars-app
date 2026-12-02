@@ -206,6 +206,13 @@ export async function intakeApproveAction(sessionId: string, runId: string): Pro
 }
 
 /** Straight to the workspace: used when the assistant needs a question answered, or can't draft a plan right now. */
+/** The intake answers are kept; the session opens in the OLS analyst instead of the workspace. */
+export async function intakeOpenOlsAction(sessionId: string): Promise<IntakeState> {
+  const user = await requireUser();
+  await finishIntake(getDb(), user.id, sessionId);
+  redirect(`/tools/stats/${sessionId}/ols`);
+}
+
 export async function intakeOpenWorkspaceAction(sessionId: string): Promise<IntakeState> {
   const user = await requireUser();
   await finishIntake(getDb(), user.id, sessionId);

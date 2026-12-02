@@ -1,12 +1,12 @@
 import { auth } from "@/auth";
 import { getDb } from "@/db";
-import { reportDocx, getOls } from "@/server/olsAnalyst";
+import { getOls, olsDoFile, reportDocx } from "@/server/olsAnalyst";
 import { StatsError } from "@/server/stats";
 import { download, slug } from "../../_shared";
 
 export const runtime = "nodejs";
 
-/** The OLS analyst's outputs: ?file=report (Word write-up) or ?file=table1|table2|table3 (PNG, for slides). */
+/** The OLS analyst's outputs: ?file=report (Word write-up), dofile (the analysis in the course's do-file template) or table1|table2|table3 (PNG, for slides). */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await auth();
@@ -14,6 +14,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const db = getDb();
   const file = new URL(req.url).searchParams.get("file") ?? "report";
   try {
+    if (file === "dofile") {
+      const d = await olsDoFile(db, s.user.id, id);
+      return download(d.text, "text/plain; charset=utf-8", d.name);
+    }
     if (file === "report") {
       const r = await reportDocx(db, s.user.id, id);
       return download(r.bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", r.name);

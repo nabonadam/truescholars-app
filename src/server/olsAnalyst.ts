@@ -17,8 +17,10 @@ import {
   type Check,
   type OlsState,
   type OlsVar,
+  type Level,
   type PrepItem,
   type ProfileItem,
+  type Remedies,
   type Stage,
 } from "@/lib/olsAnalyst";
 import { StatsError, engine, getSession, type CommandResult, type Session } from "./stats";
@@ -187,9 +189,20 @@ function defaultLog(s: OlsState, stage: Stage) {
     case "screen":
       return `Bivariate tests: ${((s.results.screen?.payload.sentences as string[]) ?? []).join(" ")}`;
     case "models":
-      return "Estimated the correlation matrix and the bivariate, main-effects" + (s.interaction ? " and interaction" : "") + " models.";
+      return "Estimated the correlation matrix and the bivariate, main-effects" + (s.interaction ? " and interaction" : "") + " models." + (s.options?.beta ? " Standardized coefficients requested." : "") + (s.options?.nestedF ? " Nested F test of the controls requested." : "");
     case "diagnose":
-      return `Diagnostics on the main-effects model. Remedies chosen: ${[s.remedies.robust && "robust standard errors", s.remedies.dropInfluential && "remove cases with Cook's D > 1"].filter(Boolean).join(", ") || "none"}.`;
+      return `Diagnostics on the main-effects model. Remedies chosen: ${
+        [
+          s.remedies.robust && "robust standard errors",
+          s.remedies.dropInfluential && "re-run without cases with Cook's D > 1",
+          s.remedies.logDv && "log of the outcome",
+          s.remedies.alpha01 && "α = .01",
+          s.remedies.squares?.length && `squared term for ${s.remedies.squares.join(", ")}`,
+          s.remedies.jointTest?.length && `joint test of ${s.remedies.jointTest.join(" and ")}`,
+        ]
+          .filter(Boolean)
+          .join(", ") || "none"
+      }.`;
     case "final":
       return "Approved the final model and write-up.";
   }
@@ -204,7 +217,13 @@ export async function previewStage(db: DB, ownerId: string, sessionId: string, s
   return out;
 }
 
-const inspectCommands = (s: OlsState) => ["describe, short", `codebook ${[s.dv, ...s.vars.map((v) => v.name)].join(" ")}`];
+/** Phase B: dimensions, the codebook, then the raw distribution each level calls for (with missing values counted). */
+const inspectCommands = (s: OlsState) => {
+  const all = [{ name: s.dv, level: s.dvLevel ?? "interval" }, ...s.vars];
+  const cats = all.filter((v) => v.level !== "interval" && !(v.level === "ordinal" && (s.profile?.find((p) => p.name === v.name)?.distinct ?? 0) > 12)).map((v) => v.name);
+  const nums = all.filter((v) => !cats.includes(v.name)).map((v) => v.name);
+  return ["describe, short", `codebook ${all.map((v) => v.name).join(" ")}`, ...cats.map((c) => `tabulate ${c}, missing`), ...(nums.length ? [`summarize ${nums.join(" ")}, detail`] : [])];
+};
 
 /** Runs a stage: the engine's commands are saved as a run (they show in the workspace and the do-file). */
 export async function runStage(db: DB, ownerId: string, sessionId: string, stage: Stage, items?: PrepItem[]): Promise<OlsState> {
@@ -250,45 +269,78 @@ export async function runStage(db: DB, ownerId: string, sessionId: string, stage
   let next: OlsState = { ...state, results: { ...state.results, [stage]: { runId: run.id, at, payload } } };
   if (stage === "prepare") next = renamePrepared(next, items ?? []);
   if (stage === "diagnose") {
-    const sug = (out.payload.suggested as { robust: boolean; dropInfluential: boolean } | undefined) ?? { robust: false, dropInfluential: false };
+    const sug = (out.payload.suggested as Remedies | undefined) ?? { robust: false, dropInfluential: false };
     next = { ...next, remedies: sug };
   }
   await store(db, sessionId, next);
   return next;
 }
 
-/** The model now uses the prepared copies (the originals stay untouched). */
+/** The model now uses the prepared copies (the originals stay untouched), and new variables enter where the
+ * user said: in place of a model variable, as a new predictor, or as the outcome. */
 function renamePrepared(s: OlsState, items: PrepItem[]): OlsState {
   let dv = s.dv;
   let dvSource = s.dvSource;
+  let dvLog = s.dvLog;
   const labels = { ...s.labels };
-  const vars = s.vars.map((v) => ({ ...v }));
-  for (const it of items) {
-    const to = it.dummy?.newName ?? (it.missing?.length ? it.newName || `${it.name}_r` : null);
-    if (!to) continue;
-    labels[to] = it.label || labels[it.name] || to;
-    if (it.name === dv) {
-      dvSource = dv;
+  let vars = s.vars.map((v) => ({ ...v }));
+  let interaction = s.interaction ? { ...s.interaction } : null;
+  const kindOf = (it: PrepItem) => it.kind ?? (it.dummy ? "dummy" : "missing");
+  const target = (it: PrepItem) => (kindOf(it) === "dummy" ? it.dummy?.newName : kindOf(it) === "missing" ? it.newName || `${it.name}_r` : it.newName);
+  const swap = (from: string, to: string, patch: Partial<OlsVar> = {}) => {
+    if (from === dv) {
+      dvSource = dvSource ?? dv;
       dv = to;
     }
-    for (const v of vars) {
-      if (v.name !== it.name) continue;
-      v.source = v.name;
-      v.name = to;
-      if (it.dummy) {
-        v.level = "binary";
-        v.base = 0;
+    vars = vars.map((v) => (v.name === from ? { ...v, source: v.source ?? v.name, name: to, ...patch } : v));
+    if (interaction) interaction = { x: interaction.x === from ? to : interaction.x, z: interaction.z === from ? to : interaction.z };
+  };
+  const via = new Map<string, string>(); // the engine builds later steps on the copy with missing codes removed
+  const cur = (n: string) => via.get(n) ?? n;
+  const order: Record<string, number> = { missing: 0, range: 0, dummy: 1, recode: 1, reverse: 1, log: 1, rescale: 1, compute: 2, construct: 2, index: 3 };
+  for (const it0 of [...items].sort((a, b) => (order[kindOf(a)] ?? 1) - (order[kindOf(b)] ?? 1))) {
+    const it = { ...it0, name: it0.name ? cur(it0.name) : it0.name };
+    const to = target(it0);
+    if (!to) continue;
+    if (kindOf(it0) === "missing") via.set(it0.name, to);
+    if (it.label) labels[to] = it.label;
+    else if (it.name && !labels[to]) labels[to] = (kindOf(it) === "log" ? "Log of " : "") + (labels[it.name] || it.name) + (kindOf(it) === "reverse" ? " (reversed)" : "");
+    const k = kindOf(it);
+    const use = it.use;
+    if (k === "missing" || k === "range" || k === "rescale" || k === "reverse") {
+      if (!use || use.as === "replace") swap(it.name, to);
+      continue;
+    }
+    if (k === "log") {
+      if (!use || use.as === "replace") {
+        if (it.name === dv) dvLog = true;
+        swap(it.name, to, { level: "interval" });
       }
+      continue;
+    }
+    if (k === "dummy") {
+      if (!use || use.as === "replace") swap(it.name, to, { level: "binary", base: 0 });
+      continue;
+    }
+    if (k === "recode" && (!use || use.as === "replace")) {
+      swap(it.name, to, { ...(use?.level ? { level: use.level } : {}), base: use?.base ?? null });
+      continue;
+    }
+    // index, compute, construct (and a recode kept beside the original): placed where the user chose
+    if (!use || use.as === "none") continue;
+    const lvl: Level = use.level ?? (k === "construct" ? "ordinal" : "interval");
+    if (use.as === "outcome") {
+      dvSource = dv;
+      dv = to;
+      vars = vars.filter((v) => v.name !== to);
+    } else if (use.as === "replace" && use.replaces) {
+      swap(use.replaces, to, { level: lvl, base: use.base ?? null });
+    } else if ((use.as === "focal" || use.as === "control") && !vars.some((v) => v.name === to)) {
+      vars.push({ name: to, level: lvl, role: use.as, base: use.base ?? null, asContinuous: true, direction: "two" });
     }
   }
-  const interaction = s.interaction ? { x: rename(s.interaction.x, items), z: rename(s.interaction.z, items) } : null;
-  return { ...s, dv, dvSource, vars, labels, interaction };
+  return { ...s, dv, dvSource, dvLog, vars, labels, interaction };
 }
-
-const rename = (name: string, items: PrepItem[]) => {
-  const it = items.find((i) => i.name === name);
-  return it ? (it.dummy?.newName ?? (it.missing?.length ? it.newName || `${it.name}_r` : name)) : name;
-};
 
 async function applyData(db: DB, session: Session, out: OlsOut) {
   const memory = out.lastEstimation ? { lastEstimation: out.lastEstimation } : {};
@@ -320,12 +372,33 @@ export async function setTests(db: DB, ownerId: string, sessionId: string, tests
   return next;
 }
 
+/** Phase F options the course uses only on request: standardized coefficients and a nested F test of the controls. */
+export async function setOptions(db: DB, ownerId: string, sessionId: string, options: { beta?: boolean; nestedF?: boolean }): Promise<OlsState> {
+  const { state: cur } = await load(db, ownerId, sessionId);
+  const state = must(cur);
+  if (stageIndex(state.stage) < stageIndex("models")) throw new StatsError("Finish the earlier stages first.");
+  const next = invalidateAfter({ ...state, options: { beta: !!options.beta, nestedF: !!options.nestedF } }, "models");
+  const { models: _stale, ...results } = next.results;
+  next.results = results;
+  await store(db, sessionId, next);
+  return next;
+}
+
 /** Phase G decisions: which remedies go into the final model. */
-export async function setRemedies(db: DB, ownerId: string, sessionId: string, remedies: { robust: boolean; dropInfluential: boolean }): Promise<OlsState> {
+export async function setRemedies(db: DB, ownerId: string, sessionId: string, remedies: Remedies): Promise<OlsState> {
   const { state: cur } = await load(db, ownerId, sessionId);
   const state = must(cur);
   if (!state.results.diagnose) throw new StatsError("Run the diagnostics first.");
-  const next = invalidateAfter({ ...state, remedies: { robust: !!remedies.robust, dropInfluential: !!remedies.dropInfluential } }, "diagnose");
+  const names = new Set(state.vars.map((v) => v.name));
+  const clean: Remedies = {
+    robust: !!remedies.robust,
+    dropInfluential: !!remedies.dropInfluential,
+    logDv: !!remedies.logDv && !state.dvLog,
+    alpha01: !!remedies.alpha01,
+    squares: (remedies.squares ?? []).filter((n) => names.has(n)).slice(0, 5),
+    jointTest: (remedies.jointTest ?? []).filter((n) => names.has(n)).slice(0, 6),
+  };
+  const next = invalidateAfter({ ...state, remedies: clean }, "diagnose");
   next.results = { ...next.results, diagnose: state.results.diagnose };
   await store(db, sessionId, next);
   return next;
@@ -365,10 +438,62 @@ export async function reportDocx(db: DB, ownerId: string, sessionId: string) {
     { heading: "Data and methods", paragraphs: [s.texts?.methods ?? methodsText(s, s.results.describe?.payload.n as number | undefined)] },
     { heading: "Descriptive statistics", tables: t1 ? [t1] : [] },
     { heading: "Correlations", tables: t2 ? [t2] : [] },
-    { heading: "Regression results", paragraphs: [...resultsText, ...(nonsig.length ? [nonsig.join(" ")] : [])], tables: [t3] },
+    { heading: "Building the model", paragraphs: (s.results.models?.payload.sentences as string[] | undefined) ?? [], tables: s.results.models?.payload.betaTable ? [s.results.models.payload.betaTable] : [] },
+    {
+      heading: "Regression results",
+      paragraphs: [...resultsText, ...(nonsig.length ? [nonsig.join(" ")] : []), ...((fin.joint as { sentence?: string } | undefined)?.sentence ? [(fin.joint as { sentence: string }).sentence] : [])],
+      tables: [t3],
+    },
+    ...(fin.sensitivity ? [{ heading: "Influential cases", paragraphs: [(fin.sensitivity as { sentence: string }).sentence], tables: [(fin.sensitivity as { table: unknown }).table] }] : []),
     { heading: "Regression diagnostics", paragraphs: [s.texts?.diagnostics ?? (fin.diagnosticsText as string) ?? "", ...checks.map((c) => `${c.title}: ${c.finding}`)], images },
     { heading: "In plain words", paragraphs: [s.texts?.lay ?? (fin.lay as string)] },
+    { heading: "Questions you may be asked", paragraphs: ((fin.defense as { q: string; a: string }[] | undefined) ?? []).map((d) => `${d.q} ${d.a}`) },
   ];
   const bytes = await engine<ArrayBuffer>("/report/docx", { title: `${session.title}: OLS regression`, sections }, true);
   return { bytes, name: `${session.title.replace(/[^\w\- ]+/g, "").trim() || "ols"}_OLS_report.docx` };
+}
+
+/**
+ * The analyst's own do-file, in the course template: header comments, setup, one commented block per stage
+ * (only the commands that ran), log close and exit. Runs as is in Stata on the original data file.
+ */
+export async function olsDoFile(db: DB, ownerId: string, sessionId: string) {
+  const { session, state: cur } = await load(db, ownerId, sessionId);
+  const s = must(cur);
+  const stem = session.fileName.replace(/\.[^.]+$/, "").replace(/"/g, "");
+  const dta = /\.dta$/i.test(session.fileName) ? session.fileName.replace(/"/g, "") : `${stem}_original.dta`;
+  const lines = [
+    `*${s.question || session.title}`,
+    `*OLS regression: ${label(s, s.dv)}`,
+    "*[Author]",
+    `*${new Date().toISOString().slice(0, 10)}`,
+    "*Made with The True Scholars OLS analyst. Put the data file in the folder below, then run.",
+    ...(/\.dta$/i.test(session.fileName) ? [] : [`*First download "Original data (.dta)" from the Export menu and save it as ${dta}.`]),
+    "",
+    "clear all",
+    'cd "[folder]"',
+    `log using "${stem.replace(/[^\w-]+/g, "_")}_ols.log", replace text`,
+    `use "${dta}"`,
+    "",
+  ];
+  // data changes made outside the analyst (in the workspace) come first, so the analyst's commands find their variables
+  const analystRuns = new Set(Object.values(s.results).map((r) => r!.runId));
+  const runs = await db.select({ id: statRuns.id, results: statRuns.results, input: statRuns.input, createdAt: statRuns.createdAt }).from(statRuns).where(eq(statRuns.sessionId, sessionId));
+  const firstAnalyst = Math.min(...runs.filter((r) => analystRuns.has(r.id)).map((r) => r.createdAt.getTime()), Date.now());
+  const before = runs
+    .filter((r) => !analystRuns.has(r.id) && r.createdAt.getTime() < firstAnalyst)
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    .flatMap((r) => ((r.results as CommandResult[] | null) ?? []).filter((x) => x.ok && x.changesData).map((x) => x.command));
+  if (before.length) lines.push("*--- Data changes made before the analysis ---", ...before, "");
+  for (const st of STAGES) {
+    const res = s.results[st];
+    if (!res) continue;
+    const run = runs.find((r) => r.id === res.runId);
+    const ok = ((run?.results as CommandResult[] | null) ?? []).filter((x) => x.ok).map((x) => x.command);
+    if (!ok.length) continue;
+    const tag = st === "diagnose" ? " (main-effects model, no ##)" : st === "final" ? " (with the remedies)" : "";
+    lines.push(`*--- ${STAGE_INFO[st].letter}. ${STAGE_INFO[st].title}${tag} ---`, ...ok, "");
+  }
+  lines.push("log close", "exit", "");
+  return { text: lines.join("\n"), name: `${stem.replace(/[^\w-]+/g, "_") || "analysis"}_ols.do` };
 }

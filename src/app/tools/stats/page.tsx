@@ -68,7 +68,7 @@ export default async function StatsHome() {
               <Icon name="spark" size={15} className="text-amber" /> Not sure which test to use? Find out in 3 questions ›
             </Link>
             <div className="mt-6 flex flex-wrap gap-2 text-[13px] text-on-green-muted">
-              {["Stata syntax", "APA 7 tables", "Word & Excel export", "Do-file included"].map((t) => (
+              {["Stata syntax", "APA 7 tables", "OLS analyst, step by step", "Word & Excel export", "Do-file included"].map((t) => (
                 <span key={t} className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1"><Icon name="check" size={13} className="text-amber" /> {t}</span>
               ))}
             </div>

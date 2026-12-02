@@ -127,7 +127,7 @@ describe("the stages", () => {
     expect(s.results.diagnose).toBeTruthy();
     await O.approveStage(db, owner, sessionId, "diagnose");
     s = await O.runStage(db, owner, sessionId, "final");
-    expect((calls.at(-1)!.body.spec as { remedies: unknown }).remedies).toEqual({ robust: false, dropInfluential: false });
+    expect((calls.at(-1)!.body.spec as { remedies: unknown }).remedies).toMatchObject({ robust: false, dropInfluential: false, logDv: false });
     expect((calls.at(-1)!.body.spec as { diagnostics: unknown }).diagnostics).toBeTruthy();
 
     // re-running an earlier stage makes the later results out of date
@@ -135,5 +135,27 @@ describe("the stages", () => {
     expect(s.stage).toBe("describe");
     expect(s.results.final).toBeUndefined();
     expect(s.approved.screen).toBeUndefined();
+  });
+
+  it("puts prepared variables where the user said", async () => {
+    await O.startOls(db, owner, sessionId, "general");
+    await O.saveQuestion(db, owner, sessionId, question);
+    let s: OlsState = await O.profileVars(db, owner, sessionId);
+    await O.saveQuestion(db, owner, sessionId, { vars: [{ ...s.vars[0] }, { ...s.vars[1], base: 0 }], interaction: { x: "party", z: "female" } });
+    await O.approveStage(db, owner, sessionId, "question");
+    await O.runStage(db, owner, sessionId, "inspect");
+    await O.approveStage(db, owner, sessionId, "inspect");
+    s = await O.runStage(db, owner, sessionId, "prepare", [
+      { kind: "log", name: "warmth", newName: "ln_warmth" },
+      { kind: "missing", name: "warmth", missing: [-9], newName: "warmth_r" },
+      { kind: "index", name: "", items: [{ name: "party" }, { name: "wt" }], newName: "idx", label: "Index", use: { as: "control", level: "interval" } },
+      { kind: "recode", name: "party", groups: [{ values: [1, 2, 3], to: 1, label: "Dem" }, { values: [5, 6, 7], to: 2, label: "Rep" }], newName: "party2", use: { as: "replace", level: "nominal", base: 1 } },
+    ]);
+    expect(s.dv).toBe("ln_warmth");
+    expect(s.dvLog).toBe(true);
+    expect(s.vars.map((v) => v.name)).toEqual(["party2", "female", "idx"]);
+    expect(s.vars[0]).toMatchObject({ level: "nominal", base: 1, source: "party" });
+    expect(s.interaction).toEqual({ x: "party2", z: "female" });
+    expect(s.labels.idx).toBe("Index");
   });
 });

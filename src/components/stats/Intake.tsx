@@ -4,7 +4,7 @@ import { analytics } from "@heycatch/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { intakeApproveAction, intakeDraftAction, intakeOpenWorkspaceAction, intakeRemoveDocAction, intakeSaveAction } from "@/app/actions/stats";
+import { intakeApproveAction, intakeDraftAction, intakeOpenOlsAction, intakeOpenWorkspaceAction, intakeRemoveDocAction, intakeSaveAction } from "@/app/actions/stats";
 import { Icon, type IconName } from "@/components/Icons";
 import { PURPOSES, STEPS, LAST_STEP, planSteps, stepProblem, type DocKind, type Intake as IntakeT, type Purpose } from "@/lib/statsIntake";
 
@@ -439,6 +439,17 @@ function ReviewStep({ intake, docs, plan, sessionId, canRun, aiEnabled, onEdit }
           </div>
         ))}
       </dl>
+
+      {canRun && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line p-4 text-[15px]">
+          <span>
+            <b>Know you want a linear regression (OLS)?</b> <span className="text-ink-muted">The OLS analyst takes you through it step by step, with you approving each stage.</span>
+          </span>
+          <button type="button" className="btn-outline" disabled={busy} onClick={() => start(() => void intakeOpenOlsAction(sessionId))}>
+            Use the OLS analyst
+          </button>
+        </div>
+      )}
 
       {!canRun ? (
         <p className="mt-6 rounded-[20px] bg-green px-5 py-4 text-[15px] text-white">

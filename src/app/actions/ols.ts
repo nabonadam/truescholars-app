@@ -6,10 +6,10 @@ import { requireUser } from "@/server/guards";
 import { ENDED } from "@/lib/statsCopy";
 import { accessFor, canRun } from "@/server/statsAccess";
 import { StatsError } from "@/server/stats";
-import { approveStage, previewStage, profileVars, restartOls, runStage, saveQuestion, saveTexts, setRemedies, setTests, startOls } from "@/server/olsAnalyst";
-import type { OlsState, PrepItem, Stage } from "@/lib/olsAnalyst";
+import { approveStage, previewStage, profileVars, restartOls, runStage, saveQuestion, saveTexts, setOptions, setRemedies, setTests, startOls } from "@/server/olsAnalyst";
+import type { OlsState, PrepItem, Remedies, Stage } from "@/lib/olsAnalyst";
 
-export type OlsResult = { error?: string; state?: OlsState; commands?: string[]; tests?: unknown[] };
+export type OlsResult = { error?: string; state?: OlsState; commands?: string[]; tests?: unknown[]; warnings?: string[] };
 
 /** Running anything needs an active trial or access; the analyst's steps are engine runs, not AI. */
 async function runner() {
@@ -52,7 +52,7 @@ export async function olsRunAction(sessionId: string, stage: Stage, items?: Prep
 export async function olsApproveAction(sessionId: string, stage: Stage, note?: string) {
   return wrap(sessionId, async (uid) => ({ state: await approveStage(getDb(), uid, sessionId, stage, note) }));
 }
-export async function olsRemediesAction(sessionId: string, remedies: { robust: boolean; dropInfluential: boolean }) {
+export async function olsRemediesAction(sessionId: string, remedies: Remedies) {
   return wrap(sessionId, async (uid) => ({ state: await setRemedies(getDb(), uid, sessionId, remedies) }));
 }
 export async function olsTextsAction(sessionId: string, texts: OlsState["texts"]) {
@@ -60,4 +60,7 @@ export async function olsTextsAction(sessionId: string, texts: OlsState["texts"]
 }
 export async function olsTestsAction(sessionId: string, tests: Record<string, "ttest" | "anova" | "pwcorr" | null>) {
   return wrap(sessionId, async (uid) => ({ state: await setTests(getDb(), uid, sessionId, tests) }));
+}
+export async function olsOptionsAction(sessionId: string, options: { beta?: boolean; nestedF?: boolean }) {
+  return wrap(sessionId, async (uid) => ({ state: await setOptions(getDb(), uid, sessionId, options) }));
 }

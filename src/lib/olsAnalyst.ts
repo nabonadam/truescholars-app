@@ -53,13 +53,43 @@ export type ProfileItem = {
   labelSet?: string | null;
 };
 
+export type PrepKind = "missing" | "range" | "dummy" | "recode" | "reverse" | "index" | "log" | "rescale" | "compute" | "construct";
+export const PREP_KINDS: { kind: PrepKind; title: string; when: string; source: boolean }[] = [
+  { kind: "missing", title: "Set missing-data codes to missing", when: "Refused, don't know, not asked, or codes like 99", source: true },
+  { kind: "range", title: "Set impossible values to missing", when: "Values that can't be real (age = 140)", source: true },
+  { kind: "dummy", title: "Build a 0/1 dummy", when: "A group of interest against a comparison group", source: true },
+  { kind: "recode", title: "Collapse or reorder categories", when: "Too many or sparse categories, or values out of order", source: true },
+  { kind: "reverse", title: "Reverse the scale", when: "An item scored in the opposite direction", source: true },
+  { kind: "index", title: "Additive index", when: "Several items measure one concept", source: false },
+  { kind: "log", title: "Log transform", when: "A right-skewed variable such as income", source: true },
+  { kind: "rescale", title: "Rescale", when: "Change units (e.g. income in thousands)", source: true },
+  { kind: "compute", title: "Difference or combination", when: "A new measure from existing ones (x − y)", source: false },
+  { kind: "construct", title: "Build categories from conditions", when: "One ordered variable from several items (e.g. immigrant generation)", source: false },
+];
+
+/** How a new variable from Phase C enters the model: in place of the variable it came from, as a new predictor, or as the outcome. */
+export type PrepUse = { as: "replace" | "outcome" | "focal" | "control" | "none"; replaces?: string; level?: Level; base?: number | null };
+
 export type PrepItem = {
-  name: string;
+  kind?: PrepKind;
+  name: string; // the source variable (empty for index, compute and construct)
+  newName?: string;
   label?: string;
   missing?: number[];
-  newName?: string;
+  min?: number | null;
+  max?: number | null;
   dummy?: { newName: string; group1: number[]; group0: number[]; label1: string; label0: string } | null;
+  groups?: { values: number[]; to: number; label: string }[];
+  rest?: "keep" | "missing";
+  items?: { name: string; reverse?: boolean }[];
+  op?: "/" | "*";
+  factor?: number;
+  expression?: string;
+  rules?: { value: number; condition: string; label: string }[];
+  use?: PrepUse;
 };
+
+export type Remedies = { robust: boolean; dropInfluential: boolean; logDv?: boolean; alpha01?: boolean; squares?: string[]; jointTest?: string[] };
 
 export type Table = { title: string; columns: string[]; rows: string[][]; note: string; groups: number[] };
 export type Check = {
@@ -90,7 +120,9 @@ export type OlsState = {
   weight: { var: string; kind: "pw" } | null;
   alpha: number;
   vifCut: number;
-  remedies: { robust: boolean; dropInfluential: boolean };
+  remedies: Remedies;
+  options?: { beta?: boolean; nestedF?: boolean };
+  dvLog?: boolean; // the outcome was log-transformed in Phase C
   profile?: ProfileItem[];
   results: Partial<Record<Stage, StageResult>>;
   approved: Partial<Record<Stage, string>>;
@@ -198,6 +230,8 @@ export function engineSpec(s: OlsState, diagnostics?: unknown) {
     mode: s.mode,
     labels: s.labels,
     remedies: s.remedies,
+    options: s.options ?? {},
+    dvLog: !!s.dvLog,
     ...(diagnostics ? { diagnostics } : {}),
   };
 }
@@ -211,13 +245,15 @@ export function methodsText(s: OlsState, n?: number) {
   const parts: string[] = [];
   const lvl = (v: OlsVar) => (v.level === "ordinal" ? (v.asContinuous === false ? "ordinal, entered as categories" : "ordinal, treated as continuous") : v.level === "interval" ? "interval" : v.level);
   parts.push(
-    `The dependent variable is ${dv}${s.dvSource && s.dvSource !== s.dv ? ` (recoded from ${s.dvSource}, with missing-data codes set to missing)` : ""}. ` +
+    `The dependent variable is ${dv}${s.dvSource && s.dvSource !== s.dv ? ` (prepared from ${s.dvSource})` : ""}${s.dvLog ? ", on the natural-log scale" : ""}. ` +
       `The independent variables are ${s.vars.map((v) => `${label(s, v.name)} (${lvl(v)}${v.role === "focal" ? ", focal" : ""})`).join(", ")}.`,
   );
   const refName = (v: OlsVar) => {
     const val = s.profile?.find((p) => p.name === (v.source ?? v.name))?.values.find((x) => x.value === v.base);
     return val?.label ? val.label : `value ${v.base}`;
   };
+  const prep = (s.results.prepare?.payload.commands as string[] | undefined)?.filter((c) => /^(recode|generate|replace)/.test(c)) ?? [];
+  if (prep.length) parts.push(`Variables were prepared in new variables, leaving the originals unchanged (${prep.length} Stata command${prep.length === 1 ? "" : "s"}; see the do-file).`);
   const refs = s.vars.filter((v) => v.level === "binary" || v.level === "nominal" || v.asContinuous === false).map((v) => `${label(s, v.name)} (reference: ${refName(v)})`);
   if (refs.length) parts.push(`Categorical predictors are compared with a reference group: ${refs.join("; ")}.`);
   parts.push(
@@ -232,9 +268,12 @@ export function methodsText(s: OlsState, n?: number) {
   parts.push(`${steps.join("; ")}.`);
   const rem: string[] = [];
   if (s.remedies.robust) rem.push("robust (Huber–White) standard errors");
-  if (s.remedies.dropInfluential) rem.push("cases with Cook's D above 1 removed");
+  if (s.remedies.dropInfluential) rem.push("cases with Cook's D above 1 removed (the model with all cases was also estimated for comparison)");
+  if (s.remedies.logDv) rem.push("the natural log of the outcome");
+  if (s.remedies.squares?.length) rem.push(`a squared term for ${s.remedies.squares.map((v) => label(s, v)).join(", ")}`);
+  if (s.remedies.alpha01) rem.push("a stricter significance level (α = .01)");
   parts.push(
-    `Regression diagnostics (multicollinearity, influential cases, heteroskedasticity and normality of residuals) were run on the main-effects model. The final model ${s.interaction ? "includes the interaction" : "is the main-effects model"}${rem.length ? ` with ${rem.join(" and ")}` : ""}${s.weight ? `, weighted by ${s.weight.var}` : ""}. Significance was assessed at α = ${String(s.alpha).replace(/^0/, "")}.`,
+    `Regression diagnostics (multicollinearity, influential cases, heteroskedasticity and normality of residuals) were run on the main-effects model. The final model ${s.interaction ? "includes the interaction" : "is the main-effects model"}${rem.length ? ` with ${rem.join(" and ")}` : ""}${s.weight ? `, weighted by ${s.weight.var}` : ""}. Significance was assessed at α = ${String(s.remedies.alpha01 ? 0.01 : s.alpha).replace(/^0/, "")}.`,
   );
   return parts.join(" ");
 }

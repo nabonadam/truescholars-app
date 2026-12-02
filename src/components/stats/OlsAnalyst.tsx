@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import {
   olsApproveAction,
+  olsOptionsAction,
   olsPreviewAction,
   olsProfileAction,
   olsRemediesAction,
@@ -32,8 +33,13 @@ import {
   type Level,
   type OlsState,
   type OlsVar,
+  PREP_KINDS,
   type PrepItem,
+  type PrepKind,
+  type PrepUse,
   type ProfileItem,
+  type ProfileValue,
+  type Remedies,
   type Stage,
   type Table,
 } from "@/lib/olsAnalyst";
@@ -545,23 +551,38 @@ function InspectStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
 function PrepareStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
   const { state, act, busy, sessionId, outputs } = ctx;
   const res = state.results.prepare;
-  const all = [state.dv, ...state.vars.map((v) => v.name)];
+  const modelVars = [state.dv, ...state.vars.map((v) => v.name)];
   const prof = new Map((state.profile ?? []).map((p) => [p.name, p]));
   const [items, setItems] = useState<PrepItem[]>(() =>
-    all.flatMap((n) => {
+    modelVars.flatMap((n) => {
       const p = prof.get(n);
-      return p && p.missingCodes.length ? [{ name: n, label: labelOf(state, n), missing: p.missingCodes.map((m) => m.value), newName: `${n.slice(0, 29)}_r` }] : [];
+      return p && p.missingCodes.length ? [{ kind: "missing" as const, name: n, label: labelOf(state, n), missing: p.missingCodes.map((m) => m.value), newName: `${n.slice(0, 29)}_r` }] : [];
     }),
   );
   const [cmds, setCmds] = useState<string[] | null>(null);
-  const setItem = (name: string, patch: Partial<PrepItem> | null) =>
-    setItems((xs) => {
-      const rest = xs.filter((x) => x.name !== name);
-      if (patch === null) return rest;
-      const cur = xs.find((x) => x.name === name) ?? { name, label: labelOf(state, name) };
-      return [...rest, { ...cur, ...patch }];
-    });
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [adding, setAdding] = useState<{ kind: PrepKind; name: string }>({ kind: "dummy", name: modelVars[0] });
   useEffect(() => setCmds(null), [JSON.stringify(items)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const update = (i: number, patch: Partial<PrepItem>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const remove = (i: number) => setItems((xs) => xs.filter((_, j) => j !== i));
+  const add = () => {
+    const k = PREP_KINDS.find((x) => x.kind === adding.kind)!;
+    const n = adding.name;
+    const base = n.slice(0, 26);
+    const fresh: Record<PrepKind, PrepItem> = {
+      missing: { kind: "missing", name: n, missing: [], newName: `${base}_r` },
+      range: { kind: "range", name: n, min: null, max: null, newName: `${base}_c` },
+      dummy: { kind: "dummy", name: n, dummy: { newName: `${base}_d`, group1: [], group0: [], label1: "", label0: "" } },
+      recode: { kind: "recode", name: n, groups: [], rest: "missing", newName: `${base}_g`, use: { as: "replace" } },
+      reverse: { kind: "reverse", name: n, newName: `${base}_rev` },
+      index: { kind: "index", name: "", items: [], newName: "index1", use: { as: "focal", level: "interval" } },
+      log: { kind: "log", name: n, newName: `ln_${base}` },
+      rescale: { kind: "rescale", name: n, op: "/", factor: 1000, newName: `${base}_s` },
+      compute: { kind: "compute", name: "", expression: "", newName: "newvar", use: { as: "control", level: "interval" } },
+      construct: { kind: "construct", name: "", rules: [{ value: 1, condition: "", label: "" }, { value: 2, condition: "", label: "" }], newName: "newcat", use: { as: "focal", level: "ordinal", base: 1 } },
+    };
+    setItems((xs) => [...xs, k.source ? fresh[adding.kind] : { ...fresh[adding.kind] }]);
+  };
 
   if (readOnly) {
     return res ? (
@@ -573,67 +594,57 @@ function PrepareStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
       <p className="text-[15px]">Nothing needed preparing.</p>
     );
   }
+  const kindInfo = PREP_KINDS.find((k) => k.kind === adding.kind)!;
   return (
     <div className="space-y-5">
-      <p className="text-[15px]">The course rule: never overwrite an original variable. Each change goes into a new variable, which is labelled and checked against the original.</p>
-      {all.map((n) => {
-        const p = prof.get(n);
-        if (!p) return null;
-        const it = items.find((x) => x.name === n);
-        const v = state.vars.find((x) => x.name === n);
-        const canDummy = v && p.values.length > 0 && p.values.length <= 15 && v.level !== "interval";
-        return (
-          <div key={n} className="rounded-xl border border-line p-4 text-sm">
-            <div className="font-mono font-bold">{n}</div>
-            {p.missingCodes.length > 0 || it?.missing?.length ? (
-              <div className="mt-2">
-                <b>Set to missing:</b>{" "}
-                {p.missingCodes.map((m) => (
-                  <label key={m.value} className="mr-3 inline-flex items-center gap-1">
-                    <input
-                      type="checkbox"
-                      checked={!!it?.missing?.includes(m.value)}
-                      onChange={(e) => {
-                        const cur = it?.missing ?? [];
-                        const next = e.target.checked ? [...cur, m.value] : cur.filter((x) => x !== m.value);
-                        setItem(n, next.length || it?.dummy ? { missing: next, newName: it?.newName ?? `${n.slice(0, 29)}_r` } : null);
-                      }}
-                    />
-                    {m.value}
-                    {m.label ? ` (${m.label})` : ""}
-                  </label>
-                ))}
-                {!it?.dummy && it?.missing?.length ? (
-                  <span className="mt-2 flex items-center gap-2">
-                    New variable: <input className="field w-48 py-1 font-mono" value={it.newName ?? ""} onChange={(e) => setItem(n, { newName: e.target.value })} />
-                  </span>
-                ) : null}
-              </div>
-            ) : (
-              <p className="mt-1 text-ink-muted">No missing-data codes found.</p>
-            )}
-            {canDummy && (
-              <div className="mt-3">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={!!it?.dummy}
-                    onChange={(e) =>
-                      setItem(n, e.target.checked ? { dummy: { newName: `${n.slice(0, 26)}_d`, group1: [], group0: [], label1: "", label0: "" } } : it?.missing?.length ? { dummy: null } : null)
-                    }
-                  />
-                  Build a 0/1 dummy from it (1 = the group of interest, 0 = the comparison group, everyone else missing)
-                </label>
-                {it?.dummy && <DummyBuilder p={p} d={it.dummy} onChange={(dummy) => setItem(n, { dummy })} />}
-              </div>
-            )}
-          </div>
-        );
-      })}
+      <p className="text-[15px]">
+        The course rule: never overwrite an original variable. Each change makes a new variable, labelled and checked against the original. Missing-data codes found in stage A are listed already; add any other change the analysis needs.
+      </p>
+      {items.map((it, i) => (
+        <PrepCard key={i} it={it} ctx={ctx} prof={prof} onChange={(p) => update(i, p)} onRemove={() => remove(i)} />
+      ))}
+      <div className="rounded-xl border border-dashed border-line p-4">
+        <b className="text-sm">Add a change</b>
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <select className="field w-auto py-2" value={adding.kind} onChange={(e) => setAdding({ ...adding, kind: e.target.value as PrepKind })}>
+            {PREP_KINDS.map((k) => (
+              <option key={k.kind} value={k.kind}>
+                {k.title}
+              </option>
+            ))}
+          </select>
+          {kindInfo.source && (
+            <select className="field w-auto py-2" value={adding.name} onChange={(e) => setAdding({ ...adding, name: e.target.value })}>
+              {(adding.kind === "dummy" || adding.kind === "recode" ? modelVars : [...modelVars, ...ctx.variables.map((v) => v.name).filter((n) => !modelVars.includes(n))]).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          )}
+          <button type="button" className="btn-outline" onClick={add}>
+            Add
+          </button>
+        </div>
+        <p className="mt-1.5 text-[13px] text-ink-muted">{kindInfo.when}.</p>
+      </div>
       {items.length > 0 ? (
         <>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-outline" disabled={busy} onClick={() => act(() => olsPreviewAction(sessionId, "prepare", items), (r) => setCmds(r.commands ?? []))}>
+            <button
+              type="button"
+              className="btn-outline"
+              disabled={busy}
+              onClick={() =>
+                act(
+                  () => olsPreviewAction(sessionId, "prepare", items),
+                  (r) => {
+                    setCmds(r.commands ?? []);
+                    setWarnings(r.warnings ?? []);
+                  },
+                )
+              }
+            >
               Show the commands
             </button>
             {cmds && (
@@ -643,12 +654,240 @@ function PrepareStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
             )}
           </div>
           {cmds && <Commands list={cmds} />}
+          {warnings.map((w) => (
+            <p key={w} className="rounded-sm bg-amber-tint px-3 py-2 text-[14px]">
+              {w}
+            </p>
+          ))}
         </>
       ) : (
-        <p className="text-[14.5px] text-ink-muted">Nothing selected: the variables will be used as they are.</p>
+        <p className="text-[14.5px] text-ink-muted">Nothing to change: the variables will be used as they are.</p>
       )}
       {res && <Logs out={outputs[res.runId]} open />}
       {(res || items.length === 0) && <Approve ctx={ctx} stage="prepare" />}
+    </div>
+  );
+}
+
+function PrepCard({ it, ctx, prof, onChange, onRemove }: { it: PrepItem; ctx: Ctx; prof: Map<string, ProfileItem>; onChange: (p: Partial<PrepItem>) => void; onRemove: () => void }) {
+  const kind = it.kind ?? (it.dummy ? "dummy" : "missing");
+  const info = PREP_KINDS.find((k) => k.kind === kind)!;
+  const p = it.name ? prof.get(it.name) : undefined;
+  const values = (p?.values ?? []).filter((x) => !x.missingCode);
+  const nums = (t: string) => t.split(/[,\s]+/).filter(Boolean).map(Number).filter((n) => Number.isFinite(n));
+  const allVars = ctx.variables.map((v) => v.name);
+  return (
+    <div className="rounded-xl border border-line p-4 text-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <b>
+          {info.title}
+          {it.name ? <span className="font-mono font-normal"> · {it.name}</span> : null}
+        </b>
+        <button type="button" className="text-ink-muted underline" onClick={onRemove}>
+          Remove
+        </button>
+      </div>
+      <div className="mt-3 space-y-3">
+        {kind === "missing" && (
+          <>
+            {(p?.missingCodes.length ?? 0) > 0 && (
+              <div>
+                {p!.missingCodes.map((m) => (
+                  <label key={m.value} className="mr-4 inline-flex items-center gap-1.5">
+                    <input type="checkbox" checked={!!it.missing?.includes(m.value)} onChange={(e) => onChange({ missing: e.target.checked ? [...(it.missing ?? []), m.value] : (it.missing ?? []).filter((x) => x !== m.value) })} />
+                    {m.value}
+                    {m.label ? ` (${m.label})` : ""}, n = {m.n.toLocaleString()}
+                  </label>
+                ))}
+              </div>
+            )}
+            <Small label="Codes to set to missing (comma-separated)">
+              <input className="field py-2 font-mono" defaultValue={(it.missing ?? []).join(", ")} onBlur={(e) => onChange({ missing: nums(e.target.value) })} placeholder="e.g. -9, -8, 99" />
+            </Small>
+          </>
+        )}
+        {kind === "range" && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Small label={`Lowest possible value${p?.min !== undefined ? ` (data: ${p?.min})` : ""}`}>
+              <input className="field py-2" type="number" value={it.min ?? ""} onChange={(e) => onChange({ min: e.target.value === "" ? null : Number(e.target.value) })} />
+            </Small>
+            <Small label={`Highest possible value${p?.max !== undefined ? ` (data: ${p?.max})` : ""}`}>
+              <input className="field py-2" type="number" value={it.max ?? ""} onChange={(e) => onChange({ max: e.target.value === "" ? null : Number(e.target.value) })} />
+            </Small>
+          </div>
+        )}
+        {kind === "dummy" && p && it.dummy && <DummyBuilder p={p} d={it.dummy} onChange={(dummy) => onChange({ dummy })} />}
+        {kind === "recode" && <RecodeEditor it={it} values={values} onChange={onChange} />}
+        {kind === "rescale" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span>New variable = {it.name}</span>
+            <select className="field w-auto py-2" value={it.op} onChange={(e) => onChange({ op: e.target.value as "/" | "*" })}>
+              <option value="/">÷</option>
+              <option value="*">×</option>
+            </select>
+            <input className="field w-32 py-2" type="number" value={it.factor ?? ""} onChange={(e) => onChange({ factor: Number(e.target.value) })} />
+          </div>
+        )}
+        {kind === "log" && <p className="text-ink-muted">Natural log. If the variable has zeros or negative values, it is shifted so the smallest value becomes 1 before taking the log (the commands show it).</p>}
+        {kind === "reverse" && <p className="text-ink-muted">The scale is flipped (lowest becomes highest), keeping each category's label.</p>}
+        {kind === "index" && (
+          <div className="space-y-2">
+            <p className="text-ink-muted">Pick the items. Recode them to the same direction and range first (reverse an item here if it runs the other way). Adding with + is casewise: a case missing any item is missing on the index. Cronbach's alpha is shown.</p>
+            {(it.items ?? []).map((x, j) => (
+              <div key={j} className="flex flex-wrap items-center gap-3">
+                <span className="font-mono">{x.name}</span>
+                <label className="inline-flex items-center gap-1.5">
+                  <input type="checkbox" checked={!!x.reverse} onChange={(e) => onChange({ items: (it.items ?? []).map((y, k) => (k === j ? { ...y, reverse: e.target.checked } : y)) })} />
+                  reverse it
+                </label>
+                <button type="button" className="text-ink-muted underline" onClick={() => onChange({ items: (it.items ?? []).filter((_, k) => k !== j) })}>
+                  remove
+                </button>
+              </div>
+            ))}
+            <select className="field w-auto py-2" value="" onChange={(e) => e.target.value && onChange({ items: [...(it.items ?? []), { name: e.target.value }] })}>
+              <option value="">Add an item…</option>
+              {allVars.filter((n) => !(it.items ?? []).some((x) => x.name === n)).map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        {kind === "compute" && (
+          <Small label="Expression (variable names, numbers, + − × ÷, brackets)">
+            <input className="field py-2 font-mono" value={it.expression ?? ""} onChange={(e) => onChange({ expression: e.target.value })} placeholder="lifeex_f - lifeex_m" />
+          </Small>
+        )}
+        {kind === "construct" && (
+          <div className="space-y-2">
+            <p className="text-ink-muted">One row per category: its code, the Stata condition that defines it, and its label. Cases matching no condition stay missing.</p>
+            {(it.rules ?? []).map((r, j) => (
+              <div key={j} className="grid gap-2 sm:grid-cols-[70px_1fr_180px_auto]">
+                <input className="field py-2" type="number" value={r.value} onChange={(e) => onChange({ rules: (it.rules ?? []).map((x, k) => (k === j ? { ...x, value: Number(e.target.value) } : x)) })} />
+                <input className="field py-2 font-mono" value={r.condition} placeholder="born_in_usa==4" onChange={(e) => onChange({ rules: (it.rules ?? []).map((x, k) => (k === j ? { ...x, condition: e.target.value } : x)) })} />
+                <input className="field py-2" value={r.label} placeholder="Label" onChange={(e) => onChange({ rules: (it.rules ?? []).map((x, k) => (k === j ? { ...x, label: e.target.value } : x)) })} />
+                <button type="button" className="text-ink-muted underline" onClick={() => onChange({ rules: (it.rules ?? []).filter((_, k) => k !== j) })}>
+                  remove
+                </button>
+              </div>
+            ))}
+            <button type="button" className="text-sm underline" onClick={() => onChange({ rules: [...(it.rules ?? []), { value: (it.rules?.length ?? 0) + 1, condition: "", label: "" }] })}>
+              Add a category
+            </button>
+          </div>
+        )}
+        <div className="grid gap-2 sm:grid-cols-2">
+          {kind === "dummy" ? null : (
+            <Small label="New variable name">
+              <input className="field py-2 font-mono" value={it.newName ?? ""} onChange={(e) => onChange({ newName: e.target.value })} />
+            </Small>
+          )}
+          <Small label="Name in tables and text">
+            <input className="field py-2" value={it.label ?? ""} onChange={(e) => onChange({ label: e.target.value })} placeholder={it.name ? labelOf(ctx.state, it.name) : ""} />
+          </Small>
+        </div>
+        {(kind === "index" || kind === "compute" || kind === "construct" || kind === "recode") && <UseEditor it={it} ctx={ctx} onChange={onChange} />}
+      </div>
+    </div>
+  );
+}
+
+function RecodeEditor({ it, values, onChange }: { it: PrepItem; values: ProfileValue[]; onChange: (p: Partial<PrepItem>) => void }) {
+  // value -> new code, from the groups
+  const codeOf = (v: number) => it.groups?.find((g) => g.values.includes(v))?.to;
+  const setCode = (v: number, to: number | null) => {
+    const groups = (it.groups ?? []).map((g) => ({ ...g, values: g.values.filter((x) => x !== v) }));
+    if (to !== null) {
+      const g = groups.find((x) => x.to === to);
+      if (g) g.values.push(v);
+      else groups.push({ values: [v], to, label: "" });
+    }
+    onChange({ groups: groups.filter((g) => g.values.length).sort((a, b) => a.to - b.to) });
+  };
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-[1fr_110px] gap-x-3 gap-y-1.5">
+        <span className="text-ink-muted">Old value</span>
+        <span className="text-ink-muted">New code</span>
+        {values.map((x) => (
+          <div key={x.value} className="contents">
+            <span>
+              {x.value}
+              {x.label ? ` = ${x.label}` : ""} <span className="text-ink-muted">({x.n.toLocaleString()})</span>
+            </span>
+            <input className="field py-1.5" type="number" value={codeOf(x.value) ?? ""} onChange={(e) => setCode(x.value, e.target.value === "" ? null : Number(e.target.value))} />
+          </div>
+        ))}
+      </div>
+      {(it.groups ?? []).length > 0 && (
+        <div className="space-y-1.5">
+          <span className="text-ink-muted">Labels for the new codes</span>
+          {(it.groups ?? []).map((g) => (
+            <div key={g.to} className="flex items-center gap-2">
+              <span className="w-10 text-right font-mono">{g.to}</span>
+              <input className="field py-1.5" value={g.label} onChange={(e) => onChange({ groups: (it.groups ?? []).map((x) => (x.to === g.to ? { ...x, label: e.target.value } : x)) })} />
+            </div>
+          ))}
+        </div>
+      )}
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={it.rest !== "keep"} onChange={(e) => onChange({ rest: e.target.checked ? "missing" : "keep" })} />
+        Values without a new code become missing (else=.)
+      </label>
+    </div>
+  );
+}
+
+function UseEditor({ it, ctx, onChange }: { it: PrepItem; ctx: Ctx; onChange: (p: Partial<PrepItem>) => void }) {
+  const use = it.use ?? { as: "none" };
+  const set = (p: Partial<PrepUse>) => onChange({ use: { ...use, ...p } });
+  const codes = it.kind === "construct" ? (it.rules ?? []).map((r) => r.value) : it.kind === "recode" ? (it.groups ?? []).map((g) => g.to) : [];
+  const categorical = use.level === "nominal" || use.level === "binary" || (use.level === "ordinal" && it.kind === "construct");
+  return (
+    <div className="grid gap-2 rounded-lg bg-parchment p-3 sm:grid-cols-3">
+      <Small label="Use it in the model as">
+        <select className="field py-2" value={use.as} onChange={(e) => set({ as: e.target.value as PrepUse["as"] })}>
+          {it.kind === "recode" ? <option value="replace">In place of {it.name}</option> : <option value="replace">In place of a model variable</option>}
+          <option value="outcome">The outcome</option>
+          <option value="focal">A new focal predictor</option>
+          <option value="control">A new control</option>
+          <option value="none">Not in the model</option>
+        </select>
+      </Small>
+      {use.as === "replace" && it.kind !== "recode" && (
+        <Small label="Replacing">
+          <select className="field py-2" value={use.replaces ?? ""} onChange={(e) => set({ replaces: e.target.value })}>
+            <option value="">Choose…</option>
+            {ctx.state.vars.map((v) => (
+              <option key={v.name}>{v.name}</option>
+            ))}
+          </select>
+        </Small>
+      )}
+      {use.as !== "none" && use.as !== "outcome" && (
+        <Small label="Level of measurement">
+          <select className="field py-2" value={use.level ?? ""} onChange={(e) => set({ level: e.target.value as Level })}>
+            <option value="">Choose…</option>
+            {LEVELS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </Small>
+      )}
+      {use.as !== "none" && use.as !== "outcome" && (categorical || use.level === "nominal") && codes.length > 0 && (
+        <Small label="Reference group">
+          <select className="field py-2" value={use.base ?? ""} onChange={(e) => set({ base: e.target.value === "" ? null : Number(e.target.value) })}>
+            <option value="">Choose…</option>
+            {codes.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </Small>
+      )}
     </div>
   );
 }
@@ -685,6 +924,15 @@ function DummyBuilder({ p, d, onChange }: { p: ProfileItem; d: NonNullable<PrepI
   );
 }
 
+function Small({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="text-[13px] font-bold">{label}</span>
+      <span className="mt-1 block">{children}</span>
+    </label>
+  );
+}
+
 // ───────── D–H ─────────
 
 const RUN_INTRO: Partial<Record<Stage, string>> = {
@@ -713,6 +961,7 @@ function RunStage({ ctx, stage, readOnly }: { ctx: Ctx; stage: Stage; readOnly: 
     <div className="space-y-5">
       <p className="text-[15px]">{RUN_INTRO[stage]}</p>
       {!res && preview && stage === "screen" && preview.tests && <TestChoice ctx={ctx} tests={preview.tests} />}
+      {!res && !readOnly && stage === "models" && <ModelOptions ctx={ctx} />}
       {!res && preview && <Commands list={preview.commands} />}
       {!readOnly && !res && (
         <button type="button" className="btn-primary" disabled={busy || !preview || !ctx.canRun} onClick={() => act(() => olsRunAction(sessionId, stage))}>
@@ -723,7 +972,21 @@ function RunStage({ ctx, stage, readOnly }: { ctx: Ctx; stage: Stage; readOnly: 
         <>
           {stage === "describe" && <Tables tables={[p.table1 as Table]} downloads={[["table1", "Table 1 as PNG"]]} sessionId={sessionId} />}
           {stage === "screen" && <ScreenResults p={p} />}
-          {stage === "models" && <Tables tables={[p.table2 as Table, p.comparison as Table]} downloads={[["table2", "Table 2 as PNG"]]} sessionId={sessionId} />}
+          {stage === "describe" && (p.shape as { rightSkewed?: boolean; skewness?: number } | undefined)?.rightSkewed && (
+            <p className="rounded-sm bg-amber-tint px-3 py-2 text-[14px]">
+              The outcome is right-skewed (skewness = {(p.shape as { skewness: number }).skewness.toFixed(2)}). Keep it in mind for the diagnostics: a log of the outcome is one of the remedies there.
+            </p>
+          )}
+          {stage === "models" && (
+            <>
+              <Tables tables={[p.table2 as Table, p.comparison as Table, ...(p.betaTable ? [p.betaTable as Table] : [])]} downloads={[["table2", "Table 2 as PNG"]]} sessionId={sessionId} />
+              <ul className="list-disc space-y-1.5 pl-5 text-[14.5px]">
+                {((p.sentences as string[]) ?? []).map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </>
+          )}
           {stage === "diagnose" && <DiagnoseResults ctx={ctx} p={p} readOnly={readOnly} images={(outputs[res.runId] ?? []).flatMap((o) => o.images ?? [])} />}
           {stage === "final" && <FinalResults ctx={ctx} p={p} />}
           {stage !== "diagnose" && <Images out={outputs[res.runId]} />}
@@ -738,6 +1001,24 @@ function RunStage({ ctx, stage, readOnly }: { ctx: Ctx; stage: Stage; readOnly: 
           )}
         </>
       )}
+    </div>
+  );
+}
+
+function ModelOptions({ ctx }: { ctx: Ctx }) {
+  const o = ctx.state.options ?? {};
+  const set = (patch: { beta?: boolean; nestedF?: boolean }) => ctx.act(() => olsOptionsAction(ctx.sessionId, { ...o, ...patch }));
+  return (
+    <div className="rounded-xl bg-parchment p-4 text-sm">
+      <b>Only if your question or reader asks for them</b>
+      <label className="mt-2 flex items-center gap-2">
+        <input type="checkbox" disabled={ctx.busy} checked={!!o.beta} onChange={(e) => set({ beta: e.target.checked })} />
+        Standardized coefficients (beta), to compare the relative strength of predictors in different units{ctx.state.weight ? " (not available with weights)" : ""}
+      </label>
+      <label className="mt-1 flex items-center gap-2">
+        <input type="checkbox" disabled={ctx.busy} checked={!!o.nestedF} onChange={(e) => set({ nestedF: e.target.checked })} />
+        A formal F test of the controls as a block (the change in R² is always described)
+      </label>
     </div>
   );
 }
@@ -778,9 +1059,10 @@ function ScreenResults({ p }: { p: Record<string, unknown> }) {
 
 function DiagnoseResults({ ctx, p, readOnly, images }: { ctx: Ctx; p: Record<string, unknown>; readOnly: boolean; images: { title: string; png: string }[] }) {
   const checks = (p.checks as Check[]) ?? [];
-  const [rem, setRem] = useState(ctx.state.remedies);
+  const [rem, setRem] = useState<Remedies>(ctx.state.remedies);
   useEffect(() => setRem(ctx.state.remedies), [JSON.stringify(ctx.state.remedies)]); // eslint-disable-line react-hooks/exhaustive-deps
   const pics: Record<string, string[]> = { influence: ["Added-variable"], heteroskedasticity: ["Residuals versus fitted"], normality: ["Histogram", "normal probability"], specification: [] };
+  const opts = { logDv: false, alpha01: false, squares: [] as string[], jointTest: [] as string[], ...((p.options as object) ?? {}) };
   const het = checks.find((c) => c.key === "heteroskedasticity");
   const inf = checks.find((c) => c.key === "influence");
   return (
@@ -814,17 +1096,27 @@ function DiagnoseResults({ ctx, p, readOnly, images }: { ctx: Ctx; p: Record<str
           </div>
         </div>
       ))}
-      <div className="rounded-xl bg-parchment p-4">
-        <b>Remedies for the final model</b>
+      <div className="rounded-xl bg-parchment p-4 text-sm">
+        <b className="text-[15px]">Remedies for the final model</b>
         <p className="mt-1 text-[13.5px] text-ink-muted">Ticked where a check found a problem. Your choice; it is logged and goes into the methods.</p>
-        <label className="mt-2 flex items-center gap-2 text-sm">
-          <input type="checkbox" disabled={readOnly} checked={rem.robust} onChange={(e) => setRem({ ...rem, robust: e.target.checked })} />
-          Robust standard errors{het?.problem ? " (recommended: heteroskedasticity found)" : ""}
-        </label>
-        <label className="mt-1 flex items-center gap-2 text-sm">
-          <input type="checkbox" disabled={readOnly || !inf?.problem} checked={rem.dropInfluential} onChange={(e) => setRem({ ...rem, dropInfluential: e.target.checked })} />
-          Re-run without the cases with Cook's D above 1{inf?.problem ? "" : " (none found)"}
-        </label>
+        <Remedy on={rem.robust} disabled={readOnly} set={(v) => setRem({ ...rem, robust: v })} text={`Robust standard errors${het?.problem ? " (recommended: heteroskedasticity found)" : ""}`} />
+        <Remedy on={rem.dropInfluential} disabled={readOnly || !inf?.problem} set={(v) => setRem({ ...rem, dropInfluential: v })} text={`Re-run without the cases with Cook's D above 1, and compare with all cases${inf?.problem ? "" : " (none found)"}`} />
+        {(opts.logDv || rem.logDv) && <Remedy on={!!rem.logDv} disabled={readOnly} set={(v) => setRem({ ...rem, logDv: v })} text="Use the natural log of the outcome (it is right-skewed; effects become percentage changes)" />}
+        {(opts.alpha01 || rem.alpha01) && <Remedy on={!!rem.alpha01} disabled={readOnly} set={(v) => setRem({ ...rem, alpha01: v })} text="Use a stricter significance level, α = .01 (small sample with non-normal residuals)" />}
+        {opts.squares.length > 0 && (
+          <div className="mt-2">
+            <span>Add a squared term (the RESET test suggests a curve; only where theory supports it):</span>
+            {opts.squares.map((n) => (
+              <label key={n} className="ml-3 inline-flex items-center gap-1.5">
+                <input type="checkbox" disabled={readOnly} checked={!!rem.squares?.includes(n)} onChange={(e) => setRem({ ...rem, squares: e.target.checked ? [...(rem.squares ?? []), n] : (rem.squares ?? []).filter((x) => x !== n) })} />
+                {n}
+              </label>
+            ))}
+          </div>
+        )}
+        {opts.jointTest.length > 0 && (
+          <Remedy on={(rem.jointTest ?? []).length > 0} disabled={readOnly} set={(v) => setRem({ ...rem, jointTest: v ? opts.jointTest : [] })} text={`Test ${opts.jointTest.join(" and ")} jointly (they are highly correlated)`} />
+        )}
         {!readOnly && JSON.stringify(rem) !== JSON.stringify(ctx.state.remedies) && (
           <button type="button" className="btn-outline mt-3" disabled={ctx.busy} onClick={() => ctx.act(() => olsRemediesAction(ctx.sessionId, rem))}>
             Save the remedies
@@ -832,6 +1124,15 @@ function DiagnoseResults({ ctx, p, readOnly, images }: { ctx: Ctx; p: Record<str
         )}
       </div>
     </div>
+  );
+}
+
+function Remedy({ on, set, text, disabled }: { on: boolean; set: (v: boolean) => void; text: string; disabled?: boolean }) {
+  return (
+    <label className="mt-1.5 flex items-start gap-2">
+      <input type="checkbox" className="mt-1" disabled={disabled} checked={on} onChange={(e) => set(e.target.checked)} />
+      <span>{text}</span>
+    </label>
   );
 }
 
@@ -850,6 +1151,13 @@ function FinalResults({ ctx, p }: { ctx: Ctx; p: Record<string, unknown> }) {
   return (
     <div className="space-y-6">
       <Tables tables={[p.table3 as Table]} downloads={[["table3", "Table 3 as PNG"]]} sessionId={sessionId} />
+      {p.sensitivity ? (
+        <Section title="With and without the influential cases">
+          <p className="text-[14.5px]">{(p.sensitivity as { sentence: string }).sentence}</p>
+          <Tables tables={[(p.sensitivity as { table: Table }).table]} />
+        </Section>
+      ) : null}
+      {p.joint ? <p className="text-[14.5px]">{(p.joint as { sentence: string }).sentence}</p> : null}
       <Section title="Results">
         {t.results.map((r, i) => (
           <textarea key={i} className="field min-h-[70px] text-[14.5px]" value={r} onChange={(e) => setT({ ...t, results: t.results.map((x, j) => (j === i ? e.target.value : x)) })} />
@@ -865,6 +1173,18 @@ function FinalResults({ ctx, p }: { ctx: Ctx; p: Record<string, unknown> }) {
       <Section title="Data and methods">
         <textarea className="field min-h-[140px] text-[14.5px]" value={t.methods} onChange={(e) => setT({ ...t, methods: e.target.value })} />
       </Section>
+      {((p.defense as { q: string; a: string }[] | undefined) ?? []).length > 0 && (
+        <Section title="Questions you may be asked">
+          <dl className="space-y-2 text-[14.5px]">
+            {(p.defense as { q: string; a: string }[]).map((d) => (
+              <div key={d.q}>
+                <dt className="font-bold">{d.q}</dt>
+                <dd className="text-ink-muted">{d.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
       <p className="text-[13.5px] text-ink-muted">The text is built from the course's templates and the model's own numbers. Edit the wording freely; if you change a number, check it against Table 3.</p>
       <div className="flex flex-wrap gap-2">
         {dirty && (
@@ -875,7 +1195,7 @@ function FinalResults({ ctx, p }: { ctx: Ctx; p: Record<string, unknown> }) {
         <a className="btn-primary no-underline" href={`/api/stats/${sessionId}/ols?file=report`}>
           Word report
         </a>
-        <a className="btn-outline no-underline" href={`/api/stats/${sessionId}/dofile`}>
+        <a className="btn-outline no-underline" href={`/api/stats/${sessionId}/ols?file=dofile`}>
           Do-file
         </a>
       </div>
