@@ -96,7 +96,7 @@
 <!-- /wp:list-item --><!-- wp:list-item -->
 <li><strong>It explains every number</strong>: what the t value, p-value and effect size mean for your question, in words you can reuse.</li>
 <!-- /wp:list-item --><!-- wp:list-item -->
-<li><strong>Ask follow-up questions</strong> like "why not a chi-square?" or "what do I report?" and get an answer about your own data.</li>
+<li><strong>Try another approach in seconds:</strong> ask for a different test or an extra control variable and get the new result explained, about your own data.</li>
 <!-- /wp:list-item --><!-- wp:list-item -->
 <li><strong>It reads your SPSS file</strong>, keeps your labels and gives you APA tables ready for Word.</li>
 <!-- /wp:list-item --></ul>

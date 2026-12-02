@@ -1,0 +1,84 @@
+<!-- wp:paragraph -->
+<p>Most literature reviews go wrong the same way: one paragraph per author. "Smith (2019) found... Mensah (2021) found..." It reads like a list, and supervisors write "synthesise!" in the margin. Meanwhile AI chatbots will happily write you a smooth review full of citations that don't exist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/lit">Literature Review tool</a> sits between those two problems. It works only from the papers you give it, and every sentence it writes shows you the passage it came from. Here's how to use it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"brief"} -->
+<h2 class="wp-block-heading" id="brief">1. Set up your review</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Enter your research question, what the review is for (a thesis chapter, a proposal, coursework, a systematic review) and your citation style. That's it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"papers"} -->
+<h2 class="wp-block-heading" id="papers">2. Add your papers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Drop in your PDFs. Each one is read page by page and checked against Crossref, so you'll see straight away if a DOI doesn't match the paper or, worse, if a paper has been retracted. Don't have the papers yet? You can ask one of our vetted experts to find them for you.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"reading"} -->
+<h2 class="wp-block-heading" id="reading">3. Let it read the papers properly</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Systematic reading pulls out each paper's aims, methods, setting, findings and key terms, each linked to the passage it came from. You can search across all your papers at once, which is handy when you half-remember who said what.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"synthesis"} -->
+<h2 class="wp-block-heading" id="synthesis">4. See where the studies agree and disagree</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is the heart of a good review. The synthesis shows where the literature agrees, where it disagrees and why the studies might differ, and the gaps your own study can fill. You also get a synthesis matrix, one row per paper and one column per concept, to download for your own notes. More on that in <a href="/literature-review-synthesis-matrix/">how to build a synthesis matrix</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"write"} -->
+<h2 class="wp-block-heading" id="write">5. Approve an outline, then write</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You approve the structure before anything is written: an introduction, sections built on your themes, the gaps that lead to your research question, and a conclusion. Then each section is drafted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Hover over any sentence to see the passage it rests on. Anything without a match is underlined in red so you can check it yourself. Nothing unsupported is hidden.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"download"} -->
+<h2 class="wp-block-heading" id="download">6. Download and make it yours</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>The literature review in Word</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>An annotated bibliography</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>The synthesis matrix in Excel</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Your references for Zotero, Mendeley or EndNote</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Make it sound like you.</strong> The draft gives you structure and sources you can trust. Your job is the argument: why these debates matter for your question. Edit it, cut it, and <a href="/disclose-and-cite-ai-in-thesis/">disclose the tool</a> if your university asks.</div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own papers</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">A literature review where every sentence shows its source</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Literature Review tool reads your papers in full, ties every point to a quote and page you can check, finds where studies agree and disagree, and drafts a review where anything unsupported is flagged.</p>
+<a href="https://app.thetruescholars.com/tools/lit" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/literature-review-outline/">How to write a literature review outline</a> · <a href="/check-if-a-reference-is-real/">How to check if a reference is real</a></p>
+<!-- /wp:paragraph -->

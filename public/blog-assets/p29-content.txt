@@ -1,0 +1,76 @@
+<!-- wp:paragraph -->
+<p>You've done the interviews. Now there are forty pages of transcripts on your desk and a blank codebook. Coding by hand is where many qualitative projects stall, not because it's hard to understand, but because it takes so long.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> does the heavy first pass with you, and keeps every code tied to the exact words a participant said. Here's how it works.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"question"} -->
+<h2 class="wp-block-heading" id="question">1. Start with your research question</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Write it at the top, plus a few lines of context: who the participants are, where and when you spoke to them, and any theory you're working with. Everything after this is organised around your question, so a sharp question gives sharper codes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"summaries"} -->
+<h2 class="wp-block-heading" id="summaries">2. Read the participant summaries</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>First you get a short summary of each person and some first observations. It's a quick way back into the data, like re-reading your field notes before you start.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"codes"} -->
+<h2 class="wp-block-heading" id="codes">3. Check the codes and their quotes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Next, each participant's answers are coded, and every code comes with the exact quote behind it. This is the part to slow down on. Read the quotes. Does the code fit? Would you have named it differently? You're the researcher; the Studio is the assistant who did the first draft.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"themes"} -->
+<h2 class="wp-block-heading" id="themes">4. Build the codebook and themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Codes that mean the same thing are merged into one codebook. Then codes are grouped into themes around a central idea, not just topics. A theme like "Staying is a decision, not a failure" tells a story; a topic like "Migration" doesn't. If you want a refresher on the difference, see <a href="/thematic-analysis-explained/">thematic analysis explained</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"matrix"} -->
+<h2 class="wp-block-heading" id="matrix">5. Compare people across themes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A matrix shows what each participant says about each theme. It's where patterns jump out: maybe the older farmers all talk about land, and the younger ones about phones and remittances.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"report"} -->
+<h2 class="wp-block-heading" id="report">6. Download your findings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Finally, you get a findings report in Word with your method, themes, supporting quotes and a discussion, plus appendices. Treat it as a strong first draft to edit in your own voice, not a finished chapter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Your data stays careful:</strong> only transcripts and typed answers go to the AI, never names, emails or audio. And if you change your mind about an early step, you can redo it, and the later steps are rebuilt from your new version.</div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own interviews</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Code your interviews with a partner that shows its work</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Qualitative Studio transcribes your interviews, suggests codes with the exact quotes behind them, builds a codebook you can edit and groups it into themes. You stay in charge of every decision. Works in your browser on Mac or Windows.</p>
+<a href="https://app.thetruescholars.com/tools/qual" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Haven't collected your interviews yet? Start with <a href="/collect-interviews-online-with-a-link/">how to collect interviews online with one link</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/thematic-analysis-in-nvivo/">Thematic analysis in NVivo</a> · <a href="/cohens-kappa/">Cohen's kappa for two coders</a></p>
+<!-- /wp:paragraph -->

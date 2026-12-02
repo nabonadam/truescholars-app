@@ -1,0 +1,82 @@
+<!-- wp:paragraph -->
+<p>Arranging interviews is the slow part of qualitative research. You chase people for a time slot, travel, find a quiet room, then spend a week transcribing. What if participants could answer in their own time, out loud, from their phone?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That's what a study link in the <a href="https://app.thetruescholars.com/tools/qual">Qualitative Studio</a> does. Here's how to set one up.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"build"} -->
+<h2 class="wp-block-heading" id="build">1. Write your questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a study and add your questions. For each one, choose whether people answer by <strong>speaking</strong> or <strong>typing</strong>, or let them pick. Voice answers tend to be longer and richer, because talking is easier than typing on a phone. You can also add multiple-choice questions for things like age group or region.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Start with the information and consent page. Say what the study is about, how long it takes, that taking part is voluntary and how answers are kept confidential. Participants read it before they begin.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"language"} -->
+<h2 class="wp-block-heading" id="language">2. Choose the language</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Tell the Studio which language people will speak, and recordings are transcribed automatically. Interviewing in Twi, Ewe, Dagbani or another local language? Switch automatic transcription off and type or paste your own transcripts, and the Studio can translate answers into English for analysis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"publish"} -->
+<h2 class="wp-block-heading" id="publish">3. Preview, then publish</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Open the preview and take your own study as a participant would. You'll catch the confusing question before fifty people do. When it feels right, click <strong>Publish and get the link</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"share"} -->
+<h2 class="wp-block-heading" id="share">4. Share it where your participants are</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>WhatsApp:</strong> one click opens WhatsApp with an invitation ready to send to a person or a group.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Email, SMS, Telegram or Facebook groups:</strong> copy the invitation and paste it anywhere.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Your website:</strong> embed the study on a page.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Participants don't need an account. If their connection drops halfway, they can continue where they stopped.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"responses"} -->
+<h2 class="wp-block-heading" id="responses">5. Watch the responses come in</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Each response appears with its recordings and transcripts. Listen back, fix any transcript word the machine got wrong, add tags, and download everything as a spreadsheet, transcripts or audio files. When you have enough, close the link.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>A tip from fieldwork:</strong> keep it to five or six open questions. Ten minutes of talking feels easy; thirty feels like homework, and people stop halfway.</div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own interviews</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Code your interviews with a partner that shows its work</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Qualitative Studio transcribes your interviews, suggests codes with the exact quotes behind them, builds a codebook you can edit and groups it into themes. You stay in charge of every decision. Works in your browser on Mac or Windows.</p>
+<a href="https://app.thetruescholars.com/tools/qual" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Ready for the next step? Here's <a href="/code-interviews-find-themes/">how to code your interviews and find themes</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/thematic-analysis-explained/">Thematic analysis explained</a> · <a href="/nvivo-alternatives/">NVivo alternatives</a></p>
+<!-- /wp:paragraph -->

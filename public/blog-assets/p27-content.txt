@@ -1,0 +1,96 @@
+<!-- wp:paragraph -->
+<p>You have a spreadsheet, a research question and a supervisor who wants results by Friday. What you don't have is the patience to learn which menu hides the t-test. Good news: you can ask your data a question the way you'd ask a friend who's good at statistics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Here's how to do it in the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a>, start to finish, in about ten minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"upload"} -->
+<h2 class="wp-block-heading" id="upload">1. Upload your file</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Drag in your dataset. Excel, CSV, SPSS (.sav) and Stata (.dta) all work, and if your SPSS file has labels like 1 = Female, they come along too. No file yet? Open the sample dataset and follow along.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Your original file is never changed. Anything you do later, like recoding or dropping a case, is saved as a step you can see and undo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"ask"} -->
+<h2 class="wp-block-heading" id="ask">2. Ask your question</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Type it in plain English, the way you'd say it out loud:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Does income differ between urban and rural households?</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>The assistant reads your variable names and labels, picks the right test and shows you the command it's about to run. You can check it first. That matters: you should always know what was run on your data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"read"} -->
+<h2 class="wp-block-heading" id="read">3. Read the answer, not just the table</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You get the full output, the kind your supervisor recognises, plus a short explanation in normal words: what was tested, what came out and what it means for your question. If an assumption was broken, it tells you and uses the safer version of the test. For example, it switches to Welch's t-test when the groups have very different spreads.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Want a different test?</strong> Just ask for it: "run a Mann-Whitney instead" or "add age as a control". You get the new result with its own explanation, about your own data, not a textbook example.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"more"} -->
+<h2 class="wp-block-heading" id="more">4. Keep going</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ask the next question, and the next. Most people move from a quick description of the sample to the main tests to a regression in one sitting. If you'd rather, give it your whole research question and it plans the steps, runs them and drafts a write-up you can edit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"export"} -->
+<h2 class="wp-block-heading" id="export">5. Take it with you</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>APA tables in Word</strong>, ready to paste into your results chapter.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>An Excel file</strong> with every table and the full log.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>A do-file</strong> that reruns everything in Stata, so your work is reproducible.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>That last one is your safety net. If your examiner asks how you got a number, you can show them exactly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"notes"} -->
+<h2 class="wp-block-heading" id="notes">A few honest notes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The assistant does the mechanics, but the thinking is still yours. Know why each test was chosen, read the explanation, and check the results make sense for your study. If you're unsure which test you need in the first place, our <a href="/which-statistical-test/">which statistical test guide</a> helps. And if your university asks you to declare AI tools, <a href="/disclose-and-cite-ai-in-thesis/">here is how</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/apa-tables-in-word/">How to get APA tables into Word</a> · <a href="/best-free-ai-for-data-analysis/">The best free AI for data analysis</a></p>
+<!-- /wp:paragraph -->

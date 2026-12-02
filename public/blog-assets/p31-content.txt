@@ -1,0 +1,66 @@
+<!-- wp:paragraph -->
+<p>There's a special kind of tiredness that comes from retyping statistics output into a Word table at midnight. Italicise the <em>p</em>. Two decimals, not three. No zero before the decimal point for correlations. Did the table title go above or below? Then you spot one wrong number and start again.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>You don't have to do this. Here's how to get APA-style tables straight into Word from the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"run"} -->
+<h2 class="wp-block-heading" id="run">1. Run your analysis</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Upload your data and ask your questions as normal. Every result, whether a t-test, an ANOVA, a correlation or a regression, comes with a clean APA table underneath the raw output. Not sure how to start? See <a href="/how-to-analyse-data-plain-english/">how to analyse your data in plain English</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"export"} -->
+<h2 class="wp-block-heading" id="export">2. Export to Word</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Click <strong>Export</strong> and choose <strong>APA 7 tables (.docx)</strong>. You get one Word document with every table from your session, numbered, titled and formatted: italic statistics, the right number of decimals, notes underneath and proper table lines.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"paste"} -->
+<h2 class="wp-block-heading" id="paste">3. Paste into your chapter</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Copy each table into your results chapter. They're real Word tables, not pictures, so you can still adjust them if your department has its own house style.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"write"} -->
+<h2 class="wp-block-heading" id="write">4. Write the sentence that goes with it</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Every result also comes with a plain explanation you can adapt into your write-up, for example:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Women (<em>M</em> = 3.16, <em>SD</em> = 0.98) and men (<em>M</em> = 3.00, <em>SD</em> = 0.95) did not differ significantly in stress, <em>t</em>(178) = 1.13, <em>p</em> = .261.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:paragraph -->
+<p>Change the wording so it sounds like you and fits your argument. The numbers are already right.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Also useful:</strong> export to Excel for every table plus the full log, or download the do-file to rerun the whole analysis later. If your supervisor asks you to drop two outliers, you change one line instead of redoing everything.</div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/analyse-questionnaire-data-spss/">How to analyse questionnaire data</a> · <a href="/hierarchical-regression/">Hierarchical regression, explained</a></p>
+<!-- /wp:paragraph -->
