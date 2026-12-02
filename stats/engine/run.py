@@ -18,6 +18,7 @@ from . import models as md
 from . import statcmds as sc
 from . import extra as ex
 from . import methods as mt
+from . import olsdiag as od
 from .data import Dataset, StataError, is_numeric
 from .result import Result
 from .syntax import DATA_COMMANDS, parse
@@ -80,6 +81,12 @@ HANDLERS = {
     "sts": md.sts,
     "predict": pe.predict,
     "estat": pe.estat,
+    "sktest": od.sktest,
+    "pnorm": od.pnorm,
+    "rvfplot": od.rvfplot,
+    "avplots": od.avplots,
+    "vif": od.vif,
+    "hettest": od.hettest,
     "margins": pe.margins,
     "lroc": pe.lroc,
     "swilk": pe.swilk,
@@ -149,6 +156,9 @@ def run_line(ds: Dataset, line: str) -> Result:
         stripped = stripped.split(None, 1)[1] if " " in stripped else ""
         if not stripped:
             return Result(log="")
+        # Stata's quietly: the command runs (estimates and new variables are kept) but prints nothing
+        r = run_line(ds, stripped)
+        return Result(log="", changes_data=r.changes_data, summary={**(r.summary or {}), "quietly": True})
     from . import expr as _expr
 
     _expr.RNG = ds.rng

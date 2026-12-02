@@ -85,6 +85,23 @@ def predict(ds: Dataset, cmd: Command) -> Result:
             which = "rstandard"
         elif opts & {"stdp"}:
             which = "stdp"
+        elif opts & {"cooksd", "cooks"}:
+            which = "cooksd"
+        elif opts & {"leverage", "lev", "hat"}:
+            which = "leverage"
+        elif opts & {"rstudent", "rstu"}:
+            which = "rstudent"
+        if which in ("cooksd", "leverage", "rstudent"):
+            from .olsdiag import influence
+
+            inf = influence(e)
+            vals = inf["cooksd" if which == "cooksd" else "h" if which == "leverage" else "rstudent"]
+            out.loc[e["sample"]] = vals
+            # only the estimation sample gets a value, as in Stata (e(sample))
+            df[name] = out.astype(float)
+            miss = int(out.isna().sum())
+            msg = ("(1 missing value generated)" if miss == 1 else f"({miss:,} missing values generated)") if miss else ""
+            return Result(log=msg, changes_data=True, summary={"generated": name, "est": e["cmd"], "statistic": which, "max": float(np.max(vals)), "n_over_1": int((vals > 1).sum()) if which == "cooksd" else None})
         if which == "xb":
             out[ok] = xb
             msg = "(option xb assumed; fitted values)"
@@ -132,7 +149,11 @@ def estat(ds: Dataset, cmd: Command) -> Result:
         return _ic(ds)
     if what == "gof":
         return _gof(ds, cmd)
-    raise StataError("estat supports: hettest, vif, classification, gof, ic")
+    if what.startswith("ovt"):
+        from .olsdiag import ovtest
+
+        return ovtest(ds, cmd)
+    raise StataError("estat supports: hettest, vif, ovtest, classification, gof, ic")
 
 
 def _gof(ds: Dataset, cmd: Command) -> Result:

@@ -4,6 +4,8 @@ mean-comparison tables (tabulate, summarize()), and ordinal/nominal measures of 
 
 from __future__ import annotations
 
+import re
+
 import math
 
 import numpy as np
@@ -223,8 +225,9 @@ def prtest(ds: Dataset, cmd: Command) -> Result:
             raise StataError(f"{v} is not a 0/1 variable")
         return y
 
-    if "==" in args:
-        a, b = [x.strip() for x in args.split("==", 1)]
+    m_eq = re.match(r"^(\S+)\s*==?\s*(\S+)$", args)  # Stata accepts prtest v == .5 and prtest v = .5
+    if m_eq:
+        a, b = m_eq.group(1), m_eq.group(2)
         va = resolve_var(a, ds.df)
         try:
             p0 = float(b)
