@@ -702,7 +702,7 @@ def table2(ds: Dataset, spec: dict) -> dict:
             else:
                 row.append("")
         rows.append(row)
-    return {"title": "Table 2. Correlations Among Model Variables", "columns": ["Variable"] + [str(i + 1) for i in range(len(names))], "rows": rows, "note": f"Note. Pearson correlations, analytic sample (N = {len(df):,}).{_corr_note(spec, ds)} *p < .05, **p < .01, ***p < .001.", "groups": []}
+    return {"title": "Table 2. Correlations Among Model Variables", "columns": ["Variable"] + [str(i + 1) for i in range(len(names))], "rows": rows, "note": (f"Note. Pearson correlations, pairwise deletion as in pwcorr ({'cases where ' + spec['sampleIf'] if spec.get('sampleIf') else 'all cases'})." if course(spec) else f"Note. Pearson correlations, analytic sample (N = {len(df):,}).") + f"{_corr_note(spec, ds)} *p < .05, **p < .01, ***p < .001.", "groups": []}
 
 
 def coef_rows(ds: Dataset, spec: dict, summary: dict, e: dict) -> list[dict]:

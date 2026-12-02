@@ -56,7 +56,7 @@ def _add_table(doc, t: dict, k: int):
     tbl.autofit = False
     # widths from content: first column holds labels, the rest share what is left of 6.5 in
     lens = [max([len(str(c))] + [len(str(r[j])) for r in t["rows"] if j < len(r)]) for j, c in enumerate(cols)]
-    first = min(max(lens[0] * 0.085, 1.3), 2.8) if len(cols) > 1 else 6.5
+    first = min(max(lens[0] * (0.085 if len(cols) <= 6 else 0.07), 1.3), 2.8 if len(cols) <= 6 else 2.0) if len(cols) > 1 else 6.5
     rest = sum(max(x, 4) for x in lens[1:]) or 1
     widths = [first] + [(6.5 - first) * max(x, 4) / rest for x in lens[1:]]
     for j, w in enumerate(widths):
@@ -65,11 +65,12 @@ def _add_table(doc, t: dict, k: int):
             row.cells[j].width = Inches(w)
     groups = set(t.get("groups") or [])
     italic = {"N", "M", "SD", "Mdn", "p", "r", "b", "SE", "t", "F"}
+    size = Pt(10.5) if len(cols) <= 6 else Pt(9) if len(cols) <= 9 else Pt(8)
     for j, c in enumerate(cols):
         cell = tbl.rows[0].cells[j]
         cell.text = ""
         run = cell.paragraphs[0].add_run(c)
-        run.font.size = Pt(10.5)
+        run.font.size = size
         run.italic = c in italic
         cell.paragraphs[0].paragraph_format.space_after = Pt(1)
         cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
@@ -81,7 +82,7 @@ def _add_table(doc, t: dict, k: int):
             cell = tbl.rows[i + 1].cells[j]
             cell.text = ""
             run = cell.paragraphs[0].add_run(val)
-            run.font.size = Pt(10.5)
+            run.font.size = size
             if i in groups and j == 0:
                 run.italic = True
             para = cell.paragraphs[0]
