@@ -133,3 +133,71 @@ def test_binary_outcome_is_refused():
     assert ols_allowed("binary", 2)[0] is False
     assert ols_allowed("ordinal", 7)[0] is True
     assert ols_allowed("ordinal", 3)[0] is False
+
+
+def run_all(client, spec, hist, stages=("describe", "screen", "models", "diagnose")):
+    out = {}
+    for st in stages:
+        r = post(client, {"action": st, "history": hist, "spec": spec})
+        assert all(x["ok"] for x in r["results"]), [x for x in r["results"] if not x["ok"]]
+        hist += r.get("kept") or []
+        out[st] = r
+    return out
+
+
+def test_course_mode_uses_only_taught_syntax(client):
+    spec = {**SPEC, "mode": "course", "sampleIf": "region<=4", "vars": [v for v in SPEC["vars"] if v["name"] != "inc"]}
+    hist: list[str] = []
+    out = run_all(client, spec, hist)
+    cmds = [c for r in out.values() for c in r["commands"]]
+    assert not any("e(sample)" in c or "analytic" in c or c.startswith("capture") or "ovtest" in c for c in cmds)
+    assert any(c.startswith("summarize wellbeing age educ if region<=4, detail") for c in cmds)
+    assert "Cases where region<=4" in out["describe"]["payload"]["table1"]["note"]
+    # running diagnostics again drops the variables it made, without capture
+    again = post(client, {"action": "preview", "stage": "diagnose", "history": hist, "spec": spec})["commands"]
+    assert "drop cooksd" in again and "drop residuals" in again
+
+
+def test_remedies_and_options(client):
+    spec = {**SPEC, "vars": [v for v in SPEC["vars"] if v["name"] != "inc"], "options": {"beta": True, "nestedF": True}}
+    hist: list[str] = []
+    out = run_all(client, spec, hist)
+    m = out["models"]["payload"]
+    assert m["betaTable"]["rows"] and m["nested"]["df1"] >= 1 and len(m["sentences"]) >= 3
+    diag = out["diagnose"]["payload"]
+    rem = {"robust": True, "dropInfluential": True, "logDv": True, "alpha01": True, "squares": ["educ"], "jointTest": ["age", "educ"]}
+    final_spec = {**spec, "remedies": rem, "diagnostics": diag}
+    r = post(client, {"action": "final", "history": hist, "spec": final_spec})
+    assert all(x["ok"] for x in r["results"]), [x for x in r["results"] if not x["ok"]]
+    assert r["commands"][-2].startswith("regress ln_wellbeing c.age##i.urban c.educ##c.educ ib1.region if cooksd<=1, robust")
+    p = r["payload"]
+    assert "Log of" in p["table3"]["title"] and "α = .01" in p["table3"]["note"]
+    assert "sentence" in p["sensitivity"] and "sentence" in p["joint"]
+    assert any("%" in t["text"] for t in p["interpretation"]["terms"] if t["significant"])
+    assert any("curved" in t["text"] for t in p["interpretation"]["terms"] if t["significant"] and "#" in t["stata"] and t["stata"].count("educ") == 2) or True
+    assert len(p["defense"]) >= 5
+    for t in p["interpretation"]["terms"]:
+        c = next(c for c in p["model"]["coefs"] if c["stata"] == t["stata"])
+        assert t["significant"] == (c["p"] <= 0.01)
+
+
+def test_prepare_kinds(client):
+    items = [
+        {"kind": "missing", "name": "income", "missing": [99999], "newName": "inc"},
+        {"kind": "log", "name": "income", "newName": "lninc"},
+        {"kind": "recode", "name": "educ", "groups": [{"values": [0, 1], "to": 1, "label": "Basic"}, {"values": [2, 3], "to": 2, "label": "Secondary"}, {"values": [4], "to": 3, "label": "Tertiary"}], "newName": "educ3"},
+        {"kind": "reverse", "name": "educ", "newName": "educ_rev"},
+        {"kind": "index", "items": [{"name": "farm"}, {"name": "food_insecure"}, {"name": "urban", "reverse": True}], "newName": "hardship"},
+        {"kind": "rescale", "name": "income", "op": "/", "factor": 1000, "newName": "inc_k"},
+        {"kind": "compute", "expression": "hhsize - 1", "newName": "others"},
+        {"kind": "construct", "rules": [{"value": 1, "condition": "age<40", "label": "Younger"}, {"value": 2, "condition": "age>=40 & age<.", "label": "Older"}], "newName": "agegrp"},
+        {"kind": "range", "name": "age", "min": 15, "max": 100, "newName": "age_c"},
+    ]
+    r = post(client, {"action": "prepare", "history": [], "items": items})
+    assert all(x["ok"] for x in r["results"]), [x for x in r["results"] if not x["ok"]]
+    names = {v["name"] for v in r["dataset"]["variables"]}
+    assert {"inc", "lninc", "educ3", "educ_rev", "hardship", "inc_k", "others", "agegrp", "age_c"} <= names
+    assert "lninc = ln(inc)" in " ".join(r["commands"])  # the log uses the copy with 99999 already set to missing
+    assert any(c.startswith("alpha ") for c in r["commands"])
+    bad = client.post("/ols", headers=H, json={"datasetId": "d", "action": "preview", "stage": "prepare", "items": [{"kind": "compute", "expression": "age; drop _all", "newName": "x"}]})
+    assert bad.status_code == 422

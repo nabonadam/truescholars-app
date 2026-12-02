@@ -115,27 +115,101 @@ def _q(text: str) -> str:
     return str(text).replace('"', "'")[:80]
 
 
-def prepare_commands(ds: Dataset, items: list[dict]) -> list[str]:
+SAFE_EXPR = re.compile(r"^[A-Za-z0-9_ .+\-*/()<>=!&|~^]*$")
+FUNCS = {"ln", "log", "log10", "sqrt", "abs", "exp", "round", "floor", "ceil", "missing", "min", "max", "int"}
+
+
+def _rules_from_groups(groups: list[dict]) -> str:
+    out = []
+    for g in groups:
+        vals = " ".join(_txt(v) for v in g["values"])
+        lab = f' "{_q(g["label"])}"' if g.get("label") else ""
+        out.append(f"({vals}={_txt(g['to'])}{lab})")
+    return " ".join(out)
+
+
+def _check_name(new: str, ds: Dataset, made: set[str]):
+    if not NAME_OK.match(new or ""):
+        raise StataError(f"{new or '(empty)'} is not a valid Stata name (letters, digits and _, starting with a letter)")
+    if new in ds.df.columns or new in made:
+        raise StataError(f"variable {new} already exists: choose another name")
+    made.add(new)
+
+
+def _check_expr(expr: str, ds: Dataset, made: set[str]):
+    if not expr.strip() or not SAFE_EXPR.match(expr):
+        raise StataError("use only variable names, numbers, + - * / ( ) and comparisons in the expression")
+    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", expr):
+        if w not in ds.df.columns and w not in made and w.lower() not in FUNCS:
+            raise StataError(f"variable {w} not found")
+
+
+def prepare_commands(ds: Dataset, items: list[dict], warnings: list[str] | None = None) -> list[str]:
     """Phase C, the course's way: never overwrite the original; build a new variable, label it, and check it
-    against the original with tabulate (or summarize for many values).
-    item: {name, label, missing: [codes], dummy: {newName, group1: [values], group0: [values], label1, label0} | None,
-           newName (for a missing-code recode)}"""
+    against the original (tabulate old new, or summarize for many values).
+
+    Each item has a kind:
+      missing   {name, missing: [codes], newName}                       recode name (codes=.), gen(new)
+      range     {name, min, max, newName}                               impossible values to missing
+      dummy     {name, dummy: {newName, group1, group0, label1, label0}} 1 = group, 0 = reference, others missing
+      recode    {name, groups: [{values, to, label}], rest: keep|missing, newName}   collapse or reorder categories
+      reverse   {name, newName}                                         reverse the scale (min..max flipped)
+      index     {items: [{name, reverse}], newName}                     additive index (casewise), with Cronbach's alpha
+      log       {name, newName}                                         natural log (shifted when the minimum is 0 or less)
+      rescale   {name, op: "/"|"*", factor, newName}                    change units
+      compute   {expression, newName}                                   difference or combination of variables
+      construct {rules: [{value, condition, label}], newName}           a categorical variable built from conditions
+    """
     cmds: list[str] = []
+    made: set[str] = set()
+    renamed: dict[str, str] = {}  # an item recoded for missing codes earlier in this batch: later steps use the clean copy
+
+    def src_of(name: str) -> str:
+        name = renamed.get(name, name)
+        if name not in ds.df.columns and name not in made:
+            raise StataError(f"variable {name} not found")
+        return name
+
+    def many(name: str) -> bool:
+        return name not in ds.df.columns or int(ds.df[name].nunique()) > 12
+
+    order = {"missing": 0, "range": 0, "dummy": 1, "recode": 1, "reverse": 1, "log": 1, "rescale": 1, "compute": 2, "construct": 2, "index": 3}
+    items = sorted(items, key=lambda it: order.get(_kind(it), 1))
     for it in items:
-        src = it["name"]
-        if src not in ds.df.columns:
-            raise StataError(f"variable {src} not found")
-        label = _q(it.get("label") or ds.label(src) or src)
-        many = int(ds.df[src].nunique()) > 12
-        d = it.get("dummy")
-        if d:
-            new = d["newName"]
-            if not NAME_OK.match(new):
-                raise StataError(f"{new} is not a valid Stata name")
+        kind = _kind(it)
+        new = (it.get("dummy") or {}).get("newName") if kind == "dummy" else it.get("newName")
+        label = _q(it.get("label") or "")
+        if kind in ("missing", "range", "dummy", "recode", "reverse", "log", "rescale"):
+            src = src_of(it["name"])
+            if kind not in ("log", "reverse"):
+                label = label or _q(ds.label(it["name"]) or it["name"])
+        if kind == "missing":
+            codes = [_txt(c) for c in it.get("missing") or []]
+            if not codes:
+                continue
+            new = new or f"{it['name'][:29]}_r"
+            _check_name(new, ds, made)
+            cmds.append(f"recode {src} ({' '.join(codes)}=.), gen({new})")
+            lset = (ds.settings.get("label_names") or {}).get(src)
+            if lset:
+                cmds.append(f"label values {new} {lset}")
+            cmds.append(f'label variable {new} "{label}"')
+            cmds.append(f"summarize {src} {new}" if many(src) else f"tabulate {src} {new}, missing")
+            renamed[it["name"]] = new
+        elif kind == "range":
+            lo, hi = it.get("min"), it.get("max")
+            if lo is None and hi is None:
+                raise StataError(f"{it['name']}: give the lowest and/or highest possible value")
+            _check_name(new, ds, made)
+            cond_ = " | ".join(([f"{src}<{_txt(lo)}"] if lo is not None else []) + ([f"({src}>{_txt(hi)} & {src}<.)"] if hi is not None else []))
+            cmds += [f"generate {new} = {src}", f"replace {new} = . if {cond_}", f'label variable {new} "{label}"', f"summarize {src} {new}"]
+        elif kind == "dummy":
+            d = it["dummy"]
+            _check_name(new, ds, made)
             g1 = [_txt(v) for v in d["group1"]]
             g0 = [_txt(v) for v in d["group0"]]
             if not g1 or not g0 or set(g1) & set(g0):
-                raise StataError(f"{src}: choose which values are the group (1) and which are the reference (0), with no value in both")
+                raise StataError(f"{it['name']}: choose which values are the group (1) and which are the reference (0), with no value in both")
             cmds += [
                 f"generate {new} =.",
                 f"replace {new} = 1 if " + " | ".join(f"{src}=={v}" for v in g1),
@@ -143,21 +217,96 @@ def prepare_commands(ds: Dataset, items: list[dict]) -> list[str]:
                 f'label define {new}_lbl 0 "{_q(d.get("label0") or "Reference")}" 1 "{_q(d.get("label1") or "Group")}"',
                 f"label values {new} {new}_lbl",
                 f'label variable {new} "{label}"',
-                f"tabulate {src} {new}" + (", missing" if not many else ""),
+                f"tabulate {src} {new}" + (", missing" if not many(src) else ""),
             ]
-            continue
-        codes = [_txt(c) for c in it.get("missing") or []]
-        if codes:
-            new = it.get("newName") or f"{src}_r"
-            if not NAME_OK.match(new):
-                raise StataError(f"{new} is not a valid Stata name")
-            cmds.append(f"recode {src} ({' '.join(codes)}=.), gen({new})")
-            lset = (ds.settings.get("label_names") or {}).get(src)
-            if lset:
-                cmds.append(f"label values {new} {lset}")
-            cmds.append(f'label variable {new} "{label}"')
-            cmds.append(f"summarize {src} {new}" if many else f"tabulate {src} {new}, missing")
+        elif kind == "recode":
+            groups = [g for g in it.get("groups") or [] if g.get("values")]
+            if not groups:
+                raise StataError(f"{it['name']}: put at least one value into a new category")
+            seen: set[str] = set()
+            for g in groups:
+                for v in g["values"]:
+                    if _txt(v) in seen:
+                        raise StataError(f"{it['name']}: value {_txt(v)} is in two new categories")
+                    seen.add(_txt(v))
+            _check_name(new, ds, made)
+            rest = " (else=.)" if it.get("rest", "missing") == "missing" else ""
+            cmds += [f"recode {src} {_rules_from_groups(groups)}{rest}, gen({new})", f'label variable {new} "{label}"', f"tabulate {src} {new}, missing"]
+        elif kind == "reverse":
+            x = ds.df[src].dropna() if src in ds.df.columns else None
+            if x is None or not len(x) or not np.all(np.mod(x, 1) == 0) or x.nunique() > 15:
+                raise StataError(f"{it['name']}: reversing works on a scale of whole numbers (at most 15 points)")
+            lo, hi = int(x.min()), int(x.max())
+            labels = ds.value_labels.get(src) or {}
+            rules = " ".join(f"({v}={lo + hi - v}" + (f' "{_q(labels[v])}"' if v in labels else "") + ")" for v in range(lo, hi + 1))
+            _check_name(new, ds, made)
+            cmds += [f"recode {src} {rules}, gen({new})", f'label variable {new} "{label or _q(ds.label(src) or src) + " (reversed)"}"', f"tabulate {src} {new}, missing"]
+        elif kind == "index":
+            parts = it.get("items") or []
+            if len(parts) < 2:
+                raise StataError("an additive index needs at least two items")
+            _check_name(new, ds, made)
+            names = []
+            for p in parts:
+                src = src_of(p["name"])
+                if p.get("reverse"):
+                    x = ds.df[src].dropna() if src in ds.df.columns else None
+                    if x is None or not len(x) or not np.all(np.mod(x, 1) == 0) or x.nunique() > 15:
+                        raise StataError(f"{p['name']}: only whole-number items (at most 15 points) can be reversed here")
+                    lo, hi = int(x.min()), int(x.max())
+                    rn = f"{p['name'][:29]}_rv"
+                    _check_name(rn, ds, made)
+                    cmds.append(f"recode {src} " + " ".join(f"({v}={lo + hi - v})" for v in range(lo, hi + 1)) + f", gen({rn})")
+                    names.append(rn)
+                else:
+                    names.append(src)
+            ranges = [(float(ds.df[n].min()), float(ds.df[n].max())) for n in names if n in ds.df.columns]
+            cmds.append(f"alpha {' '.join(names)}")
+            cmds += [f"generate {new} = {' + '.join(names)}", f'label variable {new} "{label or "Additive index"}"']
+            span = sum(hi - lo for lo, hi in ranges) if ranges else 99
+            cmds.append(f"tabulate {new}" if span <= 11 else f"summarize {new}, detail")
+            if len(set(ranges)) > 1 and warnings is not None:
+                warnings.append(f"{new}: the items have different ranges, so some count more than others in the index. The course recodes every item to the same range (often 0/1) first.")
+        elif kind == "log":
+            x = ds.df[src].dropna() if src in ds.df.columns else None
+            _check_name(new, ds, made)
+            shift = 0.0
+            if x is not None and len(x) and float(x.min()) <= 0:
+                shift = 1 - float(x.min())
+            expr = f"ln({src})" if shift == 0 else f"ln({src} + {_txt(shift)})"
+            cmds += [f"generate {new} = {expr}", f'label variable {new} "{label or "Log of " + _q(ds.label(src) or src)}"', f"summarize {src} {new}, detail"]
+        elif kind == "rescale":
+            op = it.get("op", "/")
+            f = float(it.get("factor") or 0)
+            if op not in ("/", "*") or f == 0:
+                raise StataError(f"{it['name']}: give a non-zero number to multiply or divide by")
+            _check_name(new, ds, made)
+            cmds += [f"generate {new} = {src}{op}{_txt(f)}", f'label variable {new} "{label}"', f"summarize {src} {new}"]
+        elif kind == "compute":
+            expr = str(it.get("expression") or "")
+            _check_expr(expr, ds, made)
+            _check_name(new, ds, made)
+            cmds += [f"generate {new} = {expr}", f'label variable {new} "{label or _q(expr)}"', f"summarize {new}, detail"]
+        elif kind == "construct":
+            rules = [r for r in it.get("rules") or [] if str(r.get("condition", "")).strip()]
+            if len(rules) < 2:
+                raise StataError("a constructed variable needs at least two categories, each with a condition")
+            _check_name(new, ds, made)
+            cmds.append(f"generate {new} =.")
+            for r in rules:
+                _check_expr(str(r["condition"]), ds, made)
+                cmds.append(f"replace {new} = {_txt(r['value'])} if {r['condition']}")
+            cmds.append(f"label define {new}_lbl " + " ".join(f'{_txt(r["value"])} "{_q(r.get("label") or _txt(r["value"]))}"' for r in rules))
+            cmds += [f"label values {new} {new}_lbl", f'label variable {new} "{label}"', f"tabulate {new}, missing"]
+        else:
+            raise StataError(f"unknown preparation: {kind}")
     return cmds
+
+
+def _kind(it: dict) -> str:
+    if it.get("kind"):
+        return it["kind"]
+    return "dummy" if it.get("dummy") else "missing"
 
 
 # ───────────────────────── terms and models ─────────────────────────
@@ -192,11 +341,13 @@ def term(v: dict, in_interaction: bool = False) -> str:
     return f"c.{v['name']}" if in_interaction else v["name"]
 
 
-def rhs(spec: dict, interaction: bool) -> str:
+def rhs(spec: dict, interaction: bool, final: bool = False) -> str:
     """The right-hand side. The interaction pair keeps its c./i. prefixes in every model, as the course
-    wrote them (c.generation i.hispanic, then c.generation##i.hispanic)."""
+    wrote them (c.generation i.hispanic, then c.generation##i.hispanic). In the final model a squared term
+    the user chose after the RESET test enters as c.x##c.x."""
     it = spec.get("interaction")
     pair = (it["x"], it["z"]) if it else ()
+    squares = set((spec.get("remedies") or {}).get("squares") or []) if final else set()
     parts = []
     if it and interaction:
         parts.append(f"{term(_var(spec, it['x']), True)}##{term(_var(spec, it['z']), True)}")
@@ -205,8 +356,24 @@ def rhs(spec: dict, interaction: bool) -> str:
             if not interaction:
                 parts.append(term(v, True))
             continue
+        if v["name"] in squares and not is_categorical(v) and v["level"] != "binary":
+            parts.append(f"c.{v['name']}##c.{v['name']}")
+            continue
         parts.append(term(v))
     return " ".join(parts)
+
+
+def final_dv(spec: dict) -> str:
+    """The outcome of the final model: its log when the user chose that remedy."""
+    return log_name(spec["dv"]) if (spec.get("remedies") or {}).get("logDv") else spec["dv"]
+
+
+def log_name(dv: str) -> str:
+    return f"ln_{dv[:29]}"
+
+
+def dv_is_log(spec: dict) -> bool:
+    return bool((spec.get("remedies") or {}).get("logDv") or spec.get("dvLog"))
 
 
 def weight_txt(spec: dict, for_regress: bool) -> str:
@@ -224,16 +391,16 @@ def cond(spec: dict, extra: str = "") -> str:
     return (" if " + " & ".join(f"({p})" if ("|" in p and len(parts) > 1) else p for p in parts)) if parts else ""
 
 
-def model_cmd(spec: dict, which: str, quietly: bool = False, final: bool = False) -> str:
-    """bivariate | main | interaction | final"""
-    dv = spec["dv"]
+def model_cmd(spec: dict, which: str, quietly: bool = False, final: bool = False, all_cases: bool = False) -> str:
+    """bivariate | main | interaction | final (with the remedies; all_cases ignores the Cook's D exclusion)"""
+    dv = final_dv(spec) if final else spec["dv"]
     if which == "bivariate":
         focal = [v for v in spec["vars"] if v.get("role") == "focal"] or spec["vars"][:1]
         body = f"{dv} {term(focal[0])}"
     else:
-        body = f"{dv} {rhs(spec, interaction=which in ('interaction', 'final') and bool(spec.get('interaction')))}"
-    extra = "cooksd<=1" if final and (spec.get("remedies") or {}).get("dropInfluential") else ""
-    w = weight_txt(spec, True) if which != "diagnostic" else ""
+        body = f"{dv} {rhs(spec, interaction=which in ('interaction', 'final') and bool(spec.get('interaction')), final=final)}"
+    extra = "cooksd<=1" if final and not all_cases and (spec.get("remedies") or {}).get("dropInfluential") else ""
+    w = weight_txt(spec, True)
     robust = ", robust" if final and (spec.get("remedies") or {}).get("robust") and "[pw=" not in w else ""
     return f"{'quietly ' if quietly else ''}regress {body}{cond(spec, extra)}{w}{robust}"
 
@@ -241,6 +408,24 @@ def model_cmd(spec: dict, which: str, quietly: bool = False, final: bool = False
 def diag_cmd(spec: dict) -> str:
     """The main-effects model the diagnostics run on: no ##, no weights (Phase G)."""
     return f"quietly regress {spec['dv']} {rhs(spec, interaction=False)}{cond(spec)}"
+
+
+def final_commands(ds: Dataset, spec: dict) -> list[str]:
+    """Phase H: the remedies' data steps (the log of the outcome), the final model, and any joint test."""
+    rem = spec.get("remedies") or {}
+    cmds: list[str] = []
+    if rem.get("logDv"):
+        dv = spec["dv"]
+        x = ds.df[dv].dropna() if dv in ds.df.columns else pd.Series(dtype=float)
+        if len(x) and float(x.min()) <= 0:
+            raise StataError(f"{dv} has zero or negative values, so its log is not defined for every case; transform it in stage C instead (the analyst shifts it there)")
+        name = log_name(dv)
+        cmds += _drop(ds, name) + [f"generate {name} = ln({dv})", f'label variable {name} "Log of {_q(_label(spec, dv, ds))}"']
+    cmds.append(model_cmd(spec, "final", final=True))
+    jt = [n for n in rem.get("jointTest") or [] if any(v["name"] == n for v in spec["vars"])]
+    if len(jt) >= 2:
+        cmds.append("testparm " + " ".join(term(_var(spec, n)) if is_categorical(_var(spec, n)) else n for n in jt))
+    return cmds
 
 
 # ───────────────────────── running ─────────────────────────
@@ -261,6 +446,29 @@ def _by(res: list[dict], prefix: str) -> dict | None:
     return None
 
 
+def course(spec: dict) -> bool:
+    return spec.get("mode") == "course"
+
+
+def A(spec: dict) -> str:
+    """The analytic-sample condition for descriptions and tests. General mode marks the model's own cases once
+    (generate analytic = e(sample)); course mode uses only taught syntax: the sample condition itself."""
+    return cond(spec) if course(spec) else " if analytic==1"
+
+
+def sample_mask(ds: Dataset, spec: dict) -> pd.Series:
+    from .expr import condition
+
+    if not course(spec) and "analytic" in ds.df.columns:
+        return ds.df["analytic"] == 1
+    return condition(spec.get("sampleIf") or None, ds.df)
+
+
+def _drop(ds: Dataset, name: str) -> list[str]:
+    """Re-running a stage: drop the variable it made last time (only when it exists, so no capture is needed)."""
+    return [f"drop {name}"] if name in ds.df.columns else []
+
+
 def analytic_vars(spec: dict) -> list[str]:
     return [spec["dv"]] + [v["name"] for v in spec["vars"]]
 
@@ -279,43 +487,58 @@ def _corr_note(spec: dict, ds: Dataset | None = None) -> str:
 # ───────────────────────── D. describe ─────────────────────────
 
 
-def describe_commands(spec: dict) -> list[str]:
-    """Phase D on the analytic sample: the cases that enter the model (listwise), marked once."""
+def describe_commands(ds: Dataset, spec: dict) -> list[str]:
+    """Phase D on the analytic sample, with the statistics and graph each level of measurement calls for:
+    summarize, detail and a histogram for interval variables; tabulate and a bar chart for categories."""
     cont = [v["name"] for v in spec["vars"] if not is_categorical(v) and v["level"] != "binary"]
     cats = [v["name"] for v in spec["vars"] if is_categorical(v) or v["level"] == "binary"]
     w = weight_txt(spec, False)
-    cmds = [f"quietly regress {spec['dv']} {rhs(spec, interaction=False)}{cond(spec)}", "capture drop analytic", "generate analytic = e(sample)"]
-    cmds.append(f"summarize {' '.join([spec['dv']] + cont)} if analytic==1, detail")
+    a = A(spec)
+    cmds: list[str] = []
+    if not course(spec):
+        cmds += [f"quietly regress {spec['dv']} {rhs(spec, interaction=False)}{cond(spec)}"] + _drop(ds, "analytic") + ["generate analytic = e(sample)"]
+    cmds.append(f"summarize {' '.join([spec['dv']] + cont)}{a}, detail")
     for c in cats:
-        cmds.append(f"tabulate {c} if analytic==1{w}")
-    cmds.append(f"histogram {spec['dv']} if analytic==1, normal")
+        cmds.append(f"tabulate {c}{a}{w}")
+    cmds.append(f"histogram {spec['dv']}{a}, normal")
+    for c in cont:
+        cmds.append(f"histogram {c}{a}, percent")
+    for c in cats:
+        cmds.append(f"graph bar{a}, over({c})")
     return cmds
 
 
 def table1(ds: Dataset, spec: dict) -> dict:
     """Table 1 (APA): Variable · N · Mean · SD · Median · Frequency (%) on the analytic sample."""
-    df = ds.df[ds.df["analytic"] == 1] if "analytic" in ds.df.columns else ds.df.dropna(subset=analytic_vars(spec))
+    mask = sample_mask(ds, spec)
+    df = ds.df[mask]
     rows, groups = [], []
     order = [{"name": spec["dv"], "level": "interval"}] + spec["vars"]
     for v in order:
         name = v["name"]
-        s = df[name].astype(float)
+        s = df[name].astype(float).dropna()
         if is_categorical(v) or v["level"] == "binary":
             groups.append(len(rows))
-            rows.append([_label(spec, name, ds), "", "", "", "", ""])
+            rows.append([_label(spec, name, ds), f"{len(s):,}" if course(spec) else "", "", "", "", ""])
             counts = s.value_counts().sort_index()
             for val, n in counts.items():
                 rows.append([f"    {ds.value_label(name, val)}", "", "", "", "", f"{int(n):,} ({100 * n / len(s):.1f})"])
         else:
             rows.append([_label(spec, name, ds), f"{len(s):,}", f"{s.mean():.2f}", f"{s.std(ddof=1):.2f}", f"{s.median():.2f}", ""])
-    n = len(df)
-    return {
-        "title": "Table 1. Descriptive Statistics",
-        "columns": ["Variable", "N", "M", "SD", "Mdn", "Frequency (%)"],
-        "rows": rows,
-        "note": f"Note. Analytic sample, N = {n:,} (cases with valid values on every model variable{', ' + spec['sampleIf'] if spec.get('sampleIf') else ''}). Unweighted.",
-        "groups": groups,
-    }
+    if course(spec):
+        note = f"Note. {'Cases where ' + spec['sampleIf'] if spec.get('sampleIf') else 'All cases'}; N differs by variable (missing values). The regression uses only cases with valid values on every model variable."
+    else:
+        note = f"Note. Analytic sample, N = {len(df):,} (cases with valid values on every model variable{', ' + spec['sampleIf'] if spec.get('sampleIf') else ''}). Unweighted."
+    return {"title": "Table 1. Descriptive Statistics", "columns": ["Variable", "N", "M", "SD", "Mdn", "Frequency (%)"], "rows": rows, "note": note, "groups": groups}
+
+
+def skew_check(ds: Dataset, spec: dict) -> dict:
+    """The outcome's shape, for the log remedy: right-skewed and all positive."""
+    x = ds.df.loc[sample_mask(ds, spec), spec["dv"]].astype(float).dropna()
+    if len(x) < 3:
+        return {}
+    sk = float(st.skew(x, bias=True))
+    return {"skewness": sk, "min": float(x.min()), "rightSkewed": sk > 1, "positive": float(x.min()) > 0}
 
 
 # ───────────────────────── E. bivariate screening ─────────────────────────
@@ -327,7 +550,7 @@ def screen_test(dv_level: str, v: dict, k_groups: int) -> dict:
     if lvl == "binary" or k_groups == 2:
         return {"test": "ttest", "why": f"{v['name']} has two groups and the outcome is interval, so a two-sample t-test compares the two means."}
     if is_categorical(v) or lvl in ("nominal", "ordinal"):
-        return {"test": "anova", "why": f"{v['name']} has {k_groups} groups and the outcome is interval, so a one-way ANOVA tests whether the group means differ."}
+        return {"test": "anova", "why": f"{v['name']} has {k_groups} groups and the outcome is interval, so a one-way ANOVA tests whether the group means differ" + (" (it is entered as continuous in the regression)." if lvl == "ordinal" and not is_categorical(v) else ".")}
     return {"test": "pwcorr", "why": f"{v['name']} and the outcome are both interval, so Pearson's r measures their linear relationship."}
 
 
@@ -335,19 +558,23 @@ def screen_commands(ds: Dataset, spec: dict) -> list[tuple[dict, str, dict]]:
     out = []
     dv = spec["dv"]
     w = weight_txt(spec, False)
+    a = A(spec)
+    mask = sample_mask(ds, spec)
     for v in spec["vars"]:
-        k = int(ds.df.loc[ds.df.get("analytic", pd.Series(1, index=ds.df.index)) == 1, v["name"]].nunique())
+        k = int(ds.df.loc[mask, v["name"]].nunique())
         t = screen_test("interval", v, k)
         if v.get("test") in ("ttest", "anova", "pwcorr"):
             t = {**t, "test": v["test"], "why": t["why"] if v["test"] == t["test"] else f"You chose {v['test']} for {v['name']}."}
         if t["test"] == "ttest":
-            c = f"ttest {dv} if analytic==1, by({v['name']})"
+            c = f"ttest {dv}{a}, by({v['name']})"
         elif t["test"] == "anova":
-            c = f"anova {dv} {v['name']} if analytic==1"
+            c = f"anova {dv} {v['name']}{a}"
         else:
-            c = f"pwcorr {dv} {v['name']} if analytic==1, sig obs"
-        mean_tab = f"tabulate {v['name']} if analytic==1{w}, summarize({dv})" if t["test"] != "pwcorr" else None
-        out.append((v, c, {**t, "meanTable": mean_tab}))
+            c = f"pwcorr {dv} {v['name']}{a}, sig obs"
+        mean_tab = f"tabulate {v['name']}{a}{w}, summarize({dv})" if t["test"] != "pwcorr" else None
+        inner = a.replace(" if ", " if ", 1)
+        graph = f"graph box {dv}{a}, over({v['name']})" if t["test"] != "pwcorr" else f"twoway (scatter {dv} {v['name']}{inner}) (lfit {dv} {v['name']}{inner})"
+        out.append((v, c, {**t, "meanTable": mean_tab, "graph": graph}))
     return out
 
 
@@ -389,18 +616,72 @@ def screen_results(ds: Dataset, spec: dict, plan: list[tuple[dict, str, dict]], 
 # ───────────────────────── F. models ─────────────────────────
 
 
+def control_terms(spec: dict) -> list[str]:
+    it = spec.get("interaction") or {}
+    return [term(v) for v in spec["vars"] if v.get("role") != "focal" and v["name"] not in (it.get("x"), it.get("z"))]
+
+
 def models_commands(spec: dict) -> list[str]:
+    """Phase F: the correlation matrix, then the models in steps; on request, standardized coefficients and a
+    formal nested F test of the controls (the course describes the R² change; the F test only when asked)."""
     ivs = corr_ivs(spec)
-    cmds = [f"pwcorr {spec['dv']} {' '.join(ivs)} if analytic==1, sig", model_cmd(spec, "bivariate"), model_cmd(spec, "main")]
+    opts = spec.get("options") or {}
+    cmds = [f"pwcorr {spec['dv']} {' '.join(ivs)}{A(spec)}, sig", model_cmd(spec, "bivariate"), model_cmd(spec, "main")]
+    if opts.get("nestedF") and control_terms(spec):
+        cmds.append("testparm " + " ".join(control_terms(spec)))
+    if opts.get("beta") and not spec.get("weight"):
+        cmds.append(model_cmd(spec, "main") + (" beta" if "," in model_cmd(spec, "main") else ", beta"))
     if spec.get("interaction"):
         cmds.append(model_cmd(spec, "interaction"))
     return cmds
 
 
+def models_payload(ds: Dataset, spec: dict, cmds: list[str], res: list[dict]) -> dict:
+    t2 = table2(ds, spec)
+    fits = [(c, n) for c, n in [(model_cmd(spec, "bivariate"), "Bivariate"), (model_cmd(spec, "main"), "Main effects")] + ([(model_cmd(spec, "interaction"), "Interaction")] if spec.get("interaction") else [])]
+    models = []
+    for c, n in fits:
+        m = model_summary(ds, spec, c, n)
+        m.pop("result", None)
+        models.append(m)
+    t3 = table3(models, "Table S2. OLS Regression Models Predicting " + _label(spec, spec["dv"], ds), robust=False)
+    r2 = [m["r2"] for m in models]
+    steps = [f"The focal predictor alone explains {100 * r2[0]:.1f}% of the variance (R² = {_r3(r2[0])})", f"adding the other predictors raises R² to {_r3(r2[1])}"]
+    if len(r2) > 2:
+        steps.append(f"adding the interaction {'raises' if r2[2] > r2[1] else 'leaves'} it {'to ' + _r3(r2[2]) if r2[2] > r2[1] else 'at ' + _r3(r2[1])}")
+    sentences = ["; ".join(steps) + "."]
+    f0 = next((c for c in models[0]["coefs"]), None)
+    f1 = next((c for c in models[1]["coefs"] if f0 and c["stata"].split(".")[-1] == f0["stata"].split(".")[-1]), None)
+    if f0 and f1:
+        alpha = float(spec.get("alpha", 0.05))
+        change = (f1["b"] - f0["b"]) / f0["b"] if f0["b"] else 0
+        if f0["p"] <= alpha and f1["p"] > alpha:
+            sentences.append(f"{f0['label']} is significant on its own (b = {_f2(f0['b'])}, p {_pfull(f0['p'])}) but not once the other predictors are controlled (b = {_f2(f1['b'])}, p {_pfull(f1['p'])}): the bivariate relationship was at least partly spurious.")
+        elif f0["p"] <= alpha and f1["p"] <= alpha:
+            sentences.append(f"{f0['label']} stays significant with the controls (b changes from {_f2(f0['b'])} to {_f2(f1['b'])}, {abs(100 * change):.0f}% {'smaller' if abs(f1['b']) < abs(f0['b']) else 'larger'}).")
+        elif f0["p"] > alpha and f1["p"] <= alpha:
+            sentences.append(f"{f0['label']} is not significant on its own (p {_pfull(f0['p'])}) but is once the other predictors are controlled (b = {_f2(f1['b'])}, p {_pfull(f1['p'])}): another variable was masking it.")
+    out = {"table2": t2, "table2Png": table_png(t2, 9 if len(spec["vars"]) > 5 else 7.5), "models": models, "comparison": t3, "comparisonPng": table_png(t3), "sentences": sentences}
+    nested = _by(res, "testparm")
+    if nested:
+        sm = nested["summary"]
+        out["nested"] = sm
+        sentences.append(f"The controls as a block improve the model: F({_int(sm['df1'])}, {_int(sm['df2'])}) = {_f2(sm['F'])}, p {_pfull(sm['p'])}." if sm["p"] <= float(spec.get("alpha", 0.05)) else f"The controls as a block do not significantly improve the model: F({_int(sm['df1'])}, {_int(sm['df2'])}) = {_f2(sm['F'])}, p {_pfull(sm['p'])}.")
+    beta = next((r for r in res if r["command"].endswith("beta")), None)
+    if beta and (beta.get("summary") or {}).get("betas"):
+        e_terms = [c for c in models[1]["coefs"]]
+        rows = [[c["label"], _f3(b)] for c, b in zip(e_terms, beta["summary"]["betas"])]
+        rows.sort(key=lambda r: -abs(float(r[1].replace("−", "-"))))
+        tb = {"title": "Table S3. Standardized Coefficients (Main-Effects Model)", "columns": ["Variable", "Beta"], "rows": rows, "note": "Note. Standardized coefficients compare the relative strength of predictors measured in different units; ordered from strongest to weakest.", "groups": []}
+        out["betaTable"] = tb
+        sentences.append(f"Measured by standardized coefficients, the strongest predictor is {rows[0][0].lower()} (beta = {rows[0][1]}).")
+    return out
+
+
 def table2(ds: Dataset, spec: dict) -> dict:
     """Table 2: lower-triangle correlations of the DV and all IVs with stars (analytic sample)."""
     names = [spec["dv"]] + corr_ivs(spec)
-    df = ds.df[ds.df["analytic"] == 1][names].astype(float) if "analytic" in ds.df.columns else ds.df[names].dropna().astype(float)
+    df = ds.df.loc[sample_mask(ds, spec), names].astype(float)
     rows = []
     for i, a in enumerate(names):
         row = [f"{i + 1}. {_label(spec, a, ds)}"]
@@ -488,16 +769,17 @@ def model_summary(ds: Dataset, spec: dict, cmd: str, name: str) -> dict:
 # ───────────────────────── G. diagnostics ─────────────────────────
 
 
-def diagnose_commands(spec: dict) -> list[str]:
+def diagnose_commands(ds: Dataset, spec: dict) -> list[str]:
+    """Phase G, the course's order: each check starts with quietly regress of the main-effects model."""
     ivs = corr_ivs(spec)
     q = diag_cmd(spec)
-    cmds = ([f"pwcorr {' '.join(ivs)} if analytic==1, sig"] if len(ivs) >= 2 else []) + [
+    cmds = ([f"pwcorr {' '.join(ivs)}{A(spec)}, sig"] if len(ivs) >= 2 else []) + [
         q, "vif",
-        q, "avplots", "capture drop cooksd", "predict cooksd, cooksd", "summarize cooksd", "list cooksd if cooksd>1 & cooksd<.",
+        q, "avplots", *_drop(ds, "cooksd"), "predict cooksd, cooksd", "summarize cooksd", "list cooksd if cooksd>1 & cooksd<.",
         q, "rvfplot, yline(0)", "hettest",
-        q, "capture drop residuals", "predict residuals, r", "histogram residuals, normal", "pnorm residuals", "sktest residuals",
+        q, *_drop(ds, "residuals"), "predict residuals, r", "histogram residuals, normal", "pnorm residuals", "sktest residuals",
     ]
-    if spec.get("mode") != "course":
+    if not course(spec):
         cmds += [q, "estat ovtest"]
     return cmds
 
@@ -507,7 +789,7 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
     alpha = float(spec.get("alpha", 0.05))
     vif_cut = float(spec.get("vifCut", 10))
     ivs = corr_ivs(spec)
-    sub = ds.df[ds.df["analytic"] == 1][ivs].astype(float)
+    sub = ds.df.loc[sample_mask(ds, spec), ivs].astype(float)
     pairs = []
     for i, a in enumerate(ivs):
         for b in ivs[i + 1 :]:
@@ -579,7 +861,17 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
             "remedies": ["Add a squared term (c.x##c.x) for a variable whose relationship looks curved, if theory supports it"] if ov.get("p") is not None and ov["p"] < alpha else [],
             "optional": True,
         })
-    return {"checks": checks, "model": diag_cmd(spec).replace("quietly ", ""), "suggested": {"robust": checks[2]["problem"], "dropInfluential": checks[1]["problem"]}}
+    shape = skew_check(ds, spec)
+    small = (sk.get("n") or 0) < 200
+    can_log = bool(shape.get("positive")) and not spec.get("dvLog")
+    options = {
+        "logDv": can_log and (shape.get("rightSkewed") or (checks[3]["problem"] and small)),
+        "alpha01": checks[3]["problem"] and small,
+        "squares": [v["name"] for v in spec["vars"] if not is_categorical(v) and v["level"] != "binary" and v["name"] not in ((spec.get("interaction") or {}).get("x"), (spec.get("interaction") or {}).get("z"))] if ov and ov.get("p") is not None and ov["p"] < alpha else [],
+        "jointTest": [top[1], top[2]] if multi_bad and top[1] else [],
+    }
+    suggested = {"robust": checks[2]["problem"], "dropInfluential": checks[1]["problem"], "logDv": bool(options["logDv"] and checks[3]["problem"] and small), "alpha01": False, "squares": [], "jointTest": options["jointTest"]}
+    return {"checks": checks, "model": diag_cmd(spec).replace("quietly ", ""), "suggested": suggested, "options": options, "shape": shape}
 
 
 def diagnostics_paragraph(diag: dict, remedies: dict) -> str:
@@ -603,10 +895,21 @@ def diagnostics_paragraph(diag: dict, remedies: dict) -> str:
         + (", so robust standard errors were used." if het["problem"] and remedies.get("robust") else (", but robust standard errors were not used." if het["problem"] else "."))
     )
     k = nor["numbers"]
+    extra = []
+    if remedies.get("logDv"):
+        extra.append("the outcome was log-transformed to reduce its right skew")
+    if remedies.get("alpha01"):
+        extra.append("a stricter significance level (α = .01) was used")
+    if remedies.get("squares"):
+        extra.append("a squared term was added for " + ", ".join(remedies["squares"]) + " after the RESET test suggested a curved relationship")
+    if remedies.get("jointTest"):
+        extra.append("the correlated predictors were also tested jointly")
     s.append(
         f"The skewness–kurtosis test {'rejected' if nor['problem'] else 'did not reject'} normality of the residuals (χ² = {_f2(k['chi2'])}, p {_pfull(k['p'])})"
-        + ((f"; given N = {k['n']:,}, this does not threaten the estimates." if (k.get("n") or 0) >= 200 else "; with a small sample, this was taken into account when reading the p-values.") if nor["problem"] else ".")
+        + ((f"; given N = {k['n']:,}, this does not threaten the estimates." if (k.get("n") or 0) >= 200 else "; with a small sample, this was taken into account.") if nor["problem"] else ".")
     )
+    if extra:
+        s.append("In the final model, " + "; ".join(extra) + ".")
     return " ".join(s)
 
 
@@ -629,12 +932,19 @@ def _group_names(ds: Dataset, spec: dict, var: str) -> tuple[str, str]:
 
 def interpret(ds: Dataset, spec: dict, m: dict) -> dict:
     """The course's interpretation templates, filled with the final model's numbers; non-significant terms are
-    named and not interpreted; every dummy names its reference group."""
-    alpha = float(spec.get("alpha", 0.05))
+    named and not interpreted; every dummy names its reference group. With a logged outcome, effects are read as
+    percentage changes, labelled as a calculation from b."""
+    alpha = final_alpha(spec)
     dv = _label(spec, spec["dv"], ds)
     dvl = dv[0].lower() + dv[1:] if not dv[:2].isupper() else dv
+    logged = dv_is_log(spec)
     it = spec.get("interaction")
-    fit_ = f"The model is {'significant' if m['p_F'] <= alpha else 'not significant'}, F({_int(m['df'][0])}, {_int(m['df'][1])}) = {_f2(m['F'])}, p {_pfull(m['p_F'])}, and explains {100 * m['r2']:.1f}% of the variance in {dvl} (R² = {_r3(m['r2'])}, N = {m['n']:,})."
+    fit_ = f"The model is {'significant' if m['p_F'] <= alpha else 'not significant'}, F({_int(m['df'][0])}, {_int(m['df'][1])}) = {_f2(m['F'])}, p {_pfull(m['p_F'])}, and explains {100 * m['r2']:.1f}% of the variance in {'the log of ' if logged else ''}{dvl} (R² = {_r3(m['r2'])}, N = {m['n']:,})."
+
+    def pct(b: float) -> str:
+        return f"about {abs(100 * (math.exp(b) - 1)):.1f}% {'higher' if b > 0 else 'lower'}"
+
+    calc = " (100 × (e^b − 1), a calculation from b)"
     out: list[dict] = []
     coefs = m["coefs"]
     focal = {v["name"] for v in spec["vars"] if v.get("role") == "focal"}
@@ -648,6 +958,10 @@ def interpret(ds: Dataset, spec: dict, m: dict) -> dict:
         vs = var_of(c["stata"])
         b, p = c["b"], c["p"]
         stat = f"(b = {_f2(b)}, p {_pfull(p)})"
+        if len(vs) == 2 and vs[0] == vs[1]:  # squared term
+            base_b = next((k["b"] for k in coefs if k["stata"] in (vs[0], f"c.{vs[0]}")), None)
+            turn = f" The curve turns at {_label(spec, vs[0], ds).lower()} = −b({vs[0]}) / (2 × b({vs[0]}²)) = {_f2(-base_b / (2 * b))} (a calculation from the coefficients)." if base_b is not None and b else ""
+            return f"The relationship between {_label(spec, vs[0], ds).lower()} and {dvl} is curved: the squared term is significant {stat}, so the effect of {_label(spec, vs[0], ds).lower()} {'grows' if (b > 0) == ((base_b or 0) > 0) else 'weakens and then reverses'} as it rises.{turn}"
         if len(vs) == 2:  # interaction
             x, z = (it["x"], it["z"]) if it else (vs[0], vs[1])
             vx, vz = _var(spec, x), _var(spec, z)
@@ -658,6 +972,8 @@ def interpret(ds: Dataset, spec: dict, m: dict) -> dict:
                     return f"The combination of {_label(spec, x, ds).lower()} and {g1} adds {_f2(b)} units to {dvl} beyond the two separate effects {stat}."
                 base_b = next((k["b"] for k in coefs if k["stata"] in (x, f"c.{x}")), None)
                 slope = f" The slope of {_label(spec, x, ds).lower()} for the “{g1}” group is b({_label(spec, x, ds).lower()}) + b(interaction) = {_f2(base_b)} + ({_f2(b)}) = {_f2(base_b + b)} (a calculation from the model's coefficients)." if base_b is not None else ""
+                if logged:
+                    return f"The effect of {_label(spec, x, ds).lower()} on {dvl} differs by group: its slope is {_f2(b)} log units {'lower' if b < 0 else 'higher'} for the “{g1}” group than for the “{g0}” group (the reference group) {stat}, so each one-unit increase in {_label(spec, x, ds).lower()} changes {dvl} by {pct(b)} more for “{g1}”{calc}.{slope}"
                 return f"The effect of {_label(spec, x, ds).lower()} on {dvl} differs by group: for each one-unit increase in {_label(spec, x, ds).lower()}, {dvl} {'falls' if b < 0 else 'rises'} {abs(b):.2f} units more for the “{g1}” group than for the “{g0}” group (the reference group) {stat}.{slope}"
             return f"Each one-unit increase in {_label(spec, z, ds).lower()} changes the effect of {_label(spec, x, ds).lower()} on {dvl} by {_f2(b)} units {stat}."
         v = vs[0]
@@ -672,7 +988,18 @@ def interpret(ds: Dataset, spec: dict, m: dict) -> dict:
                 caveat = f" In this interaction model this is the effect for the “{ref}” group only, not an overall effect."
             else:
                 lo, hi = float(ds.df[other].min()), float(ds.df[other].max())
-                caveat = f" In this interaction model this is the gap when {_label(spec, other, ds).lower()} is 0" + (f", a value outside the data (which run from {_txt(lo)} to {_txt(hi)}), so it is not a meaningful comparison on its own." if not lo <= 0 <= hi else ".")
+                caveat = f" In this interaction model this is the effect when {_label(spec, other, ds).lower()} is 0" + (f", a value outside the data (which run from {_txt(lo)} to {_txt(hi)}), so it is not a meaningful comparison on its own." if not lo <= 0 <= hi else ".")
+        if any(var_of(k["stata"]) == [v, v] for k in coefs):
+            caveat += f" With the squared term in the model, this is the slope at {_label(spec, v, ds).lower()} = 0; read it together with the squared term."
+        if logged and spec_v["level"] == "binary":
+            g1, g0 = _group_names(ds, spec, v)
+            return f"Respondents in the “{g1}” group score {pct(b)} on {dvl} than those in the “{g0}” group (the reference group){calc}, holding the other variables constant {stat}.{caveat}"
+        if logged and is_categorical(spec_v):
+            lv = float(re.match(r"^(\d+(?:\.\d+)?)", c["stata"]).group(1))
+            base = spec_v.get("base") if spec_v.get("base") is not None else sorted(ds.df[v].dropna().unique())[0]
+            return f"Compared with {ds.value_label(v, base)} (the base category), {ds.value_label(v, lv)} scores {pct(b)} on {dvl}{calc}, holding the other variables constant {stat}.{caveat}"
+        if logged:
+            return f"For every one-unit increase in {_label(spec, v, ds).lower()}, {dvl} is {pct(b)}{calc}, holding the other variables constant {stat}.{caveat}"
         if spec_v["level"] == "binary":
             g1, g0 = _group_names(ds, spec, v)
             return f"Respondents in the “{g1}” group score {abs(b):.2f} units {'higher' if b > 0 else 'lower'} on {dvl} than those in the “{g0}” group (the reference group), holding the other variables constant {stat}.{caveat}"
@@ -689,9 +1016,13 @@ def interpret(ds: Dataset, spec: dict, m: dict) -> dict:
     return {"fit": fit_, "terms": out}
 
 
+def final_alpha(spec: dict) -> float:
+    return 0.01 if (spec.get("remedies") or {}).get("alpha01") else float(spec.get("alpha", 0.05))
+
+
 def lay_summary(ds: Dataset, spec: dict, m: dict) -> str:
     """Two or three plain sentences, no statistics jargon (Lab 3 Q8d), from the significant focal results only."""
-    alpha = float(spec.get("alpha", 0.05))
+    alpha = final_alpha(spec)
     dv = _label(spec, spec["dv"], ds)
     dvl = dv[0].lower() + dv[1:] if not dv[:2].isupper() else dv
     it = spec.get("interaction")
@@ -708,6 +1039,8 @@ def lay_summary(ds: Dataset, spec: dict, m: dict) -> str:
                 g1, g0 = _group_names(ds, spec, z)
                 sent.insert(0, f"The link between {_label(spec, x, ds).lower()} and {dvl} is not the same for everyone: as {_label(spec, x, ds).lower()} goes up, {dvl} {'drops' if c['b'] < 0 else 'climbs'} faster among {g1} respondents than among {g0} respondents.")
             continue
+        if len(parts) == 2:
+            continue
         var = re.sub(r"^(?:\d+(?:\.\d+)?[bo]?|c|i)\.", "", parts[0])
         if var not in {v["name"] for v in focal} or (it and var in (it["x"], it["z"])):
             continue
@@ -721,6 +1054,76 @@ def lay_summary(ds: Dataset, spec: dict, m: dict) -> str:
         return f"In this sample, the main factors we looked at were not clearly linked to {dvl} once other characteristics were taken into account."
     tail = f" This holds even after accounting for {', '.join(controls[:-1]) + (' and ' if len(controls) > 1 else '') + controls[-1]}." if controls else ""
     return " ".join(sent[:2]) + tail
+
+
+def final_payload(ds: Dataset, spec: dict, cmds: list[str], res: list[dict]) -> dict:
+    """Phase H: Table 3 in the instructor's format, the interpretations, and what each remedy changed."""
+    rem = spec.get("remedies") or {}
+    cmd = model_cmd(spec, "final", final=True)
+    m = model_summary(ds, spec, cmd, "Model 1")
+    m.pop("result", None)
+    rob = bool(rem.get("robust")) or "[pw=" in cmd
+    title = f"Table 3. {'Robust ' if rob else ''}OLS Regression Results Predicting {'the Log of ' if dv_is_log(spec) else ''}{_label(spec, spec['dv'], ds)}"
+    t3 = table3([m], title, robust=rob)
+    alpha = final_alpha(spec)
+    if alpha != 0.05:
+        t3["note"] = t3["note"].rstrip(".") + f". Results are interpreted at α = {_alpha(alpha)}."
+    out: dict = {"model": m, "table3": t3, "table3Png": table_png(t3), "interpretation": interpret(ds, spec, m), "lay": lay_summary(ds, spec, m)}
+    if spec.get("diagnostics"):
+        out["diagnosticsText"] = diagnostics_paragraph(spec["diagnostics"], rem)
+    if rem.get("dropInfluential"):
+        # the course's rule: re-run without the influential cases and compare; report both if results change
+        full = model_summary(ds, spec, model_cmd(spec, "final", final=True, all_cases=True), "All cases")
+        full.pop("result", None)
+        m2 = {**m, "name": "Cook's D ≤ 1"}
+        ts = table3([full, m2], "Table S4. Final Model With and Without the Influential Cases", robust=rob)
+        changed = []
+        for c in m["coefs"]:
+            f = next((x for x in full["coefs"] if x["stata"] == c["stata"]), None)
+            if f and (f["p"] <= alpha) != (c["p"] <= alpha):
+                changed.append(c["label"])
+        out["sensitivity"] = {
+            "table": ts,
+            "changed": changed,
+            "sentence": (f"Removing the {full['n'] - m['n']:,} influential case{'s' if full['n'] - m['n'] != 1 else ''} changes which results are significant ({', '.join(changed)}), so both models are reported."
+                         if changed else f"Removing the {full['n'] - m['n']:,} influential case{'s' if full['n'] - m['n'] != 1 else ''} does not change which results are significant."),
+        }
+    jt = _by(res, "testparm")
+    if jt:
+        sm = jt["summary"]
+        names = jt["command"].split()[1:]
+        joined = ", ".join(_label(spec, n.split(".")[-1], ds).lower() for n in names)
+        out["joint"] = {**sm, "sentence": f"Tested jointly, {joined} {'are' if sm['p'] <= alpha else 'are not'} significant, F({_int(sm['df1'])}, {_int(sm['df2'])}) = {_f2(sm['F'])}, p {_pfull(sm['p'])}."}
+    out["defense"] = defense(ds, spec, m, out)
+    return out
+
+
+def defense(ds: Dataset, spec: dict, m: dict, fin: dict) -> list[dict]:
+    """Questions a reviewer or audience is likely to ask, with answers drawn from this analysis (behaviour rule 12)."""
+    rem = spec.get("remedies") or {}
+    diag = spec.get("diagnostics") or {}
+    by = {c["key"]: c for c in diag.get("checks") or []}
+    alpha = final_alpha(spec)
+    dv = _label(spec, spec["dv"], ds).lower()
+    qa = []
+    if rem.get("robust"):
+        qa.append({"q": "Why robust standard errors?", "a": f"The Breusch–Pagan test found heteroskedasticity ({by['heteroskedasticity']['finding'].split(':')[0]}). Robust (Huber–White) standard errors correct the standard errors and p-values without changing the coefficients." if "heteroskedasticity" in by else "To protect the standard errors against unequal error variance; the coefficients are unchanged."})
+    if spec.get("interaction"):
+        qa.append({"q": "Why were the diagnostics run without the interaction?", "a": "An interaction term is built from its two base terms, so it is correlated with them by construction and inflates the VIFs. The assumptions were checked on the main-effects model; the reported model adds the interaction and the remedies."})
+    if "normality" in by and by["normality"]["problem"]:
+        n = by["normality"]["numbers"].get("n") or m["n"]
+        qa.append({"q": "The residuals are not normal. Is that a problem?", "a": f"With N = {n:,}, the central limit theorem makes the estimates and their tests reliable; normality matters mainly in small samples." if n >= 200 else "In a small sample it can make p-values less exact; " + ("the outcome was log-transformed." if rem.get("logDv") else "a stricter α was used." if rem.get("alpha01") else "results near the cut-off should be read with care.")})
+    sig = [c for c in m["coefs"] if c["p"] <= alpha]
+    if sig:
+        top = max(sig, key=lambda c: abs(c["t"]))
+        qa.append({"q": "Which predictor matters most?", "a": f"Coefficients in different units can't be compared directly. By the size of its t statistic, {top['label'].lower()} is the most precisely estimated effect (t = {_f2(top['t'])}); standardized coefficients (stage F option) compare strength directly."})
+    qa.append({"q": f"Is an R² of {_r3(m['r2'])} good?", "a": f"The model explains {100 * m['r2']:.1f}% of the variance in {dv}. In survey research on attitudes and behaviour, values of .10–.30 are common; R² describes fit, not whether the effects are real (that is what the significance tests are for)."})
+    qa.append({"q": "Do these results show causation?", "a": "No. With cross-sectional data the results show associations, holding the other variables constant. Omitted variables or reverse causation can't be ruled out; say “is associated with”, not “causes”."})
+    qa.append({"q": "Who do the results apply to?", "a": f"The {m['n']:,} cases with valid values on every model variable" + (f", restricted to {spec['sampleIf']}" if spec.get("sampleIf") else "") + ", at the time the data were collected" + (", weighted to the population." if spec.get("weight") else "; unweighted, so they describe the sample rather than a population.")})
+    refs = [v for v in spec["vars"] if v["level"] == "binary" or is_categorical(v)]
+    if refs:
+        qa.append({"q": "Why these reference groups?", "a": "Each was chosen in stage A as the comparison the research question asks for: " + "; ".join(f"{_label(spec, v['name'], ds).lower()}: {ds.value_label(v['name'], v.get('base') if v.get('base') is not None else 0)}" for v in refs) + "."})
+    return qa
 
 
 # ───────────────────────── table images (PNG, for slides) ─────────────────────────

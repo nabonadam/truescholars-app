@@ -993,6 +993,12 @@ def _drop_collinear(X: np.ndarray, cols: list[Col]) -> tuple[np.ndarray, list[Co
     return cur, [cols[j] for j in keep], omitted
 
 
+def stata_group(group: str) -> str:
+    """Stata names an interaction with its factor variables first: c.generation##i.hispanic prints as hispanic#c.generation."""
+    parts = group.split("#")
+    return "#".join([p for p in parts if not p.startswith("c.")] + [p for p in parts if p.startswith("c.")])
+
+
 def _coef_table(depvar: str, cols: list[Col], omitted: list[Col], b, se, stat, pv, lo, hi, stat_name: str, coef_name: str, robust_word: str = "", cons_label: str = "_cons") -> list[str]:
     hdr_stat = f"{stat_name:>9}" if stat_name == "t" else f"{stat_name:>9}"
     lines = ["-" * W]
@@ -1004,13 +1010,17 @@ def _coef_table(depvar: str, cols: list[Col], omitted: list[Col], b, se, stat, p
     last_group = None
     for c in order:
         if c.group and c.group != last_group:
-            lines.append(f"{fmt.name(c.group)} |")
+            if last_group is not None or (order and order[0] is not c):
+                lines.append(f"{'':12} |")
+            lines.append(f"{fmt.name(stata_group(c.group))} |")
+        elif not c.group and last_group is not None:
+            lines.append(f"{'':12} |")
         last_group = c.group or None
         nm = fmt.name(c.label)
-        if c in omitted:
+        if any(c is o for o in omitted):
             lines.append(f"{nm} |{'0':>11}  (omitted)")
             continue
-        i = cols.index(c)
+        i = next(k for k, x in enumerate(cols) if x is c)
         lines.append(f"{nm} |{fmt.g(b[i], 11)}{fmt.g(se[i], 11)}{stat[i]:>9.2f}{fmt.p(pv[i])}{fmt.g(lo[i], 13)}{fmt.g(hi[i], 12)}")
     if cons_label:
         i = len(cols)
@@ -1178,6 +1188,7 @@ def regress(ds: Dataset, cmd: Command) -> Result:
         sy = wsd(yv)
         betas = [b[i] * wsd(X[:, i]) / sy for i in range(len(cols))]
         lines += ["", "Standardized coefficients (beta):"] + [f"{fmt.name(c.label)} |{fmt.g(bt, 11)}" for c, bt in zip(cols, betas)]
+        ds.settings["_betas"] = [float(x) for x in betas]
     rows, groups = _apa_reg_rows(cols, b, se, tval, pv, lo, hi, labels=ds.var_labels)
     se_kind = (f" Weighted ({cmd.weight[0]}={cmd.weight[1]})." if kind else "") + (" Robust standard errors." if robust and not cluster_var else (f" Standard errors clustered by {nice(ds, cluster_var)} ({G} clusters)." if cluster_var else ""))
     ftxt = "" if math.isnan(F) else f", F({q}, {F_df2}) = {fmt.apa_num(F)}, p {('< .001' if pF < 0.001 else '= ' + fmt.apa_p(pF))}"
@@ -1186,10 +1197,13 @@ def regress(ds: Dataset, cmd: Command) -> Result:
     notes = [f"{c.label if not c.group else c.group + '=' + c.label} was omitted because of collinearity." for c in omitted]
     remember(ds, cmd, "regress", y, sub, cols, b, Vb, df_inf, w if kind else None, {"rmse": rmse, "rss": rss, "n": n, "robust": robust, "cluster": cluster_var, "X": Xc, "yv": yv})
     summ = {"model": "OLS", "depvar": y, "n": n, "r2": r2, "adj_r2": adj, "F": F, "df": [q, F_df2], "p_F": pF, "robust": robust, "cluster": cluster_var, "coefs": [{"term": (c.group + "=" if c.group else "") + c.label, "b": float(b[i]), "se": float(se[i]), "t": float(tval[i]), "p": float(pv[i]), "ci": [float(lo[i]), float(hi[i])]} for i, c in enumerate(cols)] + [{"term": "_cons", "b": float(b[-1]), "p": float(pv[-1])}]}
+    if cmd.opt("beta") and ds.settings.get("_betas") is not None:
+        summ["betas"] = ds.settings.pop("_betas")
     if not kind and q > 0 and n > k + 2:
         checks = _ols_checks(Xc, yv, resid, cols, robust or bool(cluster_var))
         summ["checks"] = checks
-        lines += ["", "Assumption checks (run automatically):",
+        if not ds.settings.get("stata_only"):
+          lines += ["", "Assumption checks (run automatically):",
                   f"  Constant variance (Breusch-Pagan): chi2(1) = {checks['bp_chi2']:.2f}, p = {checks['bp_p']:.4f}",
                   f"  Normal residuals: skewness = {checks['resid_skew']:.2f}, kurtosis = {checks['resid_kurtosis']:.2f}" + (f", Shapiro-Wilk p = {checks['shapiro_p']:.4f}" if "shapiro_p" in checks else ""),
                   f"  Multicollinearity: largest VIF = {checks['max_vif']:.2f}" + (f" ({checks['max_vif_term']})" if checks.get("max_vif_term") else "")]

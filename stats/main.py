@@ -245,6 +245,17 @@ def _kept(results: list[dict]) -> list[str]:
     return kept
 
 
+def _screen_cmds(plan) -> list[str]:
+    cmds = []
+    for _, c, t in plan:
+        cmds.append(c)
+        if t.get("meanTable"):
+            cmds.append(t["meanTable"])
+        if t.get("graph"):
+            cmds.append(t["graph"])
+    return cmds
+
+
 @app.post("/ols", dependencies=[Depends(auth)])
 def ols_(body: OlsBody):
     """The OLS analyst's stages: the user's decisions (spec) become Stata commands, run here; the tables,
@@ -263,36 +274,36 @@ def ols_(body: OlsBody):
         if body.action == "preview":
             stage = body.stage
             if stage == "prepare":
-                return {"commands": O.prepare_commands(ds, body.items)}
+                warnings: list[str] = []
+                return {"commands": O.prepare_commands(ds, body.items, warnings), "warnings": warnings}
             if stage == "describe":
-                return {"commands": O.describe_commands(sp)}
+                return {"commands": O.describe_commands(ds, sp)}
             if stage == "screen":
                 plan = O.screen_commands(ds, sp)
-                return {"commands": [c for _, c, _ in plan], "tests": [{"var": v["name"], **t} for v, _, t in plan]}
+                return {"commands": _screen_cmds(plan), "tests": [{"var": v["name"], **t} for v, _, t in plan]}
             if stage == "models":
                 return {"commands": O.models_commands(sp)}
             if stage == "diagnose":
-                return {"commands": O.diagnose_commands(sp)}
+                return {"commands": O.diagnose_commands(ds, sp)}
             if stage == "final":
-                return {"commands": [O.model_cmd(sp, "final", final=True)]}
+                return {"commands": O.final_commands(ds, sp)}
             raise StataError("unknown stage")
+        ds.settings["stata_only"] = True  # the analyst shows Stata's own output, without the assistant's extra checks
         payload: dict = {}
         if body.action == "prepare":
-            cmds = O.prepare_commands(ds, body.items)
+            warnings = []
+            cmds = O.prepare_commands(ds, body.items, warnings)
             results = run_commands(ds, cmds)
+            payload = {"warnings": warnings}
         elif body.action == "describe":
-            cmds = O.describe_commands(sp)
+            cmds = O.describe_commands(ds, sp)
             results = run_commands(ds, cmds)
             if all(r["ok"] for r in results):
                 t = O.table1(ds, sp)
-                payload = {"table1": t, "table1Png": O.table_png(t), "n": int((ds.df["analytic"] == 1).sum())}
+                payload = {"table1": t, "table1Png": O.table_png(t), "n": int(O.sample_mask(ds, sp).sum()) if not O.course(sp) else None, "shape": O.skew_check(ds, sp)}
         elif body.action == "screen":
             plan = O.screen_commands(ds, sp)
-            cmds = []
-            for _, c, t in plan:
-                cmds.append(c)
-                if t.get("meanTable"):
-                    cmds.append(t["meanTable"])
+            cmds = _screen_cmds(plan)
             results = run_commands(ds, cmds)
             if all(r["ok"] for r in results):
                 out = O.screen_results(ds, sp, plan, results)
@@ -301,34 +312,22 @@ def ols_(body: OlsBody):
             cmds = O.models_commands(sp)
             results = run_commands(ds, cmds)
             if all(r["ok"] for r in results):
-                t2 = O.table2(ds, sp)
-                models = [O.model_summary(ds, sp, c, n) for c, n in zip(cmds[1:], ["Bivariate", "Main effects", "Interaction"])]
-                for m in models:
-                    m.pop("result", None)
-                t3 = O.table3(models, "Table S2. OLS Regression Models Predicting " + O._label(sp, sp["dv"], ds), robust=False)
-                payload = {"table2": t2, "table2Png": O.table_png(t2, 9 if len(sp["vars"]) > 5 else 7.5), "models": models, "comparison": t3, "comparisonPng": O.table_png(t3)}
+                payload = O.models_payload(ds, sp, cmds, results)
         elif body.action == "diagnose":
-            cmds = O.diagnose_commands(sp)
+            cmds = O.diagnose_commands(ds, sp)
             results = run_commands(ds, cmds)
             if all(r["ok"] for r in results):
                 payload = O.diagnose(ds, sp, results)
         elif body.action == "final":
-            cmd = O.model_cmd(sp, "final", final=True)
-            cmds = [cmd]
+            cmds = O.final_commands(ds, sp)
             results = run_commands(ds, cmds)
             if all(r["ok"] for r in results):
-                m = O.model_summary(ds, sp, cmd.replace("quietly ", ""), "Model 1")
-                m.pop("result", None)
-                rob = bool((sp.get("remedies") or {}).get("robust")) or "[pw=" in cmd
-                title = f"Table 3. {'Robust ' if rob else ''}OLS Regression Results Predicting {O._label(sp, sp['dv'], ds)}"
-                t3 = O.table3([m], title, robust=rob)
-                payload = {"model": m, "table3": t3, "table3Png": O.table_png(t3), "interpretation": O.interpret(ds, sp, m), "lay": O.lay_summary(ds, sp, m)}
-                if sp.get("diagnostics"):
-                    payload["diagnosticsText"] = O.diagnostics_paragraph(sp["diagnostics"], sp.get("remedies") or {})
+                payload = O.final_payload(ds, sp, cmds, results)
         else:
             raise StataError("unknown action")
     except StataError as e:
         raise HTTPException(422, str(e)) from e
+    ds.settings.pop("stata_only", None)
     changed = any(r.get("ok") and r.get("changesData") for r in results)
     out = {"results": results, "commands": cmds, "changed": changed, "payload": payload, "lastEstimation": ds.last_est["cmd"] if ds.last_est else None}
     if changed:

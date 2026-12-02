@@ -349,7 +349,14 @@ def parse_fvlist(text: str, df: pd.DataFrame) -> list[Term]:
                     terms.append(Term([("c", v)]))
             else:
                 terms.append(Term([comp]))
-    return terms
+    # c.x##c.x lists x twice: keep each term once, in first-mention order (Stata does the same)
+    seen, out = set(), []
+    for t in terms:
+        key = tuple(t.parts)
+        if key not in seen:
+            seen.add(key)
+            out.append(t)
+    return out
 
 
 def _component(tok: str, df: pd.DataFrame) -> tuple:
