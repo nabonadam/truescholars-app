@@ -314,7 +314,7 @@ function renamePrepared(s: OlsState, items: PrepItem[]): OlsState {
     if (k === "log") {
       if (!use || use.as === "replace") {
         if (it.name === dv) dvLog = true;
-        swap(it.name, to, { level: "interval" });
+        swap(it.name, to, { level: "interval", logged: true });
       }
       continue;
     }

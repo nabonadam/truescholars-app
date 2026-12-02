@@ -77,7 +77,10 @@ export function OlsAnalyst(props: { session: { id: string; title: string; fileNa
             <span className="text-xl leading-none">‹</span>
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="truncate font-display text-[17px] font-bold">OLS analyst · {session.title}</div>
+            <div className="truncate font-display text-[17px] font-bold">
+              OLS analyst · {session.title}
+              {state && <span className="ml-2 rounded-full bg-parchment px-2 py-0.5 align-middle text-[12px] font-bold text-ink-muted">{state.mode === "course" ? "Course conventions" : "General research"}</span>}
+            </div>
             <div className="text-[13px] text-ink-muted">
               {session.fileName} · {session.nObs.toLocaleString()} rows · {session.nVars} variables
             </div>
@@ -947,7 +950,7 @@ function RunStage({ ctx, stage, readOnly }: { ctx: Ctx; stage: Stage; readOnly: 
   const { state, act, busy, sessionId, outputs } = ctx;
   const res = state.results[stage];
   const [preview, setPreview] = useState<{ commands: string[]; tests?: { var: string; test: string; why: string }[] } | null>(null);
-  const deps = JSON.stringify([state.vars, state.remedies, state.stage]);
+  const deps = JSON.stringify([state.vars, state.remedies, state.stage, state.options]);
   useEffect(() => {
     if (readOnly || res) return;
     let live = true;

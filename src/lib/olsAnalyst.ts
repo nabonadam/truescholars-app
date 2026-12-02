@@ -35,6 +35,7 @@ export type OlsVar = {
   asContinuous?: boolean; // ordinal: enter as a number (default) or as categories
   test?: "ttest" | "anova" | "pwcorr"; // Phase E: the user's choice when it differs from the rule
   direction?: "two" | "positive" | "negative"; // focal: Ha
+  logged?: boolean; // the natural log of the source (Phase C): read as percentage changes
 };
 
 export type ProfileValue = { value: number; label: string; n: number; missingCode: boolean };
@@ -221,7 +222,7 @@ export function label(s: Pick<OlsState, "labels">, name: string) {
 export function engineSpec(s: OlsState, diagnostics?: unknown) {
   return {
     dv: s.dv,
-    vars: s.vars.map((v) => ({ name: v.name, level: v.level, role: v.role, base: v.base ?? null, asContinuous: v.asContinuous ?? true, test: v.test })),
+    vars: s.vars.map((v) => ({ name: v.name, level: v.level, role: v.role, base: v.base ?? null, asContinuous: v.asContinuous ?? true, test: v.test, logged: !!v.logged })),
     interaction: s.interaction,
     sampleIf: s.sampleIf.trim(),
     weight: s.weight,
