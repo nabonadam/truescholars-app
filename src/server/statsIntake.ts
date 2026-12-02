@@ -2,7 +2,7 @@
 
 import { and, asc, eq } from "drizzle-orm";
 import type { DB } from "@/db";
-import { statDocuments, statRuns, statSessions } from "@/db/schema";
+import { statDocuments, statRuns, statSessions, users } from "@/db/schema";
 import { LAST_STEP, cleanPatch, planRequest, reachable, stepProblem, studyBrief, type DocKind, type Intake } from "@/lib/statsIntake";
 import { DOC_MAX_MB, DOC_TYPES, IMAGE_MAX_MB, extOf, extractText, isImage } from "./docText";
 import { readPdf } from "./lit";
@@ -164,8 +164,9 @@ export { studyContext };
 
 /** For the admin page: what people say they want to do with their data, and how far they get. */
 export async function intakeSummary(db: DB) {
-  const rows = await db.select({ intake: statSessions.intake }).from(statSessions);
-  const all = rows.map((r) => r.intake as Intake | null).filter((i): i is Intake => !!i && i.status !== "sample");
+  const rows = await db.select({ intake: statSessions.intake, roles: users.roles }).from(statSessions).innerJoin(users, eq(users.id, statSessions.ownerId));
+  // admins' own test uploads don't count
+  const all = rows.filter((r) => !r.roles.includes("ADMIN")).map((r) => r.intake as Intake | null).filter((i): i is Intake => !!i && i.status !== "sample");
   const count = <K extends string>(pick: (i: Intake) => K | undefined) => {
     const m = new Map<K, number>();
     for (const i of all) {
