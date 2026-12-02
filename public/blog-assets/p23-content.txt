@@ -1,0 +1,186 @@
+<!-- wp:paragraph -->
+<p>If you typed "best AI for data analysis free" into Google, you probably have a dataset, a deadline and no budget for SPSS. Good news: in 2026 there are several AI tools that will analyse a spreadsheet for nothing, or close to it. The catch is that "free" means very different things from one tool to the next, and not every tool gives you results you can defend in a thesis or report.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide compares the main options honestly: what each gives you for free, where it falls short, and which fits which kind of work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#free" style="color:#0f3d2a">What "free" really means</a></li><li><a href="#compare" style="color:#0f3d2a">The options compared</a></li><li><a href="#check" style="color:#0f3d2a">What to check before you trust the numbers</a></li><li><a href="#example" style="color:#0f3d2a">A worked example</a></li><li><a href="#choose" style="color:#0f3d2a">Which one should you use?</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"free"} -->
+<h2 class="wp-block-heading" id="free">What "free" really means</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Free AI data tools usually limit you in one of three ways: a cap on messages or uploads, a short trial, or a tool that is free but expects you to read and run code. None of these is a problem if you know about it in advance. They become a problem at 11pm the night before a deadline.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Capped:</strong> you get a few uploads or messages, then wait or pay. <a href="https://help.openai.com/en/articles/8555545-file-uploads-faq" target="_blank" rel="noopener">ChatGPT Free</a> allows file uploads and data analysis, but free users are limited to 3 file uploads per day.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Trial:</strong> full features for a short time, then a subscription. The <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> gives you 2 days free with no card, then US$15 a month.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Free but technical:</strong> unlimited in principle, but it writes Python for you to run and check. Google's Data Science Agent in Colab works this way.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"compare"} -->
+<h2 class="wp-block-heading" id="compare">The options compared</h2>
+<!-- /wp:heading -->
+
+{{FIG|compare|Five ways to analyse data for free, compared|What each option gives you for free and what to watch out for.}}
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">ChatGPT (free plan)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Upload a CSV or Excel file and ask questions. It writes and runs Python behind the scenes, which is great for quick summaries and charts. For research, two things need care: the free plan's upload cap, and the fact that a general chatbot will pick a test for you without always checking its assumptions. Always ask it to show the code and the full output, not just a sentence.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Julius AI (free plan)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A dedicated AI data analyst with a friendly interface. The free plan is a test drive: reviews in 2026 describe it as <a href="https://coefficient.io/julius-ai-pricing" target="_blank" rel="noopener">15 messages per month</a>, which is enough to try one dataset but not to finish a dissertation chapter. Paid plans start at about US$20 a month.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Google Colab with Gemini</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Colab is a free notebook in your browser, and its <a href="https://developers.googleblog.com/en/data-science-agent-in-colab-with-gemini/" target="_blank" rel="noopener">Data Science Agent</a> can build a whole analysis notebook from a plain request. It is powerful and generous, but the output is Python code. If you cannot read it, you cannot check it, and examiners will ask how you got your numbers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">jamovi and JASP</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Not AI, but worth knowing: both are free, point-and-click statistics programs with APA-style output. They are excellent if you already know which test you need. They will not tell you which test to choose or explain the output in plain words. See <a href="/what-is-spss/">what SPSS is and the free alternatives</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The True Scholars Statistics Assistant</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Built for students and researchers rather than business dashboards. You ask in plain English, and it runs the analysis on a real statistics engine, checks the assumptions automatically, and gives you Stata-style output, a plain-language explanation and an APA table you can paste into Word. It reads SPSS (.sav), Stata (.dta), Excel and CSV files. Every command it runs is saved, so you can rerun the whole analysis later.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Free trial, honestly:</strong> the Statistics Assistant is free for 2 days with no card. That is usually enough to run and write up the analysis for one chapter or assignment. After that it is US$15 a month, and you can stop any time.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"check"} -->
+<h2 class="wp-block-heading" id="check">What to check before you trust the numbers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Whichever tool you use, a supervisor or examiner will expect you to justify every number. Before you rely on an AI tool, check that it:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Names the exact test</strong> it ran, for example "independent-samples t-test", not just "there is a difference".</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Checks the assumptions</strong> for that test (normality, equal variances, expected counts) and tells you when it switched to a safer version.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Shows the full output</strong>: test statistic, degrees of freedom, p-value, effect size and confidence interval.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Lets you rerun it</strong>: saved code, syntax or a do-file, so your results are reproducible.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Calculates rather than guesses</strong>: numbers should come from code that actually ran, not from the model's memory.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>General chatbots can pass this list if you push them. Tools built for statistics do it by default, which matters when you are tired and short of time.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">A worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A student surveyed 180 classmates with a five-item academic stress scale and asked: <em>"Do women report more stress than men, and is stress related to sleep?"</em> In the Statistics Assistant, that question alone produced:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Cronbach's alpha for the five items, .88, after it noticed one item was worded in reverse.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>An independent-samples t-test with Levene's test run first: women <em>M</em> = 3.16, men <em>M</em> = 3.00, <em>t</em>(178) = 1.13, <em>p</em> = .261. No significant difference.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>A correlation between stress and hours of sleep: <em>r</em> = −.39, <em>p</em> &lt; .001. Students who slept less reported more stress.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>A plain explanation of each result and APA tables ready for the results chapter.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>The full walkthrough of this example is in <a href="/analyse-questionnaire-data-spss/">how to analyse questionnaire data</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"choose"} -->
+<h2 class="wp-block-heading" id="choose">Which one should you use?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>A quick look at a spreadsheet, nothing to submit:</strong> ChatGPT Free is fine.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>You read Python and want unlimited free use:</strong> Google Colab.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>You know the exact test and want point-and-click:</strong> jamovi or JASP.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>A thesis, dissertation or assignment you must defend:</strong> a statistics-specific tool that checks assumptions and gives you APA tables, like the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a>.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is it allowed to use AI for my thesis analysis?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Usually yes, if you disclose it and you understand every result. Check your university's policy and see <a href="/disclose-and-cite-ai-in-thesis/">how to disclose and cite AI in your thesis</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Will an AI tool choose the right test for me?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A good one will suggest a test and explain why, but you should still understand the choice. Our <a href="/which-statistical-test/">which statistical test guide</a> walks you through it in three questions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I use my SPSS file?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>With the Statistics Assistant, yes: upload the .sav file and your variable and value labels come with it. ChatGPT and Colab work best with CSV or Excel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/how-to-use-spss-for-data-analysis/">How to use SPSS for data analysis</a> · <a href="/which-statistical-test/">Which statistical test should I use?</a></p>
+<!-- /wp:paragraph -->

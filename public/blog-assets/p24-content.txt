@@ -1,0 +1,196 @@
+<!-- wp:paragraph -->
+<p>SPSS looks intimidating the first time you open it: two grids, dozens of menus and an output window full of tables. But almost every analysis follows the same handful of steps. Learn the steps once and you can run anything from a frequency table to a regression.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide walks through those steps in order, with the exact menus to click, and shows how to read the output and report it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#views" style="color:#0f3d2a">The two views: Data and Variable</a></li><li><a href="#steps" style="color:#0f3d2a">Step by step</a></li><li><a href="#menus" style="color:#0f3d2a">Where to find the common tests</a></li><li><a href="#output" style="color:#0f3d2a">Reading the output</a></li><li><a href="#syntax" style="color:#0f3d2a">Save your syntax</a></li><li><a href="#faster" style="color:#0f3d2a">A faster way to the same results</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"views"} -->
+<h2 class="wp-block-heading" id="views">The two views: Data and Variable</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS shows your data in two tabs at the bottom of the window. <strong>Data View</strong> is the spreadsheet: one row per person (or case), one column per variable. <strong>Variable View</strong> describes each column: its name, label, value labels, missing values and level of measurement. Most beginner problems come from skipping Variable View.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|steps|The SPSS analysis workflow in seven steps|From your question to a results paragraph.}}
+
+<!-- wp:heading {"anchor":"steps"} -->
+<h2 class="wp-block-heading" id="steps">Step by step</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">1. Start with your question</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Write down what you want to find out in one sentence, for example "Do first-year and final-year students differ in exam anxiety?" The question decides the test, so it comes before any clicking.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">2. Get your data in</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Type it into Data View, or use <em>File > Import Data</em> for Excel or CSV. Survey platforms like Google Forms export to Excel, which imports cleanly if the first row holds the variable names.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">3. Set up Variable View</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Name:</strong> short, no spaces, for example <code>anxiety1</code>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Label:</strong> the full question wording.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Values:</strong> what each code means, for example 1 = Female, 2 = Male.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Missing:</strong> any code you used for no answer, for example 99, so SPSS leaves it out of the calculations.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Measure:</strong> Nominal (categories), Ordinal (ordered categories) or Scale (numbers). Charts and some dialogs depend on this.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">4. Check and clean</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run <em>Analyze > Descriptive Statistics > Frequencies</em> on every variable. Look for impossible values (a 7 on a 1 to 5 scale), typos and unexpected missing data. Fix them before you analyse anything. Five minutes here saves a rewritten results chapter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5. Describe your sample</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Report who took part and what the main variables look like: frequencies and percentages for categories, means and standard deviations for scores (<em>Analyze > Descriptive Statistics > Descriptives</em>), and crosstabs for two categorical variables.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">6. Choose and run the test</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Your question, the type of outcome and how your groups were formed decide the test. If you are unsure, use our <a href="/which-statistical-test/">which statistical test guide</a>. Then use the menus in the table below.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">7. Read, then report</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Find the few numbers that answer your question, check the assumptions, and write them up in APA style. The output section below shows where to look.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"menus"} -->
+<h2 class="wp-block-heading" id="menus">Where to find the common tests</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>You want to</th><th>Test</th><th>SPSS menu</th></tr></thead><tbody><tr><td>Compare two groups on a score</td><td>Independent-samples t-test</td><td>Analyze > Compare Means > Independent-Samples T Test</td></tr><tr><td>Compare the same people twice</td><td>Paired t-test</td><td>Analyze > Compare Means > Paired-Samples T Test</td></tr><tr><td>Compare three or more groups</td><td>One-way ANOVA</td><td>Analyze > Compare Means > One-Way ANOVA</td></tr><tr><td>Relate two categorical variables</td><td>Chi-square</td><td>Analyze > Descriptive Statistics > Crosstabs > Statistics</td></tr><tr><td>Relate two scores</td><td>Pearson correlation</td><td>Analyze > Correlate > Bivariate</td></tr><tr><td>Predict a score from several variables</td><td>Linear regression</td><td>Analyze > Regression > Linear</td></tr><tr><td>Predict a yes or no outcome</td><td>Logistic regression</td><td>Analyze > Regression > Binary Logistic</td></tr><tr><td>Check a scale's reliability</td><td>Cronbach's alpha</td><td>Analyze > Scale > Reliability Analysis</td></tr></tbody></table><figcaption class="wp-element-caption">Menu names from recent SPSS versions. Older versions use the same paths.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"output"} -->
+<h2 class="wp-block-heading" id="output">Reading the output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS prints more tables than you need. For most tests you only need three things:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>The descriptive table:</strong> group sizes, means and standard deviations.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The assumption check:</strong> for a t-test this is Levene's test. If its Sig. value is below .05, read the row labelled "Equal variances not assumed".</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The test result:</strong> the statistic (<em>t</em>, <em>F</em>, χ² or <em>r</em>), its degrees of freedom and Sig. (2-tailed), which is your p-value. SPSS shows very small p-values as .000: report them as <em>p</em> &lt; .001.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Then add an effect size. Recent SPSS versions print Cohen's d for t-tests. For a worked t-test example, see <a href="/independent-samples-t-test-spss/">the independent-samples t-test in SPSS</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"syntax"} -->
+<h2 class="wp-block-heading" id="syntax">Save your syntax</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Almost every SPSS dialog has a <strong>Paste</strong> button next to OK. It writes the command into a syntax window instead of running it. Save that file. When your supervisor asks you to drop three outliers and rerun everything, you change one line and run the file again instead of clicking through twenty dialogs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>T-TEST GROUPS=year(1 4)
+  /VARIABLES=anxiety
+  /CRITERIA=CI(.95).</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faster"} -->
+<h2 class="wp-block-heading" id="faster">A faster way to the same results</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If you do not have an SPSS licence, or you are stuck on which menu to use, the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> does the same analyses from a plain question. Upload your .sav file and your labels come with it, then ask: <em>"Do first-year and final-year students differ in exam anxiety?"</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>It picks the test and tells you why.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It runs the assumption checks first and switches to Welch's t-test automatically when the variances differ.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It explains every number in plain words, not just the table.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>It gives you an APA table to paste into Word, and saves the commands so you can rerun everything.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Is SPSS free?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>No, but many universities provide it. If yours does not, there are free alternatives. See <a href="/what-is-spss/">what SPSS is and whether you need it</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How do I analyse questionnaire data in SPSS?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Reverse-code negatively worded items, check reliability with Cronbach's alpha, then compute a scale score. Our <a href="/analyse-questionnaire-data-spss/">questionnaire data guide</a> walks through a full example.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Why does SPSS say .000 for my p-value?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPSS rounds to three decimals. The p-value is not zero, just smaller than .0005. Write <em>p</em> &lt; .001.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/analyse-questionnaire-data-spss/">How to analyse questionnaire data in SPSS</a> · <a href="/best-free-ai-for-data-analysis/">The best free AI for data analysis</a></p>
+<!-- /wp:paragraph -->

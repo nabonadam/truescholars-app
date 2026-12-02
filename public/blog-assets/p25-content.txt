@@ -1,0 +1,172 @@
+<!-- wp:paragraph -->
+<p>Questionnaire data has a few quirks that trip people up: answers coded as numbers, items worded in reverse, several questions that together measure one idea, and the endless debate about whether Likert data is "really" numbers. This guide takes you through the whole process in SPSS with one worked example, from typing in responses to a results paragraph.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#example" style="color:#0f3d2a">The example</a></li><li><a href="#code" style="color:#0f3d2a">Step 1: Code and enter the responses</a></li><li><a href="#errors" style="color:#0f3d2a">Step 2: Check for errors</a></li><li><a href="#reverse" style="color:#0f3d2a">Step 3: Reverse-code negative items</a></li><li><a href="#alpha" style="color:#0f3d2a">Step 4: Check reliability</a></li><li><a href="#compute" style="color:#0f3d2a">Step 5: Compute the scale score</a></li><li><a href="#test" style="color:#0f3d2a">Step 6: Test your hypotheses</a></li><li><a href="#apa" style="color:#0f3d2a">Writing it up</a></li><li><a href="#faster" style="color:#0f3d2a">Do the whole thing in five lines</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"example"} -->
+<h2 class="wp-block-heading" id="example">The example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A student surveyed 180 classmates. Five items measured academic stress on a 1 to 5 scale from <em>strongly disagree</em> to <em>strongly agree</em>. Item 4, "I feel calm about my workload", is worded the opposite way to the others. The survey also asked gender and average hours of sleep. The questions: is stress different for women and men, and is it related to sleep?</p>
+<!-- /wp:paragraph -->
+
+{{FIG|pipeline|From questionnaire responses to results|The six steps, in order. Steps 3 and 4 are the ones people skip.}}
+
+<!-- wp:heading {"anchor":"code"} -->
+<h2 class="wp-block-heading" id="code">Step 1: Code and enter the responses</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Give each item its own column (q1 to q5) and enter the number of the answer, not the words. In Variable View, add value labels (1 = Strongly disagree through 5 = Strongly agree), set Measure to Ordinal for the items, and define a missing-value code such as 99. If your data comes from Google Forms, choose numeric answers or recode the text in Excel first.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"errors"} -->
+<h2 class="wp-block-heading" id="errors">Step 2: Check for errors</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run <em>Analyze > Descriptive Statistics > Frequencies</em> on every item. Every value should be between 1 and 5 or your missing code. Here is item 1:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>q1</th><th>Frequency</th><th>Percent</th></tr></thead><tbody><tr><td>1 Strongly disagree</td><td>20</td><td>11.1</td></tr><tr><td>2</td><td>35</td><td>19.4</td></tr><tr><td>3</td><td>52</td><td>28.9</td></tr><tr><td>4</td><td>48</td><td>26.7</td></tr><tr><td>5 Strongly agree</td><td>25</td><td>13.9</td></tr><tr><td>Total</td><td>180</td><td>100.0</td></tr></tbody></table><figcaption class="wp-element-caption">No impossible values and no missing data. Simulated survey, Statistics Assistant.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"reverse"} -->
+<h2 class="wp-block-heading" id="reverse">Step 3: Reverse-code negative items</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For item 4, agreeing means <em>less</em> stress, so a 5 must become a 1 before you combine the items. Use <em>Transform > Recode into Different Variables</em>, call the new variable q4r, and map 1→5, 2→4, 3→3, 4→2, 5→1. Recoding into a new variable keeps the original in case you make a mistake.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>RECODE q4 (1=5) (2=4) (3=3) (4=2) (5=1) INTO q4r.
+EXECUTE.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>Forgetting this step is the most common questionnaire mistake.</strong> A reversed item left as it is pulls the scale score towards the middle and drags reliability down. A negative item-total correlation in the next step is the warning sign.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"alpha"} -->
+<h2 class="wp-block-heading" id="alpha">Step 4: Check reliability</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Before averaging the items, check they measure the same thing. Go to <em>Analyze > Scale > Reliability Analysis</em>, add q1, q2, q3, q4r and q5, choose Alpha, and under Statistics tick <em>Scale if item deleted</em>.</p>
+<!-- /wp:paragraph -->
+
+{{FIG|alpha|Reliability of the five-item stress scale|Every item correlates well with the rest, and removing any one would lower alpha.}}
+
+<!-- wp:paragraph -->
+<p>Cronbach's alpha is .88. Values of .70 or above are usually acceptable for research, and .80 or above is good. Each corrected item-total correlation is above .68, and no item's removal would raise alpha, so all five stay.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"compute"} -->
+<h2 class="wp-block-heading" id="compute">Step 5: Compute the scale score</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use <em>Transform > Compute Variable</em> to create the stress score as the mean of the five items. A mean keeps the score on the original 1 to 5 scale, which is easier to interpret than a total.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>COMPUTE stress = MEAN(q1, q2, q3, q4r, q5).
+EXECUTE.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The average stress score was <em>M</em> = 3.08, <em>SD</em> = 0.97, right in the middle of the scale.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"test"} -->
+<h2 class="wp-block-heading" id="test">Step 6: Test your hypotheses</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Now treat the scale score like any other score. For gender, an independent-samples t-test (<em>Analyze > Compare Means > Independent-Samples T Test</em>). For sleep, a Pearson correlation (<em>Analyze > Correlate > Bivariate</em>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Question</th><th>Result</th><th>Meaning</th></tr></thead><tbody><tr><td>Stress by gender</td><td>Women <em>M</em> = 3.16, men <em>M</em> = 3.00, <em>t</em>(178) = 1.13, <em>p</em> = .261</td><td>No significant difference</td></tr><tr><td>Stress and sleep</td><td><em>r</em>(178) = −.39, <em>p</em> &lt; .001</td><td>Less sleep, more stress: a moderate link</td></tr></tbody></table><figcaption class="wp-element-caption">Levene's test was not significant (p = .604), so equal variances were assumed. Simulated survey, Statistics Assistant.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Analysing single items rather than the scale? A single Likert item is ordinal, so use Mann-Whitney U instead of a t-test, or a chi-square test on the response categories. Summed or averaged scales with several items are widely treated as continuous.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"anchor":"apa"} -->
+<h2 class="wp-block-heading" id="apa">Writing it up</h2>
+<!-- /wp:heading -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Academic stress was measured with five items rated from 1 (strongly disagree) to 5 (strongly agree); item 4 was reverse-coded. Internal consistency was good (α = .88). Stress did not differ significantly between women (<em>M</em> = 3.16, <em>SD</em> = 0.98) and men (<em>M</em> = 3.00, <em>SD</em> = 0.95), <em>t</em>(178) = 1.13, <em>p</em> = .261. Stress was moderately and negatively correlated with hours of sleep, <em>r</em>(178) = −.39, <em>p</em> &lt; .001.</p>
+<!-- /wp:paragraph --><cite>Example write-up</cite></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"anchor":"faster"} -->
+<h2 class="wp-block-heading" id="faster">Do the whole thing in five lines</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In the <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> you can ask "check the reliability of q1 to q5, make a stress score and test it by gender and against sleep" and it does each step, or you can type the commands yourself:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#13261c;color:#e8f1ec;border-radius:14px;padding:18px 20px;margin:24px 0;font-size:15px;line-height:1.6;overflow-x:auto;white-space:pre-wrap"><code>recode q4 (1=5) (2=4) (4=2) (5=1)
+alpha q1-q5, item
+egen stress = rowmean(q1-q5)
+ttest stress, by(gender)
+pwcorr stress sleep_hours, sig</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>It even spots reverse-worded items: run alpha before recoding and it tells you q4 looks reversed. Every result comes with a plain explanation and an APA table, and it reads your SPSS .sav file directly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Should I use the mean or the total of the items?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Either gives the same test results. The mean is easier to read because it stays on the original scale, and it copes better with the odd missing answer.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">My alpha is below .70. What now?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Check that you reverse-coded the right items, then look at <em>Cronbach's alpha if item deleted</em>. Dropping one poor item often helps. Short scales of two or three items naturally have lower alpha.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do I need factor analysis?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If you used a published scale that has been validated before, reliability is usually enough. If you wrote the items yourself, an exploratory factor analysis shows whether they group the way you intended.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/how-to-use-spss-for-data-analysis/">How to use SPSS for data analysis</a> · <a href="/independent-samples-t-test-spss/">The independent-samples t-test in SPSS</a></p>
+<!-- /wp:paragraph -->

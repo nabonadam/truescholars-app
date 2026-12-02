@@ -1,0 +1,156 @@
+<!-- wp:paragraph -->
+<p>Searching for an SPSS tutor usually means one of four things: you do not know which test to run, you cannot get SPSS to do what you want, you do not understand the output, or you cannot turn the output into a results section. Each of those has a different best fix, and not all of them need a person on the clock.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide sets out your options, what each is good for, and how to get unstuck tonight if your deadline will not wait for a tutor's calendar.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<nav style="background:#ffffff;border:1px solid #e7dcc7;border-radius:16px;padding:18px 24px;margin:24px 0 32px"><p style="margin:0 0 8px;font-weight:700;color:#0f3d2a">In this guide</p><ol style="margin:0;padding-left:20px;line-height:1.9"><li><a href="#need" style="color:#0f3d2a">What kind of help do you need?</a></li><li><a href="#options" style="color:#0f3d2a">Your options</a></li><li><a href="#choose" style="color:#0f3d2a">Choosing a good tutor</a></li><li><a href="#assistant" style="color:#0f3d2a">Help that is there at 2am</a></li><li><a href="#integrity" style="color:#0f3d2a">Getting help without crossing the line</a></li><li><a href="#faq" style="color:#0f3d2a">Questions people ask</a></li></ol></nav>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"need"} -->
+<h2 class="wp-block-heading" id="need">What kind of help do you need?</h2>
+<!-- /wp:heading -->
+
+{{FIG|match|Match your problem to the right kind of help|Most people are stuck at one of four points. Each has a quicker fix than a weekly tutor.}}
+
+<!-- wp:heading {"anchor":"options"} -->
+<h2 class="wp-block-heading" id="options">Your options</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Your university</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Many universities run a free statistics help desk, maths support centre or methods drop-in, and your methods lecturer often holds office hours. It costs nothing and they know your course. The downside is limited hours and long queues near deadlines.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Your supervisor</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Best for decisions about your design and which analysis fits your research question. Less useful for "which button do I click". Go with a specific question and your output printed out.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Free guides and videos</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>IBM's own documentation and many university guides walk through each SPSS menu. They work well when you already know the test you need. Our guides cover <a href="/how-to-use-spss-for-data-analysis/">using SPSS step by step</a>, <a href="/analyse-questionnaire-data-spss/">questionnaire data</a> and <a href="/which-statistical-test/">choosing a test</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A private tutor</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A good tutor can teach you a lot in an hour, especially if you are stuck on concepts. Tutors usually charge by the hour, quality varies a lot, and booking takes time. Look for someone with research experience, not just teaching.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A vetted expert on The True Scholars</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>On <a href="https://app.thetruescholars.com/services">The True Scholars marketplace</a> you can find statistics experts whose qualifications our team has reviewed, or <a href="https://app.thetruescholars.com/jobs/new">post a job</a> describing what you need and let experts send proposals. You agree a price up front, your payment is held safely and only released when you approve the work, and you can message the expert inside the platform.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Option</th><th>Cost</th><th>Available</th><th>Best for</th></tr></thead><tbody><tr><td>University help desk</td><td>Free</td><td>Set hours</td><td>Course-specific questions</td></tr><tr><td>Supervisor</td><td>Free</td><td>Meetings</td><td>Design and test choice</td></tr><tr><td>Guides and videos</td><td>Free</td><td>Any time</td><td>Following menus</td></tr><tr><td>Private tutor</td><td>Hourly fee</td><td>By booking</td><td>Learning concepts in depth</td></tr><tr><td>Vetted expert (marketplace)</td><td>Agreed price, paid on approval</td><td>Depends on the expert</td><td>Reviewing your analysis, one-to-one sessions</td></tr><tr><td>Statistics Assistant</td><td>Free 2-day trial, then US$15 a month</td><td>Any time, instantly</td><td>Running tests and understanding output</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"anchor":"choose"} -->
+<h2 class="wp-block-heading" id="choose">Choosing a good tutor</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Ask what they have analysed</strong>, not just what they have taught. Research experience matters for messy real data.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Share your output, not just your question.</strong> A good tutor will want to see the tables you are stuck on.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Expect to be taught.</strong> You should leave able to explain your own results to an examiner.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Agree the price and scope first</strong>, in writing, before any work starts.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"anchor":"assistant"} -->
+<h2 class="wp-block-heading" id="assistant">Help that is there at 2am</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For the most common problems (which test, how to run it, what the output means) you may not need to wait for anyone. The <a href="https://app.thetruescholars.com/tools/stats">Statistics Assistant</a> works like a patient tutor that is always available:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Ask in plain English:</strong> "Is exam anxiety different between first and final years?" It picks the test and tells you why.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>It checks the assumptions for you</strong>, and tells you when it switched to a safer test, so you are not caught out in your viva.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>It explains every number</strong>: what the t value, p-value and effect size mean for your question, in words you can reuse.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Ask follow-up questions</strong> like "why not a chi-square?" or "what do I report?" and get an answer about your own data.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>It reads your SPSS file</strong>, keeps your labels and gives you APA tables ready for Word.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Many students use both: the Assistant to run and understand the analysis, and a supervisor or expert to check the final interpretation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#0f3d2a;color:#fbf4e8;border-radius:20px;padding:30px 30px 28px;margin:40px 0">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f4a261">Try it on your own data</p>
+<p style="margin:0 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1.2;color:#ffffff">Ask your data a question in plain English</p>
+<p style="margin:0 0 20px;font-size:17px;line-height:1.6;color:#dfe9e3">The Statistics Assistant runs the right test, gives you Stata-style output, a plain explanation and an APA table ready for Word. Upload Stata, SPSS, Excel or CSV files. No installation, works in your browser.</p>
+<a href="https://app.thetruescholars.com/tools/stats" style="display:inline-block;background:#f4a261;color:#13261c;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Start a free trial, no card needed</a>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"integrity"} -->
+<h2 class="wp-block-heading" id="integrity">Getting help without crossing the line</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<div style="background:#fbf4e8;border-left:5px solid #f4a261;border-radius:12px;padding:18px 22px;margin:28px 0;font-size:17px;line-height:1.65;color:#13261c"><strong>A tutor teaches; they should not do your assessed work for you.</strong> Getting help to understand your analysis is normal and encouraged. Paying someone to write your results chapter is usually academic misconduct. If you use an AI tool, check your university's rules and <a href="/disclose-and-cite-ai-in-thesis/">disclose it properly</a>.</div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"anchor":"faq"} -->
+<h2 class="wp-block-heading" id="faq">Questions people ask</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can someone run my SPSS analysis for me?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For work you will be graded on, the safest route is to run it yourself with guidance, so you can defend it. For non-assessed work, such as a report for an organisation, hiring an expert to run the analysis is common and perfectly fine.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do I need SPSS at all?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Not always. If your course does not require it, free tools and the Statistics Assistant give the same results. See <a href="/what-is-spss/">what SPSS is and do you still need it</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How fast can I get help on The True Scholars?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The Statistics Assistant answers instantly. For a person, post a job describing what you need; experts who can help send you proposals, and you choose who to work with.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Keep reading:</strong> <a href="/how-to-use-spss-for-data-analysis/">How to use SPSS for data analysis</a> · <a href="/best-free-ai-for-data-analysis/">The best free AI for data analysis</a></p>
+<!-- /wp:paragraph -->
