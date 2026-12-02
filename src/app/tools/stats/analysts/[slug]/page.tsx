@@ -5,13 +5,11 @@ import { getDb } from "@/db";
 import { Icon } from "@/components/Icons";
 import { SampleButton, UploadForm } from "@/components/stats/UploadForm";
 import { UPGRADE_PATH } from "@/lib/statsCopy";
-import { ANALYSTS, analyst } from "@/lib/statsAnalysts";
+import { analyst } from "@/lib/statsAnalysts";
 import { maxDatasetMb } from "@/server/stats";
 import { accessFor, trialDays } from "@/server/statsAccess";
 
-export function generateStaticParams() {
-  return ANALYSTS.filter((a) => a.status === "live").map((a) => ({ slug: a.slug }));
-}
+export const dynamic = "force-dynamic"; // it shows the signed-in user's upload form
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const a = analyst((await params).slug);
