@@ -51,10 +51,10 @@ export async function getOls(db: DB, ownerId: string, sessionId: string) {
   return load(db, ownerId, sessionId);
 }
 
-export async function startOls(db: DB, ownerId: string, sessionId: string, mode: "general" | "course" = "general") {
+export async function startOls(db: DB, ownerId: string, sessionId: string) {
   const { state } = await load(db, ownerId, sessionId);
   if (state) return state;
-  const fresh = { ...emptyState(), mode };
+  const fresh = emptyState();
   await store(db, sessionId, fresh);
   return fresh;
 }
@@ -62,7 +62,7 @@ export async function startOls(db: DB, ownerId: string, sessionId: string, mode:
 /** Back to Phase A with nothing run (the runs stay in the workspace). */
 export async function restartOls(db: DB, ownerId: string, sessionId: string) {
   const { state } = await load(db, ownerId, sessionId);
-  const fresh = { ...emptyState(), mode: state?.mode ?? "general" };
+  const fresh = emptyState();
   await store(db, sessionId, fresh);
   return fresh;
 }
@@ -98,7 +98,6 @@ export async function saveQuestion(db: DB, ownerId: string, sessionId: string, p
   const next: OlsState = { ...state };
   if (patch.question !== undefined) next.question = String(patch.question).slice(0, 600);
   if (patch.unit !== undefined) next.unit = String(patch.unit).slice(0, 60);
-  if (patch.mode === "general" || patch.mode === "course") next.mode = patch.mode;
   if (patch.dv !== undefined) {
     if (patch.dv && !names.has(patch.dv)) throw new StatsError(`There is no variable called ${patch.dv}.`);
     next.dv = patch.dv;
@@ -372,7 +371,7 @@ export async function setTests(db: DB, ownerId: string, sessionId: string, tests
   return next;
 }
 
-/** Phase F options the course uses only on request: standardized coefficients and a nested F test of the controls. */
+/** Phase F options used only on request: standardized coefficients and a nested F test of the controls. */
 export async function setOptions(db: DB, ownerId: string, sessionId: string, options: { beta?: boolean; nestedF?: boolean }): Promise<OlsState> {
   const { state: cur } = await load(db, ownerId, sessionId);
   const state = must(cur);
@@ -454,7 +453,7 @@ export async function reportDocx(db: DB, ownerId: string, sessionId: string) {
 }
 
 /**
- * The analyst's own do-file, in the course template: header comments, setup, one commented block per stage
+ * The analyst's own do-file: header comments, setup, one commented block per stage
  * (only the commands that ran), log close and exit. Runs as is in Stata on the original data file.
  */
 export async function olsDoFile(db: DB, ownerId: string, sessionId: string) {

@@ -86,7 +86,7 @@ describe("the rules", () => {
 
 describe("the stages", () => {
   it("moves only when the user approves, logs each decision, and uses the prepared copies", async () => {
-    await O.startOls(db, owner, sessionId, "course");
+    await O.startOls(db, owner, sessionId);
     await O.saveQuestion(db, owner, sessionId, question);
     let s: OlsState = await O.profileVars(db, owner, sessionId);
     expect(s.vars.map((v) => v.level)).toEqual(["ordinal", "binary"]); // the suggestion, shown for the user to confirm
@@ -115,7 +115,7 @@ describe("the stages", () => {
     s = await O.runStage(db, owner, sessionId, "describe");
     const spec = calls.at(-1)!.body.spec as { dv: string; mode: string };
     expect(spec.dv).toBe("warmth_r");
-    expect(spec.mode).toBe("course");
+    expect(spec.mode).toBe("general");
     await O.approveStage(db, owner, sessionId, "describe");
     for (const st of ["screen", "models"] as const) {
       await O.runStage(db, owner, sessionId, st);
@@ -138,7 +138,7 @@ describe("the stages", () => {
   });
 
   it("puts prepared variables where the user said", async () => {
-    await O.startOls(db, owner, sessionId, "general");
+    await O.startOls(db, owner, sessionId);
     await O.saveQuestion(db, owner, sessionId, question);
     let s: OlsState = await O.profileVars(db, owner, sessionId);
     await O.saveQuestion(db, owner, sessionId, { vars: [{ ...s.vars[0] }, { ...s.vars[1], base: 0 }], interaction: { x: "party", z: "female" } });

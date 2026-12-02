@@ -300,7 +300,7 @@ def ols_(body: OlsBody):
             results = run_commands(ds, cmds)
             if all(r["ok"] for r in results):
                 t = O.table1(ds, sp)
-                payload = {"table1": t, "table1Png": O.table_png(t), "n": int(O.sample_mask(ds, sp).sum()) if not O.course(sp) else None, "shape": O.skew_check(ds, sp)}
+                payload = {"table1": t, "table1Png": O.table_png(t), "n": int(O.sample_mask(ds, sp).sum()), "shape": O.skew_check(ds, sp)}
         elif body.action == "screen":
             plan = O.screen_commands(ds, sp)
             cmds = _screen_cmds(plan)

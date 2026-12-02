@@ -1,8 +1,8 @@
-"""The OLS analyst: a fixed, taught workflow for linear regression (SO 8273 phases A-H).
+"""The OLS analyst: one fixed, established workflow for linear regression (stages A-H).
 
 Every step turns the user's decisions (the spec) into Stata commands, runs them in the engine, and
 builds the tables and the text from the engine's own numbers. Nothing here is written by an AI:
-the tables are code, the interpretations are the course's templates filled with the model's values,
+the tables are code, the interpretations are fixed templates filled with the model's values,
 and a result is only interpreted when it passes the significance gate.
 
 The spec (decided by the user, stage by stage):
@@ -145,7 +145,7 @@ def _check_expr(expr: str, ds: Dataset, made: set[str]):
 
 
 def prepare_commands(ds: Dataset, items: list[dict], warnings: list[str] | None = None) -> list[str]:
-    """Phase C, the course's way: never overwrite the original; build a new variable, label it, and check it
+    """Phase C:  never overwrite the original; build a new variable, label it, and check it
     against the original (tabulate old new, or summarize for many values).
 
     Each item has a kind:
@@ -266,7 +266,7 @@ def prepare_commands(ds: Dataset, items: list[dict], warnings: list[str] | None 
             span = sum(hi - lo for lo, hi in ranges) if ranges else 99
             cmds.append(f"tabulate {new}" if span <= 11 else f"summarize {new}, detail")
             if len(set(ranges)) > 1 and warnings is not None:
-                warnings.append(f"{new}: the items have different ranges, so some count more than others in the index. The course recodes every item to the same range (often 0/1) first.")
+                warnings.append(f"{new}: the items have different ranges, so some count more than others in the index. Recode every item to the same range (often 0/1) first.")
         elif kind == "log":
             x = ds.df[src].dropna() if src in ds.df.columns else None
             _check_name(new, ds, made)
@@ -349,8 +349,8 @@ def term(v: dict, in_interaction: bool = False) -> str:
 
 
 def rhs(spec: dict, interaction: bool, final: bool = False) -> str:
-    """The right-hand side. The interaction pair keeps its c./i. prefixes in every model, as the course
-    wrote them (c.generation i.hispanic, then c.generation##i.hispanic). In the final model a squared term
+    """The right-hand side. The interaction pair keeps its c./i. prefixes in every model, as Stata users
+    write them (c.generation i.hispanic, then c.generation##i.hispanic). In the final model a squared term
     the user chose after the RESET test enters as c.x##c.x."""
     it = spec.get("interaction")
     pair = (it["x"], it["z"]) if it else ()
@@ -453,20 +453,16 @@ def _by(res: list[dict], prefix: str) -> dict | None:
     return None
 
 
-def course(spec: dict) -> bool:
-    return spec.get("mode") == "course"
-
-
 def A(spec: dict) -> str:
     """The analytic-sample condition for descriptions and tests. General mode marks the model's own cases once
-    (generate analytic = e(sample)); course mode uses only taught syntax: the sample condition itself."""
-    return cond(spec) if course(spec) else " if analytic==1"
+    (generate analytic = e(sample))."""
+    return " if analytic==1"
 
 
 def sample_mask(ds: Dataset, spec: dict) -> pd.Series:
     from .expr import condition
 
-    if not course(spec) and "analytic" in ds.df.columns:
+    if "analytic" in ds.df.columns:
         return ds.df["analytic"] == 1
     return condition(spec.get("sampleIf") or None, ds.df)
 
@@ -502,8 +498,7 @@ def describe_commands(ds: Dataset, spec: dict) -> list[str]:
     w = weight_txt(spec, False)
     a = A(spec)
     cmds: list[str] = []
-    if not course(spec):
-        cmds += [f"quietly regress {spec['dv']} {rhs(spec, interaction=False)}{cond(spec)}"] + _drop(ds, "analytic") + ["generate analytic = e(sample)"]
+    cmds += [f"quietly regress {spec['dv']} {rhs(spec, interaction=False)}{cond(spec)}"] + _drop(ds, "analytic") + ["generate analytic = e(sample)"]
     cmds.append(f"summarize {' '.join([spec['dv']] + cont)}{a}, detail")
     for c in cats:
         cmds.append(f"tabulate {c}{a}{w}")
@@ -526,16 +521,13 @@ def table1(ds: Dataset, spec: dict) -> dict:
         s = df[name].astype(float).dropna()
         if is_categorical(v) or v["level"] == "binary":
             groups.append(len(rows))
-            rows.append([_label(spec, name, ds), f"{len(s):,}" if course(spec) else "", "", "", "", ""])
+            rows.append([_label(spec, name, ds), "", "", "", "", ""])
             counts = s.value_counts().sort_index()
             for val, n in counts.items():
                 rows.append([f"    {ds.value_label(name, val)}", "", "", "", "", f"{int(n):,} ({100 * n / len(s):.1f})"])
         else:
             rows.append([_label(spec, name, ds), f"{len(s):,}", f"{s.mean():.2f}", f"{s.std(ddof=1):.2f}", f"{s.median():.2f}", ""])
-    if course(spec):
-        note = f"Note. {'Cases where ' + spec['sampleIf'] if spec.get('sampleIf') else 'All cases'}; N differs by variable (missing values). The regression uses only cases with valid values on every model variable."
-    else:
-        note = f"Note. Analytic sample, N = {len(df):,} (cases with valid values on every model variable{', ' + spec['sampleIf'] if spec.get('sampleIf') else ''}). Unweighted."
+    note = f"Note. Analytic sample, N = {len(df):,} (cases with valid values on every model variable{', ' + spec['sampleIf'] if spec.get('sampleIf') else ''}). Unweighted."
     return {"title": "Table 1. Descriptive Statistics", "columns": ["Variable", "N", "M", "SD", "Mdn", "Frequency (%)"], "rows": rows, "note": note, "groups": groups}
 
 
@@ -630,7 +622,7 @@ def control_terms(spec: dict) -> list[str]:
 
 def models_commands(spec: dict) -> list[str]:
     """Phase F: the correlation matrix, then the models in steps; on request, standardized coefficients and a
-    formal nested F test of the controls (the course describes the R² change; the F test only when asked)."""
+    formal nested F test of the controls (the R² change is always described; the F test only when asked)."""
     ivs = corr_ivs(spec)
     opts = spec.get("options") or {}
     cmds = [f"pwcorr {spec['dv']} {' '.join(ivs)}{A(spec)}, sig", model_cmd(spec, "bivariate"), model_cmd(spec, "main")]
@@ -702,7 +694,7 @@ def table2(ds: Dataset, spec: dict) -> dict:
             else:
                 row.append("")
         rows.append(row)
-    return {"title": "Table 2. Correlations Among Model Variables", "columns": ["Variable"] + [str(i + 1) for i in range(len(names))], "rows": rows, "note": (f"Note. Pearson correlations, pairwise deletion as in pwcorr ({'cases where ' + spec['sampleIf'] if spec.get('sampleIf') else 'all cases'})." if course(spec) else f"Note. Pearson correlations, analytic sample (N = {len(df):,}).") + f"{_corr_note(spec, ds)} *p < .05, **p < .01, ***p < .001.", "groups": []}
+    return {"title": "Table 2. Correlations Among Model Variables", "columns": ["Variable"] + [str(i + 1) for i in range(len(names))], "rows": rows, "note": f"Note. Pearson correlations, analytic sample (N = {len(df):,})." + f"{_corr_note(spec, ds)} *p < .05, **p < .01, ***p < .001.", "groups": []}
 
 
 def coef_rows(ds: Dataset, spec: dict, summary: dict, e: dict) -> list[dict]:
@@ -746,8 +738,8 @@ def fit(ds: Dataset, cmd: str) -> tuple[dict, dict, list[dict]]:
     return sm, ds.last_est, res
 
 
-def table3(models: list[dict], title: str, robust: bool, mode: str = "course") -> dict:
-    """The instructor's format: b with stars, SE in parentheses beneath, leading zeros, no intercept row,
+def table3(models: list[dict], title: str, robust: bool) -> dict:
+    """Publication format: b with stars, SE in parentheses beneath, leading zeros, no intercept row,
     N and R² at the bottom, and the Note."""
     order: list[str] = []
     labels: dict[str, str] = {}
@@ -780,7 +772,7 @@ def model_summary(ds: Dataset, spec: dict, cmd: str, name: str) -> dict:
 
 
 def diagnose_commands(ds: Dataset, spec: dict) -> list[str]:
-    """Phase G, the course's order: each check starts with quietly regress of the main-effects model."""
+    """Phase G, in order: each check starts with quietly regress of the main-effects model."""
     ivs = corr_ivs(spec)
     q = diag_cmd(spec)
     cmds = ([f"pwcorr {' '.join(ivs)}{A(spec)}, sig"] if len(ivs) >= 2 else []) + [
@@ -789,13 +781,12 @@ def diagnose_commands(ds: Dataset, spec: dict) -> list[str]:
         q, "rvfplot, yline(0)", "hettest",
         q, *_drop(ds, "residuals"), "predict residuals, r", "histogram residuals, normal", "pnorm residuals", "sktest residuals",
     ]
-    if not course(spec):
-        cmds += [q, "estat ovtest"]
+    cmds += [q, "estat ovtest"]
     return cmds
 
 
 def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
-    """Each check's numbers and verdict against its stated cut-off, and the remedy the course prescribes."""
+    """Each check's numbers and verdict against its stated cut-off, and the standard remedy."""
     alpha = float(spec.get("alpha", 0.05))
     vif_cut = float(spec.get("vifCut", 10))
     ivs = corr_ivs(spec)
@@ -817,7 +808,7 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
     over4n = int((cd > 4 / n_model).sum()) if n_model else 0
     het = (_by(res, "hettest") or {}).get("summary", {})
     sk = ((_by(res, "sktest") or {}).get("summary", {}).get("results") or {}).get("residuals", {})
-    ov = (_by(res, "estat ovtest") or {}).get("summary") if spec.get("mode") != "course" else None
+    ov = (_by(res, "estat ovtest") or {}).get("summary")
     checks = [
         {
             "key": "multicollinearity",
@@ -836,7 +827,7 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
             "method": "Added-variable plots and Cook's distance",
             "numbers": {"maxCooksD": float(cd.max()) if len(cd) else float("nan"), "over1": over1, "over4n": over4n, "n": n_model},
             "problem": over1 > 0,
-            "finding": f"The largest Cook's D is {_f3(float(cd.max()))}; {over1} case{'s' if over1 != 1 else ''} above 1" + (f" ({over4n:,} above the stricter 4/N = {4 / n_model:.4f}, a screening rule only)." if spec.get("mode") != "course" else "."),
+            "finding": f"The largest Cook's D is {_f3(float(cd.max()))}; {over1} case{'s' if over1 != 1 else ''} above 1" + (f" ({over4n:,} above the stricter 4/N = {4 / n_model:.4f}, a screening rule only)."),
             "remedies": ["Check whether these cases are data errors and fix them", "Re-run the final model without them (cooksd<=1) and compare"] if over1 else [],
         },
         {
@@ -941,7 +932,7 @@ def _group_names(ds: Dataset, spec: dict, var: str) -> tuple[str, str]:
 
 
 def interpret(ds: Dataset, spec: dict, m: dict) -> dict:
-    """The course's interpretation templates, filled with the final model's numbers; non-significant terms are
+    """Fixed interpretation templates, filled with the final model's numbers; non-significant terms are
     named and not interpreted; every dummy names its reference group. With a logged outcome, effects are read as
     percentage changes, labelled as a calculation from b."""
     alpha = final_alpha(spec)
@@ -1082,7 +1073,7 @@ def lay_summary(ds: Dataset, spec: dict, m: dict) -> str:
 
 
 def final_payload(ds: Dataset, spec: dict, cmds: list[str], res: list[dict]) -> dict:
-    """Phase H: Table 3 in the instructor's format, the interpretations, and what each remedy changed."""
+    """Phase H: Table 3 in publication format, the interpretations, and what each remedy changed."""
     rem = spec.get("remedies") or {}
     cmd = model_cmd(spec, "final", final=True)
     m = model_summary(ds, spec, cmd, "Model 1")
@@ -1097,7 +1088,7 @@ def final_payload(ds: Dataset, spec: dict, cmds: list[str], res: list[dict]) -> 
     if spec.get("diagnostics"):
         out["diagnosticsText"] = diagnostics_paragraph(spec["diagnostics"], rem)
     if rem.get("dropInfluential"):
-        # the course's rule: re-run without the influential cases and compare; report both if results change
+        # standard practice: re-run without the influential cases and compare; report both if results change
         full = model_summary(ds, spec, model_cmd(spec, "final", final=True, all_cases=True), "All cases")
         full.pop("result", None)
         m2 = {**m, "name": "Cook's D ≤ 1"}
@@ -1257,7 +1248,7 @@ def _f3(x) -> str:
 
 
 def _lead(x) -> str:
-    """Leading zeros, three decimals, a real minus sign (the instructor's format)."""
+    """Leading zeros, three decimals, a real minus sign (publication format)."""
     return f"{float(x):.3f}".replace("-", "−")
 
 

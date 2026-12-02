@@ -108,7 +108,7 @@ export type StageResult = { runId: string; at: string; payload: Record<string, u
 
 export type OlsState = {
   stage: Stage;
-  mode: "general" | "course";
+  mode?: "general"; // kept for older saved states; the analyst has one set of conventions
   question: string;
   unit: string;
   dv: string;
@@ -133,7 +133,6 @@ export type OlsState = {
 
 export const emptyState = (): OlsState => ({
   stage: "question",
-  mode: "general",
   question: "",
   unit: "individuals",
   dv: "",
@@ -228,7 +227,7 @@ export function engineSpec(s: OlsState, diagnostics?: unknown) {
     weight: s.weight,
     alpha: s.alpha,
     vifCut: s.vifCut,
-    mode: s.mode,
+    mode: "general",
     labels: s.labels,
     remedies: s.remedies,
     options: s.options ?? {},

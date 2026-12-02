@@ -39,7 +39,7 @@ export default async function AnalystPage({ params }: { params: Promise<{ slug: 
           <p className="mt-3 max-w-2xl text-[18px] text-on-green-muted">{a.short}</p>
           <p className="mt-2 max-w-2xl text-[15px] text-on-green-muted">{a.forWho}</p>
           <div className="mt-6 flex flex-wrap gap-2 text-[13px] text-on-green-muted">
-            {["You approve every step", "Tables built by code, not written by AI", "Stata commands you can rerun", "Course or general conventions"].map((t) => (
+            {["You approve every step", "Tables built by code, not written by AI", "Stata commands you can rerun", "Word report and editable write-up"].map((t) => (
               <span key={t} className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1">
                 <Icon name="check" size={13} className="text-amber" /> {t}
               </span>

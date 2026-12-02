@@ -79,7 +79,6 @@ export function OlsAnalyst(props: { session: { id: string; title: string; fileNa
           <div className="min-w-0 flex-1">
             <div className="truncate font-display text-[17px] font-bold">
               OLS analyst · {session.title}
-              {state && <span className="ml-2 rounded-full bg-parchment px-2 py-0.5 align-middle text-[12px] font-bold text-ink-muted">{state.mode === "course" ? "Course conventions" : "General research"}</span>}
             </div>
             <div className="text-[13px] text-ink-muted">
               {session.fileName} · {session.nObs.toLocaleString()} rows · {session.nVars} variables
@@ -101,7 +100,7 @@ export function OlsAnalyst(props: { session: { id: string; title: string; fileNa
       </div>
 
       {!state ? (
-        <Welcome sessionId={session.id} busy={busy} canRun={canRun} onStart={(mode) => act(() => olsStartAction(session.id, mode))} />
+        <Welcome sessionId={session.id} busy={busy} canRun={canRun} onStart={() => act(() => olsStartAction(session.id))} />
       ) : (
         <div className="mx-auto mt-6 grid max-w-[1080px] gap-5 px-3 sm:px-6 lg:grid-cols-[230px_1fr]">
           <nav aria-label="Stages" className="lg:sticky lg:top-4 lg:self-start">
@@ -158,8 +157,7 @@ type Ctx = {
   canRun: boolean;
 };
 
-function Welcome({ busy, canRun, onStart }: { sessionId: string; busy: boolean; canRun: boolean; onStart: (mode: "general" | "course") => void }) {
-  const [mode, setMode] = useState<"general" | "course">("general");
+function Welcome({ busy, canRun, onStart }: { sessionId: string; busy: boolean; canRun: boolean; onStart: () => void }) {
   return (
     <div className="mx-auto mt-8 max-w-[760px] px-3 sm:px-6">
       <div className="rounded-[28px] border border-line bg-white p-6 sm:p-10">
@@ -182,24 +180,7 @@ function Welcome({ busy, canRun, onStart }: { sessionId: string; busy: boolean; 
           <li>Every number comes from the statistics engine. The tables are built by code from that output, not written by AI.</li>
           <li>Every step runs as Stata commands, so the whole analysis exports as a do-file you can run in Stata.</li>
         </ul>
-        <fieldset className="mt-7">
-          <legend className="text-sm font-bold">Which conventions?</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                ["general", "General research", "Standard practice for theses, papers and reports. Includes the optional functional-form test."],
-                ["course", "Course assignment", "Only the commands taught in a first graduate statistics course, with the instructor-style conventions."],
-              ] as const
-            ).map(([v, t, d]) => (
-              <label key={v} className={`cursor-pointer rounded-xl border p-3 text-sm ${mode === v ? "border-ink bg-parchment" : "border-line"}`}>
-                <input type="radio" name="mode" className="mr-2" checked={mode === v} onChange={() => setMode(v)} />
-                <b>{t}</b>
-                <span className="mt-1 block text-ink-muted">{d}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button type="button" className="btn-primary mt-7" disabled={busy || !canRun} onClick={() => onStart(mode)}>
+        <button type="button" className="btn-primary mt-7" disabled={busy || !canRun} onClick={() => onStart()}>
           {busy ? "Starting…" : "Start →"}
         </button>
         {!canRun && <p className="mt-3 text-sm text-ink-muted">Your trial has ended. Upgrade to run analyses.</p>}
@@ -601,7 +582,7 @@ function PrepareStage({ ctx, readOnly }: { ctx: Ctx; readOnly: boolean }) {
   return (
     <div className="space-y-5">
       <p className="text-[15px]">
-        The course rule: never overwrite an original variable. Each change makes a new variable, labelled and checked against the original. Missing-data codes found in stage A are listed already; add any other change the analysis needs.
+        The original variables are never overwritten. Each change makes a new variable, labelled and checked against the original. Missing-data codes found in stage A are listed already; add any other change the analysis needs.
       </p>
       {items.map((it, i) => (
         <PrepCard key={i} it={it} ctx={ctx} prof={prof} onChange={(p) => update(i, p)} onRemove={() => remove(i)} />
@@ -1188,7 +1169,7 @@ function FinalResults({ ctx, p }: { ctx: Ctx; p: Record<string, unknown> }) {
           </dl>
         </Section>
       )}
-      <p className="text-[13.5px] text-ink-muted">The text is built from the course's templates and the model's own numbers. Edit the wording freely; if you change a number, check it against Table 3.</p>
+      <p className="text-[13.5px] text-ink-muted">The text is built from fixed templates and the model's own numbers. Edit the wording freely; if you change a number, check it against Table 3.</p>
       <div className="flex flex-wrap gap-2">
         {dirty && (
           <button type="button" className="btn-outline" disabled={busy} onClick={() => act(() => olsTextsAction(sessionId, t))}>

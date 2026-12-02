@@ -31,8 +31,8 @@ async function wrap(sessionId: string, fn: (userId: string) => Promise<Omit<OlsR
   }
 }
 
-export async function olsStartAction(sessionId: string, mode: "general" | "course") {
-  return wrap(sessionId, async (uid) => ({ state: await startOls(getDb(), uid, sessionId, mode) }));
+export async function olsStartAction(sessionId: string) {
+  return wrap(sessionId, async (uid) => ({ state: await startOls(getDb(), uid, sessionId) }));
 }
 export async function olsRestartAction(sessionId: string) {
   return wrap(sessionId, async (uid) => ({ state: await restartOls(getDb(), uid, sessionId) }));

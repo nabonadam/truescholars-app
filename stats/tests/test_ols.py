@@ -145,19 +145,6 @@ def run_all(client, spec, hist, stages=("describe", "screen", "models", "diagnos
     return out
 
 
-def test_course_mode_uses_only_taught_syntax(client):
-    spec = {**SPEC, "mode": "course", "sampleIf": "region<=4", "vars": [v for v in SPEC["vars"] if v["name"] != "inc"]}
-    hist: list[str] = []
-    out = run_all(client, spec, hist)
-    cmds = [c for r in out.values() for c in r["commands"]]
-    assert not any("e(sample)" in c or "analytic" in c or c.startswith("capture") or "ovtest" in c for c in cmds)
-    assert any(c.startswith("summarize wellbeing age educ if region<=4, detail") for c in cmds)
-    assert "Cases where region<=4" in out["describe"]["payload"]["table1"]["note"]
-    # running diagnostics again drops the variables it made, without capture
-    again = post(client, {"action": "preview", "stage": "diagnose", "history": hist, "spec": spec})["commands"]
-    assert "drop cooksd" in again and "drop residuals" in again
-
-
 def test_remedies_and_options(client):
     spec = {**SPEC, "vars": [v for v in SPEC["vars"] if v["name"] != "inc"], "options": {"beta": True, "nestedF": True}}
     hist: list[str] = []
