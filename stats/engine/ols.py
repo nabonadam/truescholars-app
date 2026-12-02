@@ -265,6 +265,17 @@ def analytic_vars(spec: dict) -> list[str]:
     return [spec["dv"]] + [v["name"] for v in spec["vars"]]
 
 
+def corr_ivs(spec: dict) -> list[str]:
+    """Predictors a Pearson correlation means something for: interval, ordinal treated as continuous, and binary.
+    Categories with no order (or entered as categories) are left out; their VIFs still cover multicollinearity."""
+    return [v["name"] for v in spec["vars"] if not is_categorical(v)]
+
+
+def _corr_note(spec: dict, ds: Dataset | None = None) -> str:
+    left = [v["name"] for v in spec["vars"] if is_categorical(v)]
+    return f" {', '.join(_label(spec, n, ds) for n in left)} {'is' if len(left) == 1 else 'are'} categorical with more than two groups and not shown." if left else ""
+
+
 # ───────────────────────── D. describe ─────────────────────────
 
 
@@ -349,7 +360,8 @@ def screen_results(ds: Dataset, spec: dict, plan: list[tuple[dict, str, dict]], 
         sm = (r or {}).get("summary") or {}
         name = _label(spec, v["name"], ds)
         if t["test"] == "ttest":
-            stat, df_, p = sm.get("t"), sm.get("df"), sm.get("p")
+            # Stata's ttest, by() prints the equal-variance test unless asked for unequal: report that one
+            stat, df_, p = sm.get("pooled_t", sm.get("t")), sm.get("pooled_df", sm.get("df")), sm.get("pooled_p", sm.get("p"))
             means = sm.get("means") or []
             groups = sm.get("groups") or []
             txt = f"t({_int(df_)}) = {_f2(stat)}"
@@ -370,7 +382,7 @@ def screen_results(ds: Dataset, spec: dict, plan: list[tuple[dict, str, dict]], 
             sentences.append(f"{name}: the null hypothesis of no relationship with {dv.lower() if dv.isupper() is False else dv} was rejected, {txt}, p {_pfull(p)}." + (f" ({detail})" if detail else ""))
         else:
             sentences.append(f"{name}: not significant ({txt}, p {_pfull(p)}); we fail to reject the null hypothesis.")
-    table = {"title": "Table. Bivariate Tests with " + dv, "columns": ["Independent variable", "Test", "Statistic", "p", f"Significant (α = {_alpha(alpha)})"], "rows": rows, "note": "Note. Each test uses the analytic sample.", "groups": []}
+    table = {"title": "Table S1. Bivariate Tests with " + dv, "columns": ["Independent variable", "Test", "Statistic", "p", f"Significant (α = {_alpha(alpha)})"], "rows": rows, "note": "Note. Each test uses the analytic sample.", "groups": []}
     return {"table": table, "sentences": sentences}
 
 
@@ -378,7 +390,7 @@ def screen_results(ds: Dataset, spec: dict, plan: list[tuple[dict, str, dict]], 
 
 
 def models_commands(spec: dict) -> list[str]:
-    ivs = [v["name"] for v in spec["vars"]]
+    ivs = corr_ivs(spec)
     cmds = [f"pwcorr {spec['dv']} {' '.join(ivs)} if analytic==1, sig", model_cmd(spec, "bivariate"), model_cmd(spec, "main")]
     if spec.get("interaction"):
         cmds.append(model_cmd(spec, "interaction"))
@@ -387,7 +399,7 @@ def models_commands(spec: dict) -> list[str]:
 
 def table2(ds: Dataset, spec: dict) -> dict:
     """Table 2: lower-triangle correlations of the DV and all IVs with stars (analytic sample)."""
-    names = analytic_vars(spec)
+    names = [spec["dv"]] + corr_ivs(spec)
     df = ds.df[ds.df["analytic"] == 1][names].astype(float) if "analytic" in ds.df.columns else ds.df[names].dropna().astype(float)
     rows = []
     for i, a in enumerate(names):
@@ -402,7 +414,7 @@ def table2(ds: Dataset, spec: dict) -> dict:
             else:
                 row.append("")
         rows.append(row)
-    return {"title": "Table 2. Correlations Among Model Variables", "columns": ["Variable"] + [str(i + 1) for i in range(len(names))], "rows": rows, "note": f"Note. Pearson correlations, analytic sample (N = {len(df):,}). *p < .05, **p < .01, ***p < .001.", "groups": []}
+    return {"title": "Table 2. Correlations Among Model Variables", "columns": ["Variable"] + [str(i + 1) for i in range(len(names))], "rows": rows, "note": f"Note. Pearson correlations, analytic sample (N = {len(df):,}).{_corr_note(spec, ds)} *p < .05, **p < .01, ***p < .001.", "groups": []}
 
 
 def coef_rows(ds: Dataset, spec: dict, summary: dict, e: dict) -> list[dict]:
@@ -477,10 +489,9 @@ def model_summary(ds: Dataset, spec: dict, cmd: str, name: str) -> dict:
 
 
 def diagnose_commands(spec: dict) -> list[str]:
-    ivs = [v["name"] for v in spec["vars"]]
+    ivs = corr_ivs(spec)
     q = diag_cmd(spec)
-    cmds = [
-        f"pwcorr {' '.join(ivs)} if analytic==1, sig",
+    cmds = ([f"pwcorr {' '.join(ivs)} if analytic==1, sig"] if len(ivs) >= 2 else []) + [
         q, "vif",
         q, "avplots", "capture drop cooksd", "predict cooksd, cooksd", "summarize cooksd", "list cooksd if cooksd>1 & cooksd<.",
         q, "rvfplot, yline(0)", "hettest",
@@ -495,7 +506,7 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
     """Each check's numbers and verdict against its stated cut-off, and the remedy the course prescribes."""
     alpha = float(spec.get("alpha", 0.05))
     vif_cut = float(spec.get("vifCut", 10))
-    ivs = [v["name"] for v in spec["vars"]]
+    ivs = corr_ivs(spec)
     sub = ds.df[ds.df["analytic"] == 1][ivs].astype(float)
     pairs = []
     for i, a in enumerate(ivs):
@@ -522,7 +533,8 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
             "method": "Correlation matrix of the independent variables and variance inflation factors (VIF)",
             "numbers": {"maxR": top[3], "maxRPair": [top[1], top[2]], "maxVif": max_vif, "maxVifVar": max_name, "vifCut": vif_cut},
             "problem": bool(multi_bad),
-            "finding": (f"The largest correlation between independent variables is r = {_r(top[3])} ({top[1]} and {top[2]}); VIFs range from {min(vifs.values()):.2f} to {max_vif:.2f}" if vifs else "VIFs not available")
+            "finding": (f"The largest correlation between independent variables is r = {_r(top[3])} ({top[1]} and {top[2]}); " if pairs else "")
+            + (f"VIFs range from {min(vifs.values()):.2f} to {max_vif:.2f}" if vifs else "VIFs not available")
             + (f", all below the cut-off of {vif_cut:g}." if not multi_bad else f"; {'a VIF is above ' + format(vif_cut, 'g') if max_vif > vif_cut else 'a correlation is above .8'}."),
             "remedies": [] if not multi_bad else ["Explain it and test the correlated variables jointly", "Combine them into an index", "Drop one only with a theoretical reason (dropping causes omitted-variable bias), then re-run vif"],
         },
@@ -559,7 +571,7 @@ def diagnose(ds: Dataset, spec: dict, res: list[dict]) -> dict:
     if ov:
         checks.append({
             "key": "specification",
-            "title": "Functional form (optional)",
+            "title": "Functional form",
             "method": "Ramsey RESET test (estat ovtest) and the residual-versus-fitted plot",
             "numbers": {"F": ov.get("F"), "df": ov.get("df"), "p": ov.get("p")},
             "problem": ov.get("p") is not None and ov["p"] < alpha,
@@ -577,7 +589,7 @@ def diagnostics_paragraph(diag: dict, remedies: dict) -> str:
     mn = m["numbers"]
     s = ["Regression diagnostics were conducted on the main-effects model to check the OLS assumptions."]
     s.append(
-        f"Multicollinearity was assessed with a correlation matrix and variance inflation factors; the largest correlation between independent variables was r = {_r(mn['maxR'])} and VIFs did not exceed {mn['maxVif']:.2f}"
+        f"Multicollinearity was assessed with a correlation matrix and variance inflation factors; " + (f"the largest correlation between independent variables was r = {_r(mn['maxR'])} and " if mn["maxRPair"][0] else "") + f"VIFs did not exceed {mn['maxVif']:.2f}"
         + (f", below the cut-off of {mn['vifCut']:g}." if not m["problem"] else f", which exceeds the cut-off of {mn['vifCut']:g}.")
     )
     i = inf["numbers"]

@@ -214,7 +214,11 @@ export function methodsText(s: OlsState, n?: number) {
     `The dependent variable is ${dv}${s.dvSource && s.dvSource !== s.dv ? ` (recoded from ${s.dvSource}, with missing-data codes set to missing)` : ""}. ` +
       `The independent variables are ${s.vars.map((v) => `${label(s, v.name)} (${lvl(v)}${v.role === "focal" ? ", focal" : ""})`).join(", ")}.`,
   );
-  const refs = s.vars.filter((v) => v.level === "binary" || v.level === "nominal" || v.asContinuous === false).map((v) => `${label(s, v.name)} (reference: value ${v.base})`);
+  const refName = (v: OlsVar) => {
+    const val = s.profile?.find((p) => p.name === (v.source ?? v.name))?.values.find((x) => x.value === v.base);
+    return val?.label ? val.label : `value ${v.base}`;
+  };
+  const refs = s.vars.filter((v) => v.level === "binary" || v.level === "nominal" || v.asContinuous === false).map((v) => `${label(s, v.name)} (reference: ${refName(v)})`);
   if (refs.length) parts.push(`Categorical predictors are compared with a reference group: ${refs.join("; ")}.`);
   parts.push(
     `The analytic sample ${s.sampleIf ? `is restricted to cases where ${s.sampleIf} and ` : ""}includes cases with valid values on every model variable (listwise deletion)${n ? `, N = ${n.toLocaleString("en-US")}` : ""}.`,

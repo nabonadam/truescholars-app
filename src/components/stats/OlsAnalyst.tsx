@@ -941,8 +941,8 @@ function Tables({ tables, downloads, sessionId }: { tables: Table[]; downloads?:
   return (
     <div className="space-y-3">
       {tables.filter(Boolean).map((t, i) => {
-        const num = t.title.match(/^Table (\d+)\./)?.[1];
-        return <ApaTable key={i} n={num ? Number(num) : i + 1} table={{ ...t, title: t.title.replace(/^Table\s*\d*\.\s*/, ""), note: t.note.replace(/^Note\.\s*/, "") }} />;
+        const num = t.title.match(/^Table (\w+)\./)?.[1];
+        return <ApaTable key={i} n={num ?? i + 1} table={{ ...t, title: t.title.replace(/^Table\s*\w*\.\s*/, ""), note: t.note.replace(/^Note\.\s*/, "") }} />;
       })}
       {downloads && sessionId && (
         <div className="flex flex-wrap gap-3 text-sm">

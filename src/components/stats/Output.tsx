@@ -68,7 +68,7 @@ export function CommandEcho({ command, dim = false }: { command: string; dim?: b
   );
 }
 
-export function ApaTable({ table, n }: { table: TableOut; n: number }) {
+export function ApaTable({ table, n }: { table: TableOut; n: number | string }) {
   const groups = new Set(table.groups);
   return (
     <figure className="apa overflow-x-auto bg-white px-5 py-5 text-[#111] sm:px-7">

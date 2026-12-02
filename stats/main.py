@@ -305,7 +305,7 @@ def ols_(body: OlsBody):
                 models = [O.model_summary(ds, sp, c, n) for c, n in zip(cmds[1:], ["Bivariate", "Main effects", "Interaction"])]
                 for m in models:
                     m.pop("result", None)
-                t3 = O.table3(models, "Table. OLS Regression Models Predicting " + O._label(sp, sp["dv"], ds), robust=False)
+                t3 = O.table3(models, "Table S2. OLS Regression Models Predicting " + O._label(sp, sp["dv"], ds), robust=False)
                 payload = {"table2": t2, "table2Png": O.table_png(t2, 9 if len(sp["vars"]) > 5 else 7.5), "models": models, "comparison": t3, "comparisonPng": O.table_png(t3)}
         elif body.action == "diagnose":
             cmds = O.diagnose_commands(sp)
