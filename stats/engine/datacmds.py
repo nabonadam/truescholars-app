@@ -57,7 +57,10 @@ def generate(ds: Dataset, cmd: Command) -> Result:
         missing = int((out == "").sum())
     ds.df[name] = out
     log = f"(1 missing value generated)" if missing == 1 else (f"({missing:,} missing values generated)" if missing else "")
-    return Result(log=log, changes_data=True, summary={"generated": name, "missing": missing})
+    summ = {"generated": name, "missing": missing}
+    if "sample" in cmd.raw and re.search(r"\be\(\s*sample\s*\)", cmd.raw) and ds.last_est:
+        summ["est"] = ds.last_est["cmd"]  # replaying the history re-fits the model first
+    return Result(log=log, changes_data=True, summary=summ)
 
 
 def replace(ds: Dataset, cmd: Command) -> Result:

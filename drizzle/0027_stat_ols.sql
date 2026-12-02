@@ -1,0 +1,1 @@
+ALTER TABLE "stat_sessions" ADD COLUMN "ols" jsonb;

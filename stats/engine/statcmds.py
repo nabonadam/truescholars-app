@@ -1407,4 +1407,4 @@ def anova(ds: Dataset, cmd: Command) -> Result:
     ]
     rows.append(["Residual", fmt.apa_num(rss), str(int(dfr)), fmt.apa_num(rss / dfr), "", "", ""])
     note = f"N = {n:,}. R² = {fmt.apa_r(r2)}. Partial sums of squares (Type III), as in Stata."
-    return Result(log="\n".join(lines), tables=[Table(f"Analysis of variance for {nice(ds, y)}", ["Source", "SS", "df", "MS", "F", "p", "Partial η²"], rows, note=note)], summary={"test": "ANOVA", "n": n, "r2": r2, "effects": [{"term": r[0], "F": r[4], "p": r[5], "partial_eta2": r[6]} for r in rows[:-1]]})
+    return Result(log="\n".join(lines), tables=[Table(f"Analysis of variance for {nice(ds, y)}", ["Source", "SS", "df", "MS", "F", "p", "Partial η²"], rows, note=note)], summary={"test": "ANOVA", "n": n, "r2": r2, "F_model": float(Fm), "p_model": pm, "df_model": [int(dfm), int(dfr)], "effects": [{"term": r[0], "F": r[4], "p": r[5], "partial_eta2": r[6], "F_value": float(tr["F"]), "p_value": float(tr["PR(>F)"]), "df": [int(tr["df"]), int(dfr)]} for r, (_, tr) in zip(rows[:-1], [(i, r_) for i, r_ in tab.iterrows() if i not in ("Intercept", "Residual")])]})

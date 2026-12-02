@@ -147,6 +147,15 @@ def run_line(ds: Dataset, line: str) -> Result:
     if not stripped or stripped.startswith(("*", "//")):
         return Result(log="")
     first = stripped.split(None, 1)[0].lower().rstrip(",")
+    if first in ("capture", "cap") and " " in stripped:
+        rest = stripped.split(None, 1)[1]
+        if rest.split()[0].lower() not in ("log", "clear"):
+            # Stata's capture: run it, and carry on quietly if it fails (capture drop x when x may not exist)
+            try:
+                r = run_line(ds, rest)
+            except StataError:
+                return Result(log="")
+            return Result(log="", changes_data=r.changes_data, summary={**(r.summary or {}), "captured": True})
     if first in ("clear", "capture", "cap", "log", "quietly", "qui") and not stripped.lower().startswith(("quietly ", "qui ")):
         return Result(log=f"({first}: not needed here, so it was skipped; your data stays loaded)")
     m = re.match(r"^nestreg\s*(?:,[^:]*)?:\s*(.*)$", stripped, re.I | re.S)
@@ -168,6 +177,7 @@ def run_line(ds: Dataset, line: str) -> Result:
     from . import expr as _expr
 
     _expr.RNG = ds.rng
+    _expr.ESAMPLE = ds.last_est.get("sample") if ds.last_est else None
     cmd = parse(stripped)
     if cmd.svy:
         return sv.svy_dispatch(ds, cmd)

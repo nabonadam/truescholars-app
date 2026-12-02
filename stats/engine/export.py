@@ -11,19 +11,27 @@ from .data import Dataset
 FONT = "Times New Roman"
 
 
-def docx_bytes(title: str, tables: list[dict], images: list[dict] | None = None) -> bytes:
-    """APA 7 tables: bold table number, italic title, horizontal rules only, note below."""
+def _word():
     from docx import Document
-    from docx.enum.table import WD_TABLE_ALIGNMENT
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
-    from docx.shared import Inches, Pt
+    from docx.shared import Pt
 
     doc = Document()
     st = doc.styles["Normal"]
     st.font.name, st.font.size = FONT, Pt(12)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+    return doc
+
+
+def _add_table(doc, t: dict, k: int):
+    """An APA 7 table: bold table number, italic title, horizontal rules only, note below."""
+    import re
+
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt
 
     def border(cell, *sides):
         tcPr = cell._tc.get_or_add_tcPr()
@@ -36,70 +44,114 @@ def docx_bytes(title: str, tables: list[dict], images: list[dict] | None = None)
             b.append(el)
         tcPr.append(b)
 
+    title = re.sub(r"^Table\s*\d*\.?\s*", "", t["title"])
+    p = doc.add_paragraph()
+    p.add_run(f"Table {k}").bold = True
+    p.paragraph_format.space_after = Pt(0)
+    p = doc.add_paragraph()
+    p.add_run(title).italic = True
+    cols = t["columns"]
+    tbl = doc.add_table(rows=1 + len(t["rows"]), cols=len(cols))
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    # widths from content: first column holds labels, the rest share what is left of 6.5 in
+    lens = [max([len(str(c))] + [len(str(r[j])) for r in t["rows"] if j < len(r)]) for j, c in enumerate(cols)]
+    first = min(max(lens[0] * 0.085, 1.3), 2.8) if len(cols) > 1 else 6.5
+    rest = sum(max(x, 4) for x in lens[1:]) or 1
+    widths = [first] + [(6.5 - first) * max(x, 4) / rest for x in lens[1:]]
+    for j, w in enumerate(widths):
+        tbl.columns[j].width = Inches(w)
+        for row in tbl.rows:
+            row.cells[j].width = Inches(w)
+    groups = set(t.get("groups") or [])
+    italic = {"N", "M", "SD", "Mdn", "p", "r", "b", "SE", "t", "F"}
+    for j, c in enumerate(cols):
+        cell = tbl.rows[0].cells[j]
+        cell.text = ""
+        run = cell.paragraphs[0].add_run(c)
+        run.font.size = Pt(10.5)
+        run.italic = c in italic
+        cell.paragraphs[0].paragraph_format.space_after = Pt(1)
+        cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
+        border(cell, "top", "bottom")
+    for i, row in enumerate(t["rows"]):
+        last = i == len(t["rows"]) - 1
+        for j in range(len(cols)):
+            val = str(row[j]) if j < len(row) else ""
+            cell = tbl.rows[i + 1].cells[j]
+            cell.text = ""
+            run = cell.paragraphs[0].add_run(val)
+            run.font.size = Pt(10.5)
+            if i in groups and j == 0:
+                run.italic = True
+            para = cell.paragraphs[0]
+            para.paragraph_format.space_after = Pt(1)
+            if j == 0 and val.startswith(" "):
+                para.paragraph_format.left_indent = Inches(0.2)
+                run.text = val.strip()
+            para.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
+            if last:
+                border(cell, "bottom")
+    if t.get("note"):
+        p = doc.add_paragraph()
+        p.add_run("Note. ").italic = True
+        p.add_run(re.sub(r"^Note\.\s*", "", t["note"])).font.size = Pt(10)
+    doc.add_paragraph()
+
+
+def _add_image(doc, im: dict, k: int):
+    import base64
+
+    from docx.shared import Inches, Pt
+
+    p = doc.add_paragraph()
+    p.add_run(f"Figure {k}").bold = True
+    p.paragraph_format.space_after = Pt(0)
+    doc.add_paragraph().add_run(im.get("title", "")).italic = True
+    doc.add_picture(io.BytesIO(base64.b64decode(im["png"])), width=Inches(5.5))
+    doc.add_paragraph()
+
+
+def docx_bytes(title: str, tables: list[dict], images: list[dict] | None = None) -> bytes:
+    from docx.shared import Pt
+
+    doc = _word()
     if title:
         h = doc.add_paragraph()
         r = h.add_run(title)
         r.bold, r.font.size = True, Pt(13)
     for k, t in enumerate(tables, 1):
-        p = doc.add_paragraph()
-        p.add_run(f"Table {k}").bold = True
-        p.paragraph_format.space_after = Pt(0)
-        p = doc.add_paragraph()
-        p.add_run(t["title"]).italic = True
-        cols = t["columns"]
-        tbl = doc.add_table(rows=1 + len(t["rows"]), cols=len(cols))
-        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-        tbl.autofit = False
-        # widths from content: first column holds labels, the rest share what is left of 6.5 in
-        lens = [max([len(str(c))] + [len(str(r[j])) for r in t["rows"] if j < len(r)]) for j, c in enumerate(cols)]
-        first = min(max(lens[0] * 0.085, 1.3), 2.8) if len(cols) > 1 else 6.5
-        rest = sum(max(x, 4) for x in lens[1:]) or 1
-        widths = [first] + [(6.5 - first) * max(x, 4) / rest for x in lens[1:]]
-        for j, w in enumerate(widths):
-            tbl.columns[j].width = Inches(w)
-            for row in tbl.rows:
-                row.cells[j].width = Inches(w)
-        groups = set(t.get("groups") or [])
-        for j, c in enumerate(cols):
-            cell = tbl.rows[0].cells[j]
-            cell.text = ""
-            run = cell.paragraphs[0].add_run(c)
-            run.font.size = Pt(10.5)
-            cell.paragraphs[0].paragraph_format.space_after = Pt(1)
-            cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
-            border(cell, "top", "bottom")
-        for i, row in enumerate(t["rows"]):
-            last = i == len(t["rows"]) - 1
-            for j in range(len(cols)):
-                val = str(row[j]) if j < len(row) else ""
-                cell = tbl.rows[i + 1].cells[j]
-                cell.text = ""
-                run = cell.paragraphs[0].add_run(val)
-                run.font.size = Pt(10.5)
-                if i in groups and j == 0:
-                    run.italic = True
-                para = cell.paragraphs[0]
-                para.paragraph_format.space_after = Pt(1)
-                if j == 0 and val.startswith(" "):
-                    para.paragraph_format.left_indent = Inches(0.2)
-                    run.text = val.strip()
-                para.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
-                if last:
-                    border(cell, "bottom")
-        if t.get("note"):
-            p = doc.add_paragraph()
-            p.add_run("Note. ").italic = True
-            p.add_run(t["note"]).font.size = Pt(10)
-        doc.add_paragraph()
+        _add_table(doc, t, k)
     for k, im in enumerate(images or [], 1):
-        import base64
+        _add_image(doc, im, k)
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
 
-        p = doc.add_paragraph()
-        p.add_run(f"Figure {k}").bold = True
-        p.paragraph_format.space_after = Pt(0)
-        doc.add_paragraph().add_run(im.get("title", "")).italic = True
-        doc.add_picture(io.BytesIO(base64.b64decode(im["png"])), width=Inches(5.5))
-        doc.add_paragraph()
+
+def report_docx(title: str, sections: list[dict]) -> bytes:
+    """A results write-up: headed sections of paragraphs, with tables and figures numbered through the document.
+    section: {heading, paragraphs: [str], tables: [table], images: [image]}"""
+    from docx.shared import Pt
+
+    doc = _word()
+    h = doc.add_paragraph()
+    r = h.add_run(title)
+    r.bold, r.font.size = True, Pt(14)
+    nt = nf = 0
+    for sec in sections:
+        if sec.get("heading"):
+            p = doc.add_paragraph()
+            p.add_run(sec["heading"]).bold = True
+        for para in sec.get("paragraphs") or []:
+            if para.strip():
+                doc.add_paragraph(para.strip())
+        for t in sec.get("tables") or []:
+            nt += 1
+            _add_table(doc, t, nt)
+        for im in sec.get("images") or []:
+            nf += 1
+            _add_image(doc, im, nf)
     buf = io.BytesIO()
     doc.save(buf)
     return buf.getvalue()

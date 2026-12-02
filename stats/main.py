@@ -21,7 +21,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from engine.data import Dataset, StataError, load_path, variables_meta
-from engine.export import dataset_bytes, docx_bytes, xlsx_bytes
+from engine.export import dataset_bytes, docx_bytes, report_docx, xlsx_bytes
 from engine.run import apply_history, run_commands
 from engine.syntax import DATA_COMMANDS, parse
 
@@ -225,6 +225,120 @@ def run(body: RunBody):
     return out
 
 
+class OlsBody(LoadBody):
+    action: str  # profile | prepare | describe | screen | models | diagnose | final | preview
+    stage: str = ""  # for preview: which stage's commands
+    spec: dict = Field(default_factory=dict)
+    names: list[str] = Field(default_factory=list)
+    items: list[dict] = Field(default_factory=list)
+
+
+def _kept(results: list[dict]) -> list[str]:
+    kept: list[str] = []
+    for r in results:
+        if not (r.get("ok") and r.get("changesData")):
+            continue
+        est = (r.get("summary") or {}).get("est")
+        if est and (not kept or kept[-1] != est):
+            kept.append(est)
+        kept.append(r["command"])
+    return kept
+
+
+@app.post("/ols", dependencies=[Depends(auth)])
+def ols_(body: OlsBody):
+    """The OLS analyst's stages: the user's decisions (spec) become Stata commands, run here; the tables,
+    checks and text are built from the results by code."""
+    from engine import ols as O
+
+    try:
+        ds = state(body.datasetId, body.history, writable=body.action not in ("profile", "preview"))
+    except StataError as e:
+        raise HTTPException(422, f"Replaying your earlier commands failed: {e}") from e
+    ds.last_est = None
+    sp = body.spec
+    try:
+        if body.action == "profile":
+            return {"profile": O.profile(ds, body.names)}
+        if body.action == "preview":
+            stage = body.stage
+            if stage == "prepare":
+                return {"commands": O.prepare_commands(ds, body.items)}
+            if stage == "describe":
+                return {"commands": O.describe_commands(sp)}
+            if stage == "screen":
+                plan = O.screen_commands(ds, sp)
+                return {"commands": [c for _, c, _ in plan], "tests": [{"var": v["name"], **t} for v, _, t in plan]}
+            if stage == "models":
+                return {"commands": O.models_commands(sp)}
+            if stage == "diagnose":
+                return {"commands": O.diagnose_commands(sp)}
+            if stage == "final":
+                return {"commands": [O.model_cmd(sp, "final", final=True)]}
+            raise StataError("unknown stage")
+        payload: dict = {}
+        if body.action == "prepare":
+            cmds = O.prepare_commands(ds, body.items)
+            results = run_commands(ds, cmds)
+        elif body.action == "describe":
+            cmds = O.describe_commands(sp)
+            results = run_commands(ds, cmds)
+            if all(r["ok"] for r in results):
+                t = O.table1(ds, sp)
+                payload = {"table1": t, "table1Png": O.table_png(t), "n": int((ds.df["analytic"] == 1).sum())}
+        elif body.action == "screen":
+            plan = O.screen_commands(ds, sp)
+            cmds = []
+            for _, c, t in plan:
+                cmds.append(c)
+                if t.get("meanTable"):
+                    cmds.append(t["meanTable"])
+            results = run_commands(ds, cmds)
+            if all(r["ok"] for r in results):
+                out = O.screen_results(ds, sp, plan, results)
+                payload = {**out, "tests": [{"var": v["name"], **t} for v, _, t in plan]}
+        elif body.action == "models":
+            cmds = O.models_commands(sp)
+            results = run_commands(ds, cmds)
+            if all(r["ok"] for r in results):
+                t2 = O.table2(ds, sp)
+                models = [O.model_summary(ds, sp, c, n) for c, n in zip(cmds[1:], ["Bivariate", "Main effects", "Interaction"])]
+                for m in models:
+                    m.pop("result", None)
+                t3 = O.table3(models, "Table. OLS Regression Models Predicting " + O._label(sp, sp["dv"], ds), robust=False)
+                payload = {"table2": t2, "table2Png": O.table_png(t2, 9 if len(sp["vars"]) > 5 else 7.5), "models": models, "comparison": t3, "comparisonPng": O.table_png(t3)}
+        elif body.action == "diagnose":
+            cmds = O.diagnose_commands(sp)
+            results = run_commands(ds, cmds)
+            if all(r["ok"] for r in results):
+                payload = O.diagnose(ds, sp, results)
+        elif body.action == "final":
+            cmd = O.model_cmd(sp, "final", final=True)
+            cmds = [cmd]
+            results = run_commands(ds, cmds)
+            if all(r["ok"] for r in results):
+                m = O.model_summary(ds, sp, cmd.replace("quietly ", ""), "Model 1")
+                m.pop("result", None)
+                rob = bool((sp.get("remedies") or {}).get("robust")) or "[pw=" in cmd
+                title = f"Table 3. {'Robust ' if rob else ''}OLS Regression Results Predicting {O._label(sp, sp['dv'], ds)}"
+                t3 = O.table3([m], title, robust=rob)
+                payload = {"model": m, "table3": t3, "table3Png": O.table_png(t3), "interpretation": O.interpret(ds, sp, m), "lay": O.lay_summary(ds, sp, m)}
+                if sp.get("diagnostics"):
+                    payload["diagnosticsText"] = O.diagnostics_paragraph(sp["diagnostics"], sp.get("remedies") or {})
+        else:
+            raise StataError("unknown action")
+    except StataError as e:
+        raise HTTPException(422, str(e)) from e
+    changed = any(r.get("ok") and r.get("changesData") for r in results)
+    out = {"results": results, "commands": cmds, "changed": changed, "payload": payload, "lastEstimation": ds.last_est["cmd"] if ds.last_est else None}
+    if changed:
+        kept = _kept(results)
+        out["kept"] = kept
+        STATES.put((body.datasetId, tuple(body.history + kept)), ds)
+        out["dataset"] = overview(ds)
+    return out
+
+
 @app.post("/export/{fmt}", dependencies=[Depends(auth)])
 def export(fmt: str, body: ExportBody):
     if fmt == "docx":
@@ -232,6 +346,16 @@ def export(fmt: str, body: ExportBody):
     if fmt == "xlsx":
         return Response(xlsx_bytes(body.tables, body.logs), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     raise HTTPException(404, "unknown format")
+
+
+class ReportBody(BaseModel):
+    title: str
+    sections: list[dict]
+
+
+@app.post("/report/docx", dependencies=[Depends(auth)])
+def report(body: ReportBody):
+    return Response(report_docx(body.title, body.sections), media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
 @app.post("/data/{fmt}", dependencies=[Depends(auth)])

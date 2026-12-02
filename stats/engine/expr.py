@@ -380,7 +380,15 @@ def resolve_var(name: str, df: pd.DataFrame) -> str:
     raise StataError(f"{name} ambiguous abbreviation")
 
 
+ESAMPLE = None  # the last estimation's sample (an index), set by run_line, for e(sample)
+
+
 def evaluate(text: str, df: pd.DataFrame, extra: dict | None = None):
+    if "e(" in text and re.search(r"\be\(\s*sample\s*\)", text):
+        if ESAMPLE is None:
+            raise StataError("e(sample) needs a model: run regress (or quietly regress) first")
+        text = re.sub(r"\be\(\s*sample\s*\)", "__esample__", text)
+        extra = {**(extra or {}), "__esample__": pd.Series(df.index.isin(ESAMPLE).astype(float), index=df.index)}
     return Parser(text, df, extra).parse()
 
 

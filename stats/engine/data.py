@@ -105,8 +105,15 @@ def load_path(path: str, filename: str) -> Dataset:
             var_labels = {k: v for k, v in zip(meta.column_names, meta.column_labels or []) if v}
             value_labels = {k: {(int(c) if isinstance(c, float) and c.is_integer() else c): lab for c, lab in v.items()} for k, v in (meta.variable_value_labels or {}).items()}
             notes, fixes = stata_file_notes(df, value_labels, ext)
-            out = Dataset(df, var_labels, value_labels, import_notes=notes)
+            # the file's named value-label sets, so `label values newvar <name>` works as in Stata
+            label_sets: dict[str, dict] = {}
+            for var, lname in (getattr(meta, "variable_to_label", None) or {}).items():
+                if lname and var in value_labels:
+                    label_sets.setdefault(str(lname), value_labels[var])
+                    value_labels[var] = label_sets[str(lname)]
+            out = Dataset(df, var_labels, value_labels, label_sets, import_notes=notes)
             out.settings["import_fixes"] = fixes
+            out.settings["label_names"] = {v: str(n) for v, n in (getattr(meta, "variable_to_label", None) or {}).items() if n and v in value_labels}
             return out
         if ext in ("csv", "txt", "tsv"):
             with open(path, "rb") as fh:

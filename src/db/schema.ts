@@ -669,6 +669,8 @@ export const statSessions = pgTable(
     // The intake funnel's answers (purpose, how the data was collected, variables or a description, the drafted plan).
     // null on sessions made before the funnel existed; see src/lib/statsIntake.ts for the shape.
     intake: jsonb("intake"),
+    // The OLS analyst's decisions and results, stage by stage (src/lib/olsAnalyst.ts); null when not started.
+    ols: jsonb("ols"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
