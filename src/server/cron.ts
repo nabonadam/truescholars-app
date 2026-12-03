@@ -5,7 +5,8 @@
 
 import { and, eq, gt, inArray, isNotNull, lt, lte, sql } from "drizzle-orm";
 import type { DB } from "@/db";
-import { authTokens, cronMarks, litReviews, milestones, orders, statAccess, toolAccess, users } from "@/db/schema";
+import { authTokens, cronMarks, litReviews, milestones, orders, qualStudies, statAccess, statSessions, toolAccess, users } from "@/db/schema";
+import { sendVerificationReminder } from "./authTokens";
 import { formatMoney } from "@/lib/money";
 import { notify } from "./notifications";
 import { autoApproveDue } from "./orderRoom";
@@ -97,6 +98,68 @@ async function accessReminders(db: DB, now: Date) {
   return sent;
 }
 
+/**
+ * Onboarding, for people who signed up in the last 14 days (never experts or admins), each email sent once:
+ * - not confirmed a day after signing up: a fresh confirmation link;
+ * - confirmed but no tool opened a day later: how to try a tool in two minutes on the sample data;
+ * - a free trial started 6+ hours ago with nothing done in that tool: where to start, before the trial runs out.
+ */
+async function onboardingNudges(db: DB, now: Date) {
+  let sent = 0;
+  const since = new Date(now.getTime() - 14 * DAY);
+  const fresh = (await db.select({ id: users.id, email: users.email, name: users.name, verified: users.emailVerified, roles: users.roles, createdAt: users.createdAt }).from(users).where(gt(users.createdAt, since))).filter(
+    (u) => !u.roles.includes("ADMIN") && !u.roles.includes("EXPERT"),
+  );
+  if (!fresh.length) return 0;
+  const ids = fresh.map((u) => u.id);
+  const stats = await db.select({ userId: statAccess.userId, start: statAccess.trialStartedAt }).from(statAccess).where(inArray(statAccess.userId, ids));
+  const tools = await db.select({ userId: toolAccess.userId, tool: toolAccess.tool, start: toolAccess.trialStartedAt }).from(toolAccess).where(inArray(toolAccess.userId, ids));
+  const used = {
+    stats: new Set((await db.select({ id: statSessions.ownerId }).from(statSessions).where(inArray(statSessions.ownerId, ids))).map((r) => r.id)),
+    qual: new Set((await db.select({ id: qualStudies.ownerId }).from(qualStudies).where(inArray(qualStudies.ownerId, ids))).map((r) => r.id)),
+    lit: new Set((await db.select({ id: litReviews.ownerId }).from(litReviews).where(inArray(litReviews.ownerId, ids))).map((r) => r.id)),
+  };
+  const opened = new Set([...stats.map((r) => r.userId), ...tools.map((r) => r.userId)]);
+  for (const u of fresh) {
+    if (!u.verified) {
+      if (now.getTime() - u.createdAt.getTime() >= DAY && (await once(db, `nudge-verify:${u.id}`, () => sendVerificationReminder(db, u)))) sent++;
+      continue;
+    }
+    if (!opened.has(u.id) && now.getTime() - (u.verified ?? u.createdAt).getTime() >= DAY) {
+      if (
+        await once(db, `nudge-start:${u.id}`, () =>
+          notify(db, {
+            userId: u.id,
+            kind: "TOOL_ACCESS",
+            title: "Try The True Scholars in 2 minutes, no data needed",
+            body: "Open the Statistics Assistant, click “try our sample survey”, and ask in plain English, e.g. “compare income between urban and rural households”. You get the result, an APA table and the Stata code. Your free trial starts the first time you open a tool.",
+            link: "/tools/stats",
+            cta: "Try the sample survey",
+          }),
+        )
+      )
+        sent++;
+    }
+  }
+  const idle = [
+    ...stats.map((r) => ({ ...r, tool: "stats" as const })),
+    ...tools.map((r) => ({ userId: r.userId, start: r.start, tool: r.tool as "qual" | "lit" })),
+  ];
+  const hint = {
+    stats: { body: "No data yet? Click “try our sample survey” and ask a question in plain English. Running a regression? The OLS analyst takes you through it step by step.", link: "/tools/stats", cta: "Open the Statistics Assistant" },
+    qual: { body: "Upload an interview transcript (or try the sample) and see your codes and themes take shape, with every quote linked to its source.", link: PATHS.qual, cta: "Open the Qualitative tool" },
+    lit: { body: "Type your research topic or question. It finds real, citable papers and helps you build your review from them.", link: PATHS.lit, cta: "Start a literature review" },
+  } as const;
+  const verified = new Set(fresh.filter((u) => u.verified).map((u) => u.id));
+  for (const r of idle) {
+    const age = now.getTime() - r.start.getTime();
+    if (!verified.has(r.userId) || used[r.tool].has(r.userId) || age < 6 * HOUR || age > DAY) continue;
+    const h = hint[r.tool];
+    if (await once(db, `nudge-idle:${r.tool}:${r.userId}`, () => notify(db, { userId: r.userId, kind: "TOOL_ACCESS", title: `Your ${NAMES[r.tool]} trial is running: here's where to start`, body: h.body, link: h.link, cta: h.cta }))) sent++;
+  }
+  return sent;
+}
+
 /** Tells the client a day before a delivery is approved for them automatically. */
 async function autoApproveWarnings(db: DB, now: Date) {
   let sent = 0;
@@ -149,6 +212,7 @@ export async function runHourly(db: DB, now = new Date()) {
     ["autoApprove", () => autoApproveDue(db, now)],
     ["autoApproveWarnings", () => autoApproveWarnings(db, now)],
     ["accessReminders", () => accessReminders(db, now)],
+    ["onboarding", () => onboardingNudges(db, now)],
     ["retrievalReminders", () => retrievalReminders(db, now)],
     ["reviewReminders", () => reviewReminders(db, now)],
     ["webhooks", () => retryWebhooks(db, now)],

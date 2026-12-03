@@ -90,4 +90,37 @@ describe("the hourly job", () => {
     await runHourly(db, new Date(now + 60 * H));
     expect(await titles(expert)).toContain("Due tomorrow: literature for “Rainfall”");
   });
+
+  it("onboards new sign-ups once each: confirm, try a tool, use the trial", async () => {
+    const t0 = new Date();
+    const [u] = await db.insert(schema.users).values({ email: "new@example.com", name: "Ama Mensah", createdAt: t0 }).returning();
+    // not confirmed: a fresh confirmation link a day later (email only), once
+    await runHourly(db, new Date(t0.getTime() + 2 * H));
+    let marks = (await db.select().from(schema.cronMarks)).map((m) => m.key);
+    expect(marks).not.toContain(`nudge-verify:${u.id}`);
+    await runHourly(db, new Date(t0.getTime() + 25 * H));
+    await runHourly(db, new Date(t0.getTime() + 26 * H));
+    marks = (await db.select().from(schema.cronMarks)).map((m) => m.key);
+    expect(marks.filter((k) => k === `nudge-verify:${u.id}`)).toHaveLength(1);
+    // confirmed, no tool opened a day later: how to start
+    await db.update(schema.users).set({ emailVerified: new Date(t0.getTime() + 26 * H) }).where(eq(schema.users.id, u.id));
+    await runHourly(db, new Date(t0.getTime() + 51 * H));
+    await runHourly(db, new Date(t0.getTime() + 52 * H));
+    expect(await titles(u.id)).toEqual(["Try The True Scholars in 2 minutes, no data needed"]);
+    // a trial started with nothing done 6 hours later: where to start, once
+    const start = new Date(t0.getTime() + 60 * H);
+    await toolAccessFor(db, "lit", { id: u.id, roles: u.roles }, start);
+    await runHourly(db, new Date(start.getTime() + 2 * H));
+    await runHourly(db, new Date(start.getTime() + 8 * H));
+    await runHourly(db, new Date(start.getTime() + 9 * H));
+    expect((await titles(u.id)).filter((x) => x.startsWith("Your Literature Review trial is running"))).toHaveLength(1);
+  });
+
+  it("leaves experts, admins and older accounts alone", async () => {
+    const old = new Date(Date.now() - 20 * 24 * H);
+    const [o] = await db.insert(schema.users).values({ email: "old@example.com", createdAt: old, emailVerified: old }).returning();
+    await runHourly(db, new Date());
+    expect(await titles(o.id)).toEqual([]);
+    expect(await titles(admin)).not.toContain("Try The True Scholars in 2 minutes, no data needed");
+  });
 });

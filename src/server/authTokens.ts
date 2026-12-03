@@ -49,6 +49,22 @@ export async function sendVerification(db: DB, user: { id: string; email: string
   });
 }
 
+/** A second, friendlier confirmation email for someone who signed up but never confirmed (sent once, by the hourly job). */
+export async function sendVerificationReminder(db: DB, user: { id: string; email: string; name?: string | null }) {
+  const token = await createToken(db, user.id, "verify");
+  const first = (user.name ?? "").trim().split(/\s+/)[0];
+  return sendEmail({
+    to: user.email,
+    subject: "One step left to start using The True Scholars",
+    html: renderEmail({
+      title: `${first ? `${first}, your` : "Your"} account is almost ready`,
+      body: "Confirm your email to start your free trial: run statistics in plain English, use the new OLS analyst, code interviews and build literature reviews. No data yet? You can try everything on our sample survey. This link works for 3 days.",
+      ctaLabel: "Confirm my email",
+      ctaUrl: `${appUrl()}/verify-email?token=${token}`,
+    }),
+  });
+}
+
 /** Sends a reset link if the account exists. Says nothing either way, so emails can't be probed. */
 export async function sendPasswordReset(db: DB, email: string) {
   const [u] = await db.select({ id: users.id, email: users.email }).from(users).where(eq(users.email, email.trim().toLowerCase()));
