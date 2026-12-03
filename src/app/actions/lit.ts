@@ -13,6 +13,7 @@ import { OrderRoomError } from "@/server/orderRoom";
 import { QualError } from "@/server/qual";
 import { canUse, requestToolUpgrade, toolAccessFor } from "@/server/toolAccess";
 import { QuotaError, metered } from "@/server/usage";
+import { trackServerEvent } from "@/server/heycatch";
 
 export type LitState = { error?: string; ok?: string; at?: number } | undefined;
 
@@ -41,6 +42,7 @@ export async function createReviewAction(_: LitState, form: FormData): Promise<L
       style: String(form.get("style") ?? "apa"),
       brief: { purpose: String(form.get("purpose") ?? ""), discipline: String(form.get("discipline") ?? "") },
     });
+    void trackServerEvent(user.id, "lit_review_created", {});
   } catch (err) {
     return known(err);
   }
@@ -142,6 +144,7 @@ export async function addDoiAction(reviewId: string, doi: string, note = ""): Pr
     const r = await getReview(getDb(), user.id, reviewId);
     if (r?.role === "owner") await worker();
     await addDoi(getDb(), user.id, reviewId, doi, { note });
+    void trackServerEvent(user.id, "lit_paper_added", { via: "doi" });
     pages(reviewId);
     return { ok: "Added", at: Date.now() };
   } catch (err) {
@@ -156,6 +159,7 @@ export async function readAction(reviewId: string, paperId?: string): Promise<{ 
     const user = await worker();
     if (paperId) await resetCard(getDb(), user.id, reviewId, paperId);
     const r = await metered(getDb(), user, "lit", "lit.read", ({ remaining }) => readPapers(getDb(), user.id, reviewId, { paperId, batch: Math.max(1, Math.min(2, remaining["lit.read"] ?? 2)) }));
+    void trackServerEvent(user.id, "lit_papers_read", {});
     if (r.finished) pages(reviewId);
     return r;
   } catch (err) {
@@ -167,6 +171,7 @@ export async function synthesisAction(reviewId: string): Promise<LitState> {
   try {
     const user = await worker();
     await metered(getDb(), user, "lit", "lit.synthesis", () => runSynthesis(getDb(), user.id, reviewId));
+    void trackServerEvent(user.id, "lit_synthesis", {});
     pages(reviewId);
     return { ok: "Done", at: Date.now() };
   } catch (err) {
@@ -189,6 +194,7 @@ export async function outlineAction(reviewId: string, targetWords: number): Prom
   try {
     const user = await worker();
     await metered(getDb(), user, "lit", "lit.outline", () => makeOutline(getDb(), user.id, reviewId, targetWords));
+    void trackServerEvent(user.id, "lit_outline", {});
     pages(reviewId);
     return { ok: "Done", at: Date.now() };
   } catch (err) {
@@ -211,6 +217,7 @@ export async function writeSectionAction(reviewId: string, sectionId: string): P
   try {
     const user = await worker();
     await metered(getDb(), user, "lit", "lit.write", () => writeSection(getDb(), user.id, reviewId, sectionId));
+    void trackServerEvent(user.id, "lit_section_written", {});
     return { ok: "Written", at: Date.now() };
   } catch (err) {
     return known(err);

@@ -824,6 +824,9 @@ export const litReviews = pgTable(
     requestedAt: timestamp("requested_at", { mode: "date" }),
     requestDays: integer("request_days"), // how soon the client needs the literature
     assignedAt: timestamp("assigned_at", { mode: "date" }),
+    // downloads by the owner, for the admin's picture of how far people get (counts only)
+    exports: jsonb("exports").notNull().default(sql`'{}'::jsonb`), // { [format]: count }
+    lastExportAt: timestamp("last_export_at", { mode: "date" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

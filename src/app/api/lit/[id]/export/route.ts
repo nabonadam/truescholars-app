@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import { getDb } from "@/db";
 import { getReview } from "@/server/lit";
 import { litExport } from "@/server/litExport";
+import { recordLitExport } from "@/server/litActivity";
+import { trackServerEvent } from "@/server/heycatch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,5 +23,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (r.role === "expert" && f !== "spreadsheet") return new Response("Not found", { status: 404 });
   const out = await litExport(db, r, f, u.searchParams.get("style"));
   if (!out) return new Response("Nothing to export yet", { status: 404 });
+  if (r.role !== "expert") {
+    await recordLitExport(db, r.id, f).catch((e) => console.error("lit export count", e));
+    void trackServerEvent(session.user.id, "lit_downloaded", { format: f });
+  }
   return new Response(out.body, { headers: { "Content-Type": out.type, "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(`${slug(r.title)}-${out.name}`)}`, "Cache-Control": "private, no-store" } });
 }

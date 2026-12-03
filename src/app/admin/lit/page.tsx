@@ -4,6 +4,7 @@ import { LitEndAccessButton as EndAccessButton, LitGrantForm as GrantForm } from
 import { getDb } from "@/db";
 import { requireUser } from "@/server/guards";
 import { listToolUsers, timeLeft, toolTrialDays as trialDays } from "@/server/toolAccess";
+import { litActivity } from "@/server/litActivity";
 
 export const metadata: Metadata = { title: "Literature Review access" };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function AdminLit({ searchParams }: { searchParams: Promise
   await requireUser("ADMIN");
   const { q } = await searchParams;
   const rows = await listToolUsers(getDb(), "lit", q);
+  const act = await litActivity(getDb());
   const now = new Date();
   const status = (r: (typeof rows)[number]) => {
     const trialEnd = new Date(r.trialStartedAt.getTime() + trialDays() * 86_400_000);
@@ -32,6 +34,7 @@ export default async function AdminLit({ searchParams }: { searchParams: Promise
           Everyone gets a free {trialDays()}-day trial from the first time they open the Literature Review tool. Experts working on a paid retrieval job never need a trial. </p>
       </div>
       <AdminTabs active="/admin/lit" />
+      <Activity act={act} />
       <GrantForm />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-muted">{rows.length} {rows.length === 1 ? "person has" : "people have"} tried it · {active} active now{wanting ? ` · ${wanting} waiting for an upgrade` : ""}</p>
@@ -81,5 +84,99 @@ export default async function AdminLit({ searchParams }: { searchParams: Promise
         </table>
       </div>
     </section>
+  );
+}
+
+const PURPOSE: Record<string, string> = { thesis: "Thesis chapter", article: "Journal article", proposal: "Proposal", dissertation: "Dissertation", coursework: "Coursework", other: "Other" };
+const ago = (d: Date) => {
+  const h = Math.round((Date.now() - d.getTime()) / 3_600_000);
+  return h < 1 ? "just now" : h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+};
+
+/** What people do in the tool: how far each review got, where people stop, and what it cost in AI. Never the text of their work. */
+function Activity({ act }: { act: Awaited<ReturnType<typeof litActivity>> }) {
+  const max = Math.max(1, ...act.funnel.map((f) => f.n));
+  return (
+    <div className="rounded-md border border-line bg-white p-5">
+      <h2 className="text-lg font-bold">What people do in the tool</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        {act.total} review{act.total === 1 ? "" : "s"} by people other than admins{act.retrieval ? ` · ${act.retrieval} asked an expert to find the papers` : ""}. Counts and stages only, never the text of their work.
+      </p>
+      {act.total === 0 ? (
+        <p className="mt-4 text-sm text-ink-muted">No reviews yet.</p>
+      ) : (
+        <>
+          <div className="mt-4 grid gap-1.5">
+            {act.funnel.map((f) => (
+              <div key={f.stage} className="grid grid-cols-[130px_1fr_40px] items-center gap-3 text-sm">
+                <span>{f.stage}</span>
+                <span className="h-3 rounded-full bg-parchment">
+                  <span className="block h-3 rounded-full bg-green" style={{ width: `${(100 * f.n) / max}%` }} />
+                </span>
+                <span className="text-right tabular-nums">{f.n}</span>
+              </div>
+            ))}
+          </div>
+          {(act.purposes.length > 0 || act.disciplines.length > 0) && (
+            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+              <p>
+                <b>For:</b> {act.purposes.map(([k, n]) => `${PURPOSE[k] ?? k} (${n})`).join(" · ") || "not said"}
+              </p>
+              <p>
+                <b>Fields:</b> {act.disciplines.map(([k, n]) => `${k} (${n})`).join(" · ") || "not said"}
+              </p>
+            </div>
+          )}
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[860px] text-sm">
+              <thead className="text-left text-xs tracking-wide text-ink-muted uppercase">
+                <tr>
+                  <th className="py-2 pr-3">Person</th>
+                  <th className="py-2 pr-3">For · field</th>
+                  <th className="py-2 pr-3">Reached</th>
+                  <th className="py-2 pr-3 text-right">Papers</th>
+                  <th className="py-2 pr-3 text-right">Read</th>
+                  <th className="py-2 pr-3 text-right">Themes</th>
+                  <th className="py-2 pr-3 text-right">Sections</th>
+                  <th className="py-2 pr-3 text-right">Downloads</th>
+                  <th className="py-2 pr-3 text-right">AI cost</th>
+                  <th className="py-2">Last active</th>
+                </tr>
+              </thead>
+              <tbody>
+                {act.rows.map((r) => (
+                  <tr key={r.id} className="border-t border-line">
+                    <td className="py-2 pr-3">
+                      <div className="font-bold">{r.person}</div>
+                      <div className="text-xs text-ink-muted">{r.email}</div>
+                    </td>
+                    <td className="py-2 pr-3">{[r.purpose ? (PURPOSE[r.purpose] ?? r.purpose) : null, r.discipline].filter(Boolean).join(" · ") || "-"}</td>
+                    <td className="py-2 pr-3">
+                      {r.stage}
+                      {r.retrieval ? <span className="ml-1 text-xs text-ink-muted">(expert: {r.retrieval.toLowerCase()})</span> : null}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">
+                      {r.papers}
+                      {r.fromExpert ? <span className="text-xs text-ink-muted"> ({r.fromExpert} expert)</span> : null}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">
+                      {r.read}
+                      {r.readFailed ? <span className="text-xs text-ink-muted"> ({r.readFailed} failed)</span> : null}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{r.themes || "-"}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{r.outline ? `${r.written}/${r.outline}` : "-"}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums" title={Object.entries(r.exports).map(([k, n]) => `${k}: ${n}`).join(", ")}>
+                      {r.downloads || "-"}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">${r.aiCost.toFixed(2)}</td>
+                    <td className="py-2 whitespace-nowrap">{ago(r.lastActive)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
