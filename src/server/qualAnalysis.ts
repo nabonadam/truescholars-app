@@ -8,6 +8,7 @@
  * Only transcripts and typed answers are sent to the AI: never names, emails or audio.
  */
 
+import { AI_PAUSED, isAccountProblem, reportAiOutage } from "./aiOutage";
 import { eq } from "drizzle-orm";
 import type { DB } from "@/db";
 import { qualAnalyses } from "@/db/schema";
@@ -134,7 +135,12 @@ export async function claude(system: string, user: string, maxTokens: number): P
       signal: AbortSignal.timeout(170_000),
     });
     if (!res.ok) {
-      console.error("anthropic", res.status, (await res.text().catch(() => "")).slice(0, 300));
+      const err = await res.text().catch(() => "");
+      console.error("anthropic", res.status, err.slice(0, 300));
+      if (isAccountProblem(res.status, err)) {
+        await reportAiOutage(res.status, err);
+        throw new QualError(AI_PAUSED);
+      }
       throw new QualError("The analysis assistant is busy right now. Try again in a moment.");
     }
     const data = (await res.json()) as { content: { type: string; text?: string }[]; stop_reason?: string; model?: string; usage?: { input_tokens?: number; output_tokens?: number } };

@@ -16,6 +16,7 @@ import { litPapers } from "@/db/schema";
 import { type PaperMeta, pno, shortAuthors } from "@/lib/cite";
 import { LitError, type Paper, getAnalysisState, listPapers, mustOwn, paperPages, saveAnalysisState } from "./lit";
 import { claudeJson, findQuote } from "./qualAnalysis";
+import { AI_PAUSED } from "./aiOutage";
 import { countUnit } from "./usage";
 
 // ───────── types ─────────
@@ -163,6 +164,7 @@ export async function readPapers(db: DB, ownerId: string, reviewId: string, opts
   const papers = await listPapers(db, reviewId, { status: "ACCEPTED" });
   if (!papers.length) throw new LitError("Add or accept some papers first.");
   const todo = opts.paperId ? papers.filter((p) => p.id === opts.paperId) : papers.filter((p) => p.cardStatus === "none").slice(0, opts.batch ?? 2);
+  let paused = false;
   await Promise.all(
     todo.map(async (p) => {
       try {
@@ -174,11 +176,16 @@ export async function readPapers(db: DB, ownerId: string, reviewId: string, opts
         await db.update(litPapers).set({ card, meta, cardStatus: "done", cardError: null }).where(eq(litPapers.id, p.id));
         countUnit("lit.read");
       } catch (err) {
+        if (err instanceof Error && err.message === AI_PAUSED) {
+          paused = true; // leave the paper unread so it's picked up again once AI is back
+          return;
+        }
         const msg = err instanceof LitError || (err instanceof Error && /busy|unreadable/i.test(err.message)) ? err.message : "This paper couldn't be read.";
         await db.update(litPapers).set({ cardStatus: "failed", cardError: msg }).where(eq(litPapers.id, p.id));
       }
     }),
   );
+  if (paused) throw new LitError(AI_PAUSED);
   const after = await listPapers(db, reviewId, { status: "ACCEPTED" });
   const read = after.filter((p) => p.cardStatus !== "none").length;
   return { done: read, total: after.length, finished: read >= after.length || !!opts.paperId, failed: after.filter((p) => p.cardStatus === "failed").length };

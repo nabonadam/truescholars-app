@@ -3,6 +3,7 @@
  * It sees the codebook (names, labels, value labels, summaries) and result summaries, never raw rows.
  */
 
+import { AI_PAUSED, isAccountProblem, reportAiOutage } from "./aiOutage";
 import { countUnit, guardAi, recordTokens } from "./usage";
 
 export type VarMeta = {
@@ -132,7 +133,12 @@ async function claude(body: Record<string, unknown>, timeoutMs = 60_000) {
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
-    console.error("anthropic", res.status, await res.text().catch(() => ""));
+    const err = await res.text().catch(() => "");
+    console.error("anthropic", res.status, err);
+    if (isAccountProblem(res.status, err)) {
+      await reportAiOutage(res.status, err);
+      throw new AiUnavailable(`${AI_PAUSED} You can still type Stata commands directly.`);
+    }
     throw new AiUnavailable("The assistant is busy right now. Try again in a moment, or type Stata commands directly.");
   }
   const data = (await res.json()) as { content: { type: string; text?: string; input?: unknown }[]; model?: string; usage?: { input_tokens?: number; output_tokens?: number } };
