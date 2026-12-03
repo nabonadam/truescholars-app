@@ -168,7 +168,7 @@ export async function intakeSaveAction(sessionId: string, patch: Record<string, 
 export async function intakeRemoveDocAction(sessionId: string, docId: string): Promise<IntakeState> {
   const user = await requireUser();
   try {
-    await removeDocument(getDb(), user.id, sessionId, docId);
+    await metered(getDb(), user, "stats", "stats.document", () => removeDocument(getDb(), user.id, sessionId, docId), { soft: true });
   } catch (err) {
     return known(err);
   }

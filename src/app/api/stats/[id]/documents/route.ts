@@ -4,6 +4,7 @@ import { hit } from "@/server/rateLimit";
 import { StatsError } from "@/server/stats";
 import { addDocument } from "@/server/statsIntake";
 import { DOC_MAX_MB } from "@/server/docText";
+import { metered } from "@/server/usage";
 
 export const runtime = "nodejs";
 export const maxDuration = 300; // photos and scans are transcribed by the AI
@@ -21,7 +22,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const bytes = new Uint8Array(await req.arrayBuffer());
     if (bytes.length > DOC_MAX_MB * 1024 * 1024) throw new StatsError(`Documents can be up to ${DOC_MAX_MB} MB.`);
-    const docId = await addDocument(getDb(), session.user.id, id, kind, { name, bytes });
+    // reading a scan or photo, and reading the documents for the variables, are AI calls: record them
+    const user = { id: session.user.id, roles: session.user.roles ?? [] };
+    const docId = await metered(getDb(), user, "stats", "stats.document", () => addDocument(getDb(), session.user.id, id, kind, { name, bytes }), { soft: true });
     return Response.json({ id: docId });
   } catch (err) {
     if (err instanceof StatsError) return Response.json({ error: err.message }, { status: 400 });
