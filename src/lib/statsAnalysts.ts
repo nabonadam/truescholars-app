@@ -18,7 +18,7 @@ export const ANALYSTS: Analyst[] = [
     slug: "ols",
     name: "OLS analyst",
     short: "Linear regression from research question to write-up, one approved step at a time.",
-    forWho: "For students and researchers who know they want an OLS (linear) regression: a thesis, a journal article, a client report or a policy brief.",
+    forWho: "For students and researchers who know they want an OLS (linear) regression: a thesis, a course paper, a journal article, a client report or a policy brief.",
     stages: [
       { title: "Question and measurement", text: "Your research question, outcome and predictors. You confirm each variable's level of measurement, reference group and hypothesis. A yes/no outcome is turned away from OLS." },
       { title: "Inspect the data", text: "The codebook and raw distributions, with missing-data codes flagged before anything changes." },
