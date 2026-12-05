@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
-import { buildCodebookAction, clearFormAction, deleteProjectAction, deleteSheetAction, doubleCheckAction, dropPendingAction, readNextAction, toStatisticsAction } from "@/app/actions/data";
+import { buildCodebookAction, clearFormAction, removeFormPageAction, deleteProjectAction, deleteSheetAction, doubleCheckAction, dropPendingAction, readNextAction, toStatisticsAction } from "@/app/actions/data";
 import { type P2dCell, type P2dVar, allFlags } from "@/lib/paperData";
 import { Icon } from "../Icons";
 import { CodebookEditor } from "./CodebookEditor";
@@ -99,6 +99,12 @@ function FormStep({ project, canWork, onNext }: { project: WsProject; canWork: b
       onNext();
     }
   }
+  async function removePage(key: string, n: number) {
+    if (!confirm(`Remove page ${n}? Use this for pages that aren't part of the questionnaire, like an interview guide.`)) return;
+    const r = await removeFormPageAction(project.id, key);
+    setMsg(r ?? null);
+    router.refresh();
+  }
   async function clear() {
     if (!confirm("Remove the questionnaire pages and the codebook, and start this step again?")) return;
     await clearFormAction(project.id);
@@ -109,7 +115,7 @@ function FormStep({ project, canWork, onNext }: { project: WsProject; canWork: b
       <div className="card flex flex-col gap-4 p-6">
         <div>
           <h2 className="text-xl font-extrabold">Add the blank questionnaire</h2>
-          <p className="mt-1 text-sm text-ink-muted">A clean, unfilled copy: every page, in order. A PDF of the form you printed is best; clear photos work too.</p>
+          <p className="mt-1 text-sm text-ink-muted">A clean, unfilled copy: every page, in order. A PDF of the form you printed is best; clear photos work too. If the PDF also has an interview guide or consent form, remove those pages here.</p>
         </div>
         {!locked && (
           <Drop disabled={!canWork || !!busy} onFiles={add} input={input} label="Drop the questionnaire pages or a PDF here, or click to choose" />
@@ -117,11 +123,18 @@ function FormStep({ project, canWork, onNext }: { project: WsProject; canWork: b
         {project.formKeys.length > 0 && (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {project.formKeys.map((k, i) => (
-              <a key={k} href={imageUrl(project.id, k)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-sm border border-line bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imageUrl(project.id, k)} alt={`Page ${i + 1}`} className="aspect-[3/4] w-full object-cover object-top" loading="lazy" />
-                <span className="block px-2 py-1 text-xs font-bold">Page {i + 1}</span>
-              </a>
+              <div key={k} className="overflow-hidden rounded-sm border border-line bg-white">
+                <a href={imageUrl(project.id, k)} target="_blank" rel="noreferrer" className="block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageUrl(project.id, k)} alt={`Page ${i + 1}`} className="aspect-[3/4] w-full object-cover object-top" loading="lazy" />
+                </a>
+                <span className="flex items-center justify-between px-2 py-1 text-xs font-bold">
+                  Page {i + 1}
+                  {!locked && (
+                    <button type="button" className="text-ink-muted hover:text-red-700" disabled={!!busy} onClick={() => removePage(k, i + 1)} aria-label={`Remove page ${i + 1}`}>Remove</button>
+                  )}
+                </span>
+              </div>
             ))}
           </div>
         )}

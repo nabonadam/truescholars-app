@@ -20,7 +20,7 @@ import { p2dProjects, p2dSheets } from "@/db/schema";
 import { type Box, type Conf, type P2dCell, type P2dVar, type VarType, allFlags, columns, rowValues, safeName } from "@/lib/paperData";
 import { AI_PAUSED, isAccountProblem, reportAiOutage } from "./aiOutage";
 import { parseJson } from "./qualAnalysis";
-import { deleteAudioPrefix, getAudio, putAudio } from "./qualStorage";
+import { deleteAudio, deleteAudioPrefix, getAudio, putAudio } from "./qualStorage";
 import { QuotaError, countUnit, guardAi, recordTokens } from "./usage";
 
 export class P2dError extends Error {}
@@ -131,6 +131,23 @@ export async function addFormPage(db: DB, ownerId: string, id: string, bytes: Ui
   return { pages: p.formKeys.length + 1 };
 }
 
+/** Removes one page of the blank questionnaire (e.g. an interview guide that came in the same PDF). */
+export async function removeFormPage(db: DB, ownerId: string, id: string, key: string) {
+  const p = await mustOwn(db, ownerId, id);
+  if (p.codebookApproved) throw new P2dError("The codebook is already approved, so the questionnaire is locked.");
+  const at = p.formKeys.indexOf(key);
+  if (at < 0) throw new P2dError("That page isn't part of this questionnaire.");
+  const keys = p.formKeys.filter((k) => k !== key);
+  // questions on later pages move up a page; questions on the removed page go with it
+  const codebook = p.codebook.filter((v) => v.page !== at + 1).map((v) => (v.page > at + 1 ? { ...v, page: v.page - 1 } : v));
+  await deleteAudio(db, key).catch(() => undefined);
+  await db
+    .update(p2dProjects)
+    .set({ formKeys: keys, codebook, pagesPerForm: Math.max(1, Math.min(p.pagesPerForm, keys.length)), codebookStatus: codebook.length ? p.codebookStatus : "none" })
+    .where(eq(p2dProjects.id, id));
+  return { pages: keys.length, removed: p.codebook.length - codebook.length };
+}
+
 export async function clearForm(db: DB, ownerId: string, id: string) {
   const p = await mustOwn(db, ownerId, id);
   if (p.codebookApproved) throw new P2dError("The codebook is already approved.");
@@ -187,6 +204,7 @@ const CODEBOOK_RULES = `Build the codebook for this blank questionnaire (the pag
 
 Rules:
 - One variable for every item a respondent or interviewer fills in, in printed order. Leave out headings, instructions and consent text.
+- Only the questionnaire itself: if the pages also hold a different instrument (an interview guide, a focus group guide, an observation checklist meant for a separate interview), leave those questions out.
 - If the form has a questionnaire number, serial number or respondent ID box, include it first with "isId": true (type "number" if it holds digits only, otherwise "text").
 - type: "single" (one box/option), "multi" (tick all that apply), "number" (age, counts, amounts), "text" (names, open answers, "specify"), "date".
 - Codes: use the codes or numbers printed next to the options. If none are printed, number the options 1, 2, 3… in printed order.
@@ -211,7 +229,9 @@ export async function buildCodebook(db: DB, ownerId: string, id: string) {
     await db.update(p2dProjects).set({ codebookStatus: "failed" }).where(eq(p2dProjects.id, id));
     throw new P2dError("No questions could be found on those pages. Check that the pages are the questionnaire and clearly photographed, then try again.");
   }
-  await db.update(p2dProjects).set({ codebook: vars, codebookStatus: "done", pagesPerForm: p.formKeys.length }).where(eq(p2dProjects.id, id));
+  // a respondent's copy is as long as the last page that holds a question (later pages may be other instruments)
+  const per = Math.max(1, ...vars.map((v) => v.page));
+  await db.update(p2dProjects).set({ codebook: vars, codebookStatus: "done", pagesPerForm: per }).where(eq(p2dProjects.id, id));
   return vars.length;
 }
 

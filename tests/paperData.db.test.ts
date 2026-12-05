@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DB } from "@/db";
 import * as schema from "@/db/schema";
 import { allFlags, cellProblems, columns, rowValues, type P2dVar } from "@/lib/paperData";
-import { addFormPage, addSheetPage, buildCodebook, cleanCell, cleanCodebook, codebookCsv, createProject, csvBytes, dropPending, getProject, projectSummary, readNext, saveCodebook, setCell, setDoubleCheck } from "@/server/paperData";
+import { addFormPage, addSheetPage, removeFormPage, buildCodebook, cleanCell, cleanCodebook, codebookCsv, createProject, csvBytes, dropPending, getProject, projectSummary, readNext, saveCodebook, setCell, setDoubleCheck } from "@/server/paperData";
 import { metered } from "@/server/usage";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6]);
@@ -140,6 +140,22 @@ describe("Paper to Data", () => {
     const rows = await db.select().from(schema.aiUsage);
     return rows.reduce((n, r) => n + Number((r.units as Record<string, number>)["data.page"] ?? 0), 0);
   }
+
+  it("removes a page of the blank form, with its questions, and later questions move up", async () => {
+    const id = await createProject(db, owner.id, "With an interview guide");
+    for (let i = 0; i < 3; i++) await addFormPage(db, owner.id, id, JPEG);
+    let p = (await getProject(db, owner.id, id))!;
+    await saveCodebook(db, owner.id, id, [
+      { name: "q1", label: "Q1", page: 1, type: "number" },
+      { name: "g1", label: "Guide", page: 2, type: "text" },
+      { name: "q2", label: "Q2", page: 3, type: "number" },
+    ], { pagesPerForm: 3 });
+    const r = await removeFormPage(db, owner.id, id, p.formKeys[1]);
+    expect(r).toEqual({ pages: 2, removed: 1 });
+    p = (await getProject(db, owner.id, id))!;
+    expect(p.codebook.map((v) => `${v.name}:${v.page}`)).toEqual(["q1:1", "q2:2"]);
+    expect(p.pagesPerForm).toBe(2);
+  });
 
   it("keeps values that fit the question and flags the rest", () => {
     const v: P2dVar = { name: "q1", label: "Q1", page: 1, type: "single", options: [{ code: 1, label: "A" }, { code: 2, label: "B" }] };

@@ -15,6 +15,7 @@ import {
   deleteSheet,
   dropPending,
   readNext,
+  removeFormPage,
   renameProject,
   saveCodebook,
   setCell,
@@ -83,6 +84,17 @@ export async function buildCodebookAction(id: string): Promise<DataState> {
     void trackServerEvent(user.id, "data_codebook_built", { vars: n });
     refresh(id);
     return { ok: `Found ${n} questions. Check them below.`, at: Date.now() };
+  } catch (err) {
+    return known(err);
+  }
+}
+
+export async function removeFormPageAction(id: string, key: string): Promise<DataState> {
+  try {
+    const user = await requireUser();
+    const r = await removeFormPage(getDb(), user.id, id, key);
+    refresh(id);
+    return { ok: r.removed ? `Page removed, with its ${r.removed} question${r.removed === 1 ? "" : "s"}.` : "Page removed." };
   } catch (err) {
     return known(err);
   }
