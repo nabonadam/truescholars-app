@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getDb } from "@/db";
-import { MAX_IMAGE_BYTES, P2dError, addFormPage, addSheetPage } from "@/server/paperData";
+import { MAX_IMAGE_BYTES, P2dError, addFormPage, addSheetPage, readQueue } from "@/server/paperData";
 import { hit, readBody } from "@/server/rateLimit";
 import { canUse, toolAccessFor } from "@/server/toolAccess";
 
@@ -9,7 +9,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Uploads one page image: ?kind=form (the blank questionnaire) or ?kind=sheet (a filled-in page). The browser sends pages one at a time, in order. */
+/**
+ * Uploads one page image: ?kind=form (the blank questionnaire) or ?kind=sheet (a filled-in page).
+ * The browser sends pages one at a time, in order. Each completed form is read in the background.
+ */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user?.verified) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
@@ -21,7 +24,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const bytes = await readBody(req, MAX_IMAGE_BYTES);
     if (!bytes) return NextResponse.json({ error: "That page image is larger than 8 MB." }, { status: 400 });
     const kind = new URL(req.url).searchParams.get("kind");
-    const out = kind === "form" ? await addFormPage(db, session.user.id, id, bytes) : await addSheetPage(db, session.user.id, id, bytes);
+    if (kind === "form") return NextResponse.json(await addFormPage(db, session.user.id, id, bytes));
+    const out = await addSheetPage(db, session.user.id, id, bytes);
+    if (out.formAdded) after(() => readQueue(getDb(), id));
     return NextResponse.json(out);
   } catch (err) {
     if (err instanceof P2dError) return NextResponse.json({ error: err.message }, { status: 400 });

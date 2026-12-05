@@ -358,6 +358,31 @@ async function readOnce(codebook: P2dVar[], images: Block[], second = false) {
   return (await visionJson<ReadOut>(READ_SYSTEM, content, maxTokens)).answers ?? {};
 }
 
+const STALE_MS = 10 * 60_000;
+
+/**
+ * Claims one form for reading, so two readers (the background reader, a "Read" button, a second
+ * browser) never read the same form. A claim older than 10 minutes is taken over (a reader died).
+ */
+async function claim(db: DB, projectId: string, sheetId?: string) {
+  const now = new Date();
+  const stale = new Date(now.getTime() - STALE_MS);
+  const free = sql`(${p2dSheets.status} <> 'reading' or ${p2dSheets.readingAt} < ${stale})`;
+  const [c] = sheetId
+    ? await db.update(p2dSheets).set({ status: "reading", readingAt: now }).where(and(eq(p2dSheets.id, sheetId), eq(p2dSheets.projectId, projectId), free)).returning()
+    : await db
+        .update(p2dSheets)
+        .set({ status: "reading", readingAt: now })
+        .where(
+          eq(
+            p2dSheets.id,
+            sql`(select s.id from p2d_sheets s where s.project_id = ${projectId} and (s.status = 'pending' or (s.status = 'reading' and s.reading_at < ${stale})) order by s.n limit 1 for update skip locked)`,
+          ),
+        )
+        .returning();
+  return c ? asSheet(c) : null;
+}
+
 /**
  * Reads the next waiting form (or the one asked for). Call repeatedly until `finished`. A form that
  * fails is marked so the rest carry on; it can be read again.
@@ -365,8 +390,7 @@ async function readOnce(codebook: P2dVar[], images: Block[], second = false) {
 export async function readNext(db: DB, ownerId: string, id: string, opts: { sheetId?: string } = {}) {
   const p = await mustOwn(db, ownerId, id);
   if (!p.codebookApproved) throw new P2dError("Approve the codebook first.");
-  const sheets = await listSheets(db, id);
-  const todo = opts.sheetId ? sheets.find((s) => s.id === opts.sheetId) : sheets.find((s) => s.status === "pending");
+  const todo = await claim(db, id, opts.sheetId);
   if (todo) {
     try {
       const images = await loadImages(db, todo.pageKeys);
@@ -377,18 +401,56 @@ export async function readNext(db: DB, ownerId: string, id: string, opts: { shee
         const again = await readOnce(p.codebook, images, true);
         for (const v of p.codebook) values[v.name].second = cleanCell(v, again[v.name], todo.pageKeys.length).v;
       }
-      await db.update(p2dSheets).set({ values, status: "done", error: null }).where(eq(p2dSheets.id, todo.id));
+      await db.update(p2dSheets).set({ values, status: "done", error: null, readingAt: null }).where(eq(p2dSheets.id, todo.id));
       countUnit("data.page", todo.pageKeys.length * (p.doubleCheck ? 2 : 1));
     } catch (err) {
+      // AI paused or allowance used up: put it back in the queue, untouched
+      if ((err instanceof Error && err.message === AI_PAUSED) || err instanceof QuotaError) {
+        await db.update(p2dSheets).set({ status: "pending", readingAt: null }).where(eq(p2dSheets.id, todo.id));
+        throw err;
+      }
       const msg = err instanceof P2dError ? err.message : "This form couldn't be read. Try it again.";
-      if (err instanceof Error && err.message === AI_PAUSED) throw err; // leave it waiting until AI is back
-      if (err instanceof QuotaError) throw err;
-      await db.update(p2dSheets).set({ status: "failed", error: msg }).where(eq(p2dSheets.id, todo.id));
+      await db.update(p2dSheets).set({ status: "failed", error: msg, readingAt: null }).where(eq(p2dSheets.id, todo.id));
     }
   }
   const after = await listSheets(db, id);
-  const left = after.filter((s) => s.status === "pending").length;
-  return { done: after.filter((s) => s.status === "done").length, failed: after.filter((s) => s.status === "failed").length, total: after.length, finished: left === 0 || !!opts.sheetId };
+  const waiting = after.filter((s) => s.status === "pending").length;
+  const reading = after.filter((s) => s.status === "reading").length;
+  return {
+    claimed: !!todo,
+    done: after.filter((s) => s.status === "done").length,
+    failed: after.filter((s) => s.status === "failed").length,
+    reading,
+    total: after.length,
+    finished: (waiting === 0 && reading === 0) || !!opts.sheetId || (!todo && waiting === 0),
+  };
+}
+
+const RUNNING = new Set<string>();
+
+/**
+ * Reads every waiting form of a project in the background, as the owner (their allowance is used).
+ * One runner per project per server; started after each completed upload.
+ */
+export async function readQueue(db: DB, projectId: string, max = 500) {
+  if (RUNNING.has(projectId)) return;
+  RUNNING.add(projectId);
+  try {
+    const { users } = await import("@/db/schema");
+    const { metered } = await import("./usage");
+    const [p] = await db.select({ ownerId: p2dProjects.ownerId }).from(p2dProjects).where(eq(p2dProjects.id, projectId));
+    if (!p) return;
+    const [owner] = await db.select({ id: users.id, roles: users.roles }).from(users).where(eq(users.id, p.ownerId));
+    if (!owner) return;
+    for (let i = 0; i < max; i++) {
+      const r = await metered(db, owner, "data", "data.read", () => readNext(db, owner.id, projectId));
+      if (!r.claimed) break;
+    }
+  } catch (err) {
+    if (!(err instanceof QuotaError) && !(err instanceof Error && err.message === AI_PAUSED)) console.error("p2d background read", projectId, err);
+  } finally {
+    RUNNING.delete(projectId);
+  }
 }
 
 /** A person confirms or corrects one answer. */
@@ -421,7 +483,8 @@ export async function projectSummary(db: DB, ownerId: string, id: string) {
   const done = sheets.filter((s) => s.status === "done");
   const cells = done.length * p.codebook.length;
   const confirmed = done.reduce((n, s) => n + Object.values(s.values).filter((c) => c.ok).length, 0);
-  return { project: p, sheets, flags, cells, confirmed, read: done.length, pending: sheets.filter((s) => s.status === "pending").length, failed: sheets.filter((s) => s.status === "failed").length };
+  const audit = auditOf(p.audit);
+  return { project: p, sheets, flags, cells, confirmed, read: done.length, pending: sheets.filter((s) => s.status === "pending" || s.status === "reading").length, failed: sheets.filter((s) => s.status === "failed").length, audit, auditSummary: auditSummary(p.codebook, audit, sheets) };
 }
 
 const csvCell = (x: number | string | null) => (x === null ? "" : typeof x === "number" ? String(x) : /[",\n\r]/.test(x) || /^[=+\-@]/.test(x) ? `"${(/^[=+\-@]/.test(x) ? `'${x}` : x).replace(/"/g, '""')}"` : x);
@@ -529,4 +592,140 @@ async function visionJson<T>(system: string, content: Block[], maxTokens: number
   const again = parseJson<T>(await vision(`${system}\nReply with valid JSON only, no other text. Your last reply could not be read as JSON.`, content, maxTokens));
   if (!again) throw new P2dError("The form reader returned something unreadable. Try again.");
   return again;
+}
+
+// ───────── capturing forms on a phone, by the owner or a helper with a link ─────────
+
+/** Where capturing stands: the next form number and which of its pages comes next. */
+export async function captureState(db: DB, ownerId: string, id: string) {
+  const p = await mustOwn(db, ownerId, id);
+  const [{ n, read }] = await db
+    .select({ n: sql<number>`count(*)::int`, read: sql<number>`count(*) filter (where ${p2dSheets.status} = 'done')::int` })
+    .from(p2dSheets)
+    .where(eq(p2dSheets.projectId, id));
+  return { title: p.title, approved: p.codebookApproved, perForm: p.pagesPerForm, forms: n, read, waiting: p.pendingKeys.length, nextForm: n + 1, nextPage: p.pendingKeys.length + 1 };
+}
+
+/** Takes back the last photo of a form that isn't complete yet. */
+export async function undoLastPage(db: DB, ownerId: string, id: string) {
+  const p = await mustOwn(db, ownerId, id);
+  const last = p.pendingKeys[p.pendingKeys.length - 1];
+  if (!last) throw new P2dError("The last form is already complete. To redo it, remove it from the forms list and capture it again.");
+  await db.update(p2dProjects).set({ pendingKeys: p.pendingKeys.slice(0, -1) }).where(eq(p2dProjects.id, id));
+  await deleteAudio(db, last).catch(() => undefined);
+}
+
+/** Turns the helper link on (a new secret each time) or off. */
+export async function setCaptureLink(db: DB, ownerId: string, id: string, on: boolean) {
+  const p = await mustOwn(db, ownerId, id);
+  if (on && !p.codebookApproved) throw new P2dError("Approve the codebook before sharing a capture link.");
+  const token = on ? Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString("base64url") : null;
+  await db.update(p2dProjects).set({ captureToken: token }).where(eq(p2dProjects.id, id));
+  return token;
+}
+
+/** The project behind a helper link: only what the capture screen needs, never any answers. */
+export async function projectByToken(db: DB, token: string) {
+  if (!/^[A-Za-z0-9_-]{20,40}$/.test(token)) return null;
+  const [p] = await db.select({ id: p2dProjects.id, ownerId: p2dProjects.ownerId, title: p2dProjects.title, approved: p2dProjects.codebookApproved }).from(p2dProjects).where(eq(p2dProjects.captureToken, token));
+  return p ?? null;
+}
+
+// ───────── spot-check: confirm a few whole forms against the paper ─────────
+
+export type AuditCheck = { ok: true } | { ok: false; was: P2dCell["v"]; now: P2dCell["v"] };
+export type P2dAudit = { picked: string[]; checks: Record<string, Record<string, AuditCheck>>; startedAt: string; finishedAt?: string };
+
+const auditOf = (a: unknown) => (a && typeof a === "object" && Array.isArray((a as P2dAudit).picked) ? (a as P2dAudit) : null);
+
+/** Picks up to `n` read forms at random for the client to confirm answer by answer. */
+export async function startAudit(db: DB, ownerId: string, id: string, n = 3) {
+  const p = await mustOwn(db, ownerId, id);
+  const done = (await listSheets(db, id)).filter((s) => s.status === "done");
+  if (!done.length) throw new P2dError("Read some forms first.");
+  const pool = [...done];
+  const picked: string[] = [];
+  const want = Math.min(Math.max(1, n), 10, pool.length);
+  while (picked.length < want) {
+    const i = crypto.getRandomValues(new Uint32Array(1))[0] % pool.length;
+    picked.push(pool.splice(i, 1)[0].id);
+  }
+  // in form order, so the client works through the paper stack front to back
+  picked.sort((a, b) => done.find((s) => s.id === a)!.n - done.find((s) => s.id === b)!.n);
+  const audit: P2dAudit = { picked, checks: {}, startedAt: new Date().toISOString() };
+  await db.update(p2dProjects).set({ audit }).where(eq(p2dProjects.id, p.id));
+  return audit;
+}
+
+/** The client says an answer matches the paper, or gives the right one (which also corrects the data). */
+export async function auditMark(db: DB, ownerId: string, id: string, sheetId: string, marks: { name: string; value?: P2dCell["v"] }[]) {
+  const p = await mustOwn(db, ownerId, id);
+  const audit = auditOf(p.audit);
+  if (!audit || !audit.picked.includes(sheetId)) throw new P2dError("That form isn't part of the spot-check.");
+  const [s] = await db.select().from(p2dSheets).where(and(eq(p2dSheets.id, sheetId), eq(p2dSheets.projectId, id)));
+  if (!s) throw new P2dError("Form not found.");
+  const values = (s.values ?? {}) as Record<string, P2dCell>;
+  const checks = { ...(audit.checks[sheetId] ?? {}) };
+  for (const m of marks) {
+    const v = p.codebook.find((x) => x.name === m.name);
+    if (!v) continue;
+    if (m.value === undefined) {
+      if (!checks[m.name] || checks[m.name].ok) checks[m.name] = { ok: true };
+      await setCell(db, ownerId, id, sheetId, m.name, undefined, { confirm: true });
+    } else {
+      const was = (checks[m.name] && !checks[m.name].ok ? (checks[m.name] as { was: P2dCell["v"] }).was : values[m.name]?.v) ?? null;
+      const cell = await setCell(db, ownerId, id, sheetId, m.name, m.value, { confirm: true });
+      checks[m.name] = JSON.stringify(cell.v) === JSON.stringify(was) ? { ok: true } : { ok: false, was, now: cell.v };
+    }
+  }
+  const next: P2dAudit = { ...audit, checks: { ...audit.checks, [sheetId]: checks } };
+  const total = audit.picked.length * p.codebook.length;
+  const checked = Object.values(next.checks).reduce((n, c) => n + Object.keys(c).length, 0);
+  if (checked >= total && !next.finishedAt) next.finishedAt = new Date().toISOString();
+  await db.update(p2dProjects).set({ audit: next }).where(eq(p2dProjects.id, id));
+  return auditSummary(p.codebook, next, await listSheets(db, id));
+}
+
+export function auditSummary(codebook: P2dVar[], audit: P2dAudit | null, sheets: { id: string; n: number; status: string }[]) {
+  if (!audit) return null;
+  const total = audit.picked.length * codebook.length;
+  let matched = 0;
+  let wrong = 0;
+  for (const c of Object.values(audit.checks)) for (const x of Object.values(c)) x.ok ? matched++ : wrong++;
+  const read = sheets.filter((s) => s.status === "done").length;
+  const forms = audit.picked.map((id) => sheets.find((s) => s.id === id)?.n).filter((n): n is number => n !== undefined);
+  const pct = matched + wrong ? Math.round((matched / (matched + wrong)) * 1000) / 10 : null;
+  return {
+    forms,
+    total,
+    checked: matched + wrong,
+    matched,
+    wrong,
+    pct,
+    finished: !!audit.finishedAt,
+    sentence:
+      audit.finishedAt && pct !== null
+        ? `As a quality check, ${forms.length} of the ${read} forms (form${forms.length === 1 ? "" : "s"} ${forms.join(", ")}) were chosen at random and every recorded answer (${matched + wrong} in all) was compared with the paper: ${matched} matched (${pct}%)${wrong ? ` and ${wrong} ${wrong === 1 ? "was" : "were"} corrected` : ""}.`
+        : null,
+  };
+}
+
+export async function auditCsv(db: DB, ownerId: string, id: string) {
+  const p = await mustOwn(db, ownerId, id);
+  const audit = auditOf(p.audit);
+  if (!audit) throw new P2dError("No spot-check yet.");
+  const sheets = await listSheets(db, id);
+  const lines = [["form_no", "variable", "question", "result", "recorded", "corrected_to"].join(",")];
+  for (const sid of audit.picked) {
+    const s = sheets.find((x) => x.id === sid);
+    if (!s) continue;
+    for (const v of p.codebook) {
+      const c = audit.checks[sid]?.[v.name];
+      const fmt = (x: P2dCell["v"]) => (x === null || x === undefined ? "" : Array.isArray(x) ? x.join(" ") : String(x));
+      lines.push([s.n, v.name, v.label, c ? (c.ok ? "matched" : "corrected") : "not checked", c && !c.ok ? fmt(c.was) : fmt(s.values[v.name]?.v ?? null), c && !c.ok ? fmt(c.now) : ""].map((x) => csvCell(typeof x === "number" ? x : String(x))).join(","));
+    }
+  }
+  const sum = auditSummary(p.codebook, audit, sheets);
+  if (sum?.sentence) lines.push("", csvCell(sum.sentence));
+  return new TextEncoder().encode("﻿" + lines.join("\r\n") + "\r\n");
 }

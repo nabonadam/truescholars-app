@@ -44,7 +44,9 @@ export default async function DataProject({ params, searchParams }: { params: Pr
           key={`${p.id}:${p.codebookApproved}`}
           canWork={canUse(access)}
           initialTab={tab}
-          project={{ id: p.id, title: p.title, pagesPerForm: p.pagesPerForm, formKeys: p.formKeys, pendingKeys: p.pendingKeys, codebook: p.codebook, codebookStatus: p.codebookStatus, approved: p.codebookApproved, doubleCheck: p.doubleCheck }}
+          project={{ id: p.id, title: p.title, pagesPerForm: p.pagesPerForm, formKeys: p.formKeys, pendingKeys: p.pendingKeys, codebook: p.codebook, codebookStatus: p.codebookStatus, approved: p.codebookApproved, doubleCheck: p.doubleCheck, captureToken: p.captureToken }}
+          audit={s.audit}
+          auditSummary={s.auditSummary}
           sheets={s.sheets.map((x) => ({ id: x.id, n: x.n, status: x.status, error: x.error, pageKeys: x.pageKeys, values: x.values }))}
         />
       </div>

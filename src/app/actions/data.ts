@@ -15,6 +15,11 @@ import {
   deleteSheet,
   dropPending,
   readNext,
+  auditMark,
+  captureState,
+  setCaptureLink,
+  startAudit,
+  undoLastPage,
   removeFormPage,
   renameProject,
   saveCodebook,
@@ -194,4 +199,53 @@ export async function dataUpgradeAction(): Promise<DataState> {
   const user = await requireUser();
   await requestToolUpgrade(getDb(), "data", user);
   return { ok: "sent" };
+}
+
+export async function captureStateAction(id: string) {
+  const user = await requireUser();
+  return captureState(getDb(), user.id, id);
+}
+
+export async function undoLastPageAction(id: string): Promise<DataState> {
+  try {
+    const user = await requireUser();
+    await undoLastPage(getDb(), user.id, id);
+    return { ok: "Removed." };
+  } catch (err) {
+    return known(err);
+  }
+}
+
+export async function captureLinkAction(id: string, on: boolean): Promise<DataState & { token?: string | null }> {
+  try {
+    const user = on ? await worker() : await requireUser();
+    const token = await setCaptureLink(getDb(), user.id, id, on);
+    refresh(id);
+    return { token };
+  } catch (err) {
+    return known(err);
+  }
+}
+
+export async function startAuditAction(id: string, n = 3): Promise<DataState> {
+  try {
+    const user = await requireUser();
+    await startAudit(getDb(), user.id, id, n);
+    void trackServerEvent(user.id, "data_spotcheck_started", { n });
+    refresh(id);
+    return { ok: "Picked." };
+  } catch (err) {
+    return known(err);
+  }
+}
+
+export async function auditMarkAction(id: string, sheetId: string, marks: { name: string; value?: P2dCell["v"] }[]) {
+  try {
+    const user = await requireUser();
+    const summary = await auditMark(getDb(), user.id, id, sheetId, marks);
+    if (summary?.finished) refresh(id);
+    return { summary };
+  } catch (err) {
+    return known(err);
+  }
 }

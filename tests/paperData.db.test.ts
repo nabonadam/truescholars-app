@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DB } from "@/db";
 import * as schema from "@/db/schema";
 import { allFlags, cellProblems, columns, rowValues, type P2dVar } from "@/lib/paperData";
-import { addFormPage, addSheetPage, removeFormPage, buildCodebook, cleanCell, cleanCodebook, codebookCsv, createProject, csvBytes, dropPending, getProject, projectSummary, readNext, saveCodebook, setCell, setDoubleCheck } from "@/server/paperData";
+import { addFormPage, addSheetPage, auditMark, captureState, projectByToken, removeFormPage, setCaptureLink, startAudit, undoLastPage, buildCodebook, cleanCell, cleanCodebook, codebookCsv, createProject, csvBytes, dropPending, getProject, projectSummary, readNext, saveCodebook, setCell, setDoubleCheck } from "@/server/paperData";
 import { metered } from "@/server/usage";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6]);
@@ -155,6 +155,48 @@ describe("Paper to Data", () => {
     p = (await getProject(db, owner.id, id))!;
     expect(p.codebook.map((v) => `${v.name}:${v.page}`)).toEqual(["q1:1", "q2:2"]);
     expect(p.pagesPerForm).toBe(2);
+  });
+
+  it("captures page by page, shares a helper link, and spot-checks random forms", async () => {
+    const id = await createProject(db, owner.id, "Capture");
+    await addFormPage(db, owner.id, id, JPEG);
+    await addFormPage(db, owner.id, id, JPEG);
+    await saveCodebook(db, owner.id, id, [
+      { name: "q1", label: "Sex", page: 1, type: "single", options: [{ code: 1, label: "M" }, { code: 2, label: "F" }] },
+      { name: "q2", label: "Age", page: 2, type: "number" },
+    ], { approve: true, pagesPerForm: 2 });
+    expect(await captureState(db, owner.id, id)).toMatchObject({ nextForm: 1, nextPage: 1, perForm: 2 });
+    await addSheetPage(db, owner.id, id, JPEG);
+    expect(await captureState(db, owner.id, id)).toMatchObject({ nextForm: 1, nextPage: 2 });
+    await undoLastPage(db, owner.id, id);
+    await expect(undoLastPage(db, owner.id, id)).rejects.toThrow(/already complete/);
+    for (let i = 0; i < 8; i++) await addSheetPage(db, owner.id, id, JPEG);
+    expect(await captureState(db, owner.id, id)).toMatchObject({ forms: 4, nextForm: 5, nextPage: 1 });
+
+    const token = (await setCaptureLink(db, owner.id, id, true))!;
+    expect((await projectByToken(db, token))?.id).toBe(id);
+    await setCaptureLink(db, owner.id, id, false);
+    expect(await projectByToken(db, token)).toBeNull();
+
+    // read all four: q1 = 2, q2 = 30 everywhere; two readers at once never take the same form
+    vi.stubGlobal("fetch", vi.fn(async () => reply({ answers: { q1: { v: 2, conf: "high" }, q2: { v: 30, conf: "high" } } })));
+    const runs = await Promise.all([0, 1, 2, 3].map(() => readNext(db, owner.id, id)));
+    expect(runs.filter((r) => r.claimed)).toHaveLength(4);
+    expect((await projectSummary(db, owner.id, id)).read).toBe(4);
+
+    const audit = await startAudit(db, owner.id, id, 3);
+    expect(audit.picked).toHaveLength(3);
+    const [a, b] = audit.picked;
+    let sum = await auditMark(db, owner.id, id, a, [{ name: "q1" }, { name: "q2" }]);
+    expect(sum).toMatchObject({ checked: 2, matched: 2, wrong: 0, finished: false });
+    sum = await auditMark(db, owner.id, id, b, [{ name: "q1" }, { name: "q2", value: 31 }]);
+    expect(sum).toMatchObject({ checked: 4, matched: 3, wrong: 1 });
+    sum = await auditMark(db, owner.id, id, audit.picked[2], [{ name: "q1" }, { name: "q2", value: 30 }]);
+    expect(sum).toMatchObject({ checked: 6, matched: 5, wrong: 1, pct: 83.3, finished: true });
+    expect(sum!.sentence).toMatch(/3 of the 4 forms .*\(6 in all\).* 5 matched \(83.3%\) and 1 was corrected/);
+    const s = await projectSummary(db, owner.id, id);
+    expect(s.sheets.find((x) => x.id === b)!.values.q2).toMatchObject({ v: 31, ok: true, edited: true });
+    await expect(auditMark(db, owner.id, id, s.sheets.find((x) => !audit.picked.includes(x.id))!.id, [{ name: "q1" }])).rejects.toThrow(/isn't part of the spot-check/);
   });
 
   it("keeps values that fit the question and flags the rest", () => {

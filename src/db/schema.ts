@@ -1024,6 +1024,8 @@ export const p2dProjects = pgTable(
     codebookApproved: boolean("codebook_approved").notNull().default(false),
     doubleCheck: boolean("double_check").notNull().default(false), // read every form twice and flag disagreements
     pendingKeys: jsonb("pending_keys").notNull().default(sql`'[]'::jsonb`), // uploaded pages not yet making a full form
+    captureToken: text("capture_token").unique(), // a helper's capture link (upload only); null = no link
+    audit: jsonb("audit"), // spot-check verification: P2dAudit
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -1040,7 +1042,8 @@ export const p2dSheets = pgTable(
       .references(() => p2dProjects.id, { onDelete: "cascade" }),
     n: integer("n").notNull(), // order of upload, 1-based
     pageKeys: jsonb("page_keys").notNull().default(sql`'[]'::jsonb`),
-    status: text("status").notNull().default("pending"), // pending | done | failed
+    status: text("status").notNull().default("pending"), // pending | reading | done | failed
+    readingAt: timestamp("reading_at", { mode: "date" }), // when a reader claimed it
     error: text("error"),
     values: jsonb("values").notNull().default(sql`'{}'::jsonb`), // Record<varName, P2dCell>
     createdAt: createdAt(),
