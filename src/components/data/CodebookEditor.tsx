@@ -87,8 +87,11 @@ export function CodebookEditor({ project, canWork }: { project: WsProject; canWo
           {msg?.error && <p className="rounded-sm bg-red-50 p-3 text-sm text-red-700">{msg.error}</p>}
           {msg?.ok && <p className="rounded-sm bg-green-tint p-3 text-sm text-green">{msg.ok}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-outline" disabled={busy || !dirty} onClick={() => save(false)}>{busy ? "Saving…" : dirty ? "Save changes" : "Saved"}</button>
+            <button type="button" className="btn-outline" disabled={busy || !dirty || !rows.length} onClick={() => save(false)}>{busy ? "Saving…" : dirty ? "Save changes" : "Saved"}</button>
             {!locked && <button type="button" className="btn-amber" disabled={busy || !canWork || !rows.length} onClick={() => save(true)}><Icon name="check" size={16} /> Approve the codebook</button>}
+          </div>
+          {!rows.length && <p className="rounded-sm bg-parchment p-3 text-sm text-ink-muted">No questions yet. Go back to step 1 and click <b>Build the codebook</b>, or reload this page if you just built it.</p>}
+          <div className="hidden">
           </div>
         </div>
         <ol className="flex flex-col gap-3">

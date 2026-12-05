@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { buildCodebookAction, clearFormAction, removeFormPageAction, deleteProjectAction, deleteSheetAction, doubleCheckAction, dropPendingAction, readNextAction, toStatisticsAction } from "@/app/actions/data";
 import { type P2dCell, type P2dVar, allFlags } from "@/lib/paperData";
 import { Icon } from "../Icons";
@@ -51,7 +51,7 @@ export function Workspace({ project, sheets: initial, canWork, initialTab }: { p
         ))}
       </nav>
       {tab === "form" && <FormStep project={project} canWork={canWork} onNext={() => setTab("codebook")} />}
-      {tab === "codebook" && <CodebookEditor project={project} canWork={canWork} />}
+      {tab === "codebook" && <CodebookEditor key={`${project.codebook.map((v) => v.name).join(",")}:${project.pagesPerForm}:${project.approved}`} project={project} canWork={canWork} />}
       {tab === "forms" && <FormsStep project={project} sheets={sheets} canWork={canWork} onCheck={() => setTab("check")} />}
       {tab === "check" && <Review project={project} sheets={sheets} setSheets={setSheets} flags={flags} onDone={() => setTab("download")} />}
       {tab === "download" && <DownloadStep project={project} flags={flags.length} read={read} />}
@@ -68,6 +68,13 @@ function FormStep({ project, canWork, onNext }: { project: WsProject; canWork: b
   const [msg, setMsg] = useState<{ error?: string; ok?: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const locked = project.approved;
+  // after building, switch to the codebook once the refreshed project actually has it
+  const [waiting, setWaiting] = useState(false);
+  const built = project.codebook.map((v) => v.name).join(",");
+  const [builtBefore] = useState(built);
+  useEffect(() => {
+    if (waiting && built && built !== builtBefore) onNext();
+  }, [waiting, built, builtBefore, onNext]);
 
   async function add(files: File[]) {
     setMsg(null);
@@ -96,7 +103,7 @@ function FormStep({ project, canWork, onNext }: { project: WsProject; canWork: b
     setMsg(r ?? null);
     if (r?.ok) {
       router.refresh();
-      onNext();
+      setWaiting(true);
     }
   }
   async function removePage(key: string, n: number) {
