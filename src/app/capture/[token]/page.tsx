@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { projectByToken } from "@/server/paperData";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Photograph questionnaires · The True Scholars", robots: { index: false, follow: false } };
+export const metadata = { title: "Photograph questionnaires", robots: { index: false, follow: false } };
 
 /** A helper's capture page: no account, upload only, no answers shown. */
 export default async function HelperCapture({ params }: { params: Promise<{ token: string }> }) {

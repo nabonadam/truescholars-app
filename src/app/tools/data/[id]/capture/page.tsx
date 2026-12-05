@@ -7,7 +7,7 @@ import { getProject } from "@/server/paperData";
 import { canUse, toolAccessFor } from "@/server/toolAccess";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Capture forms · Paper to Data" };
+export const metadata = { title: "Capture forms" };
 
 /** Photographing forms on a phone, page by page. */
 export default async function CapturePage({ params }: { params: Promise<{ id: string }> }) {
