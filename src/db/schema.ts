@@ -1005,3 +1005,45 @@ export const webhookDeliveries = pgTable(
   },
   (t) => [index("webhook_deliveries_due_idx").on(t.nextAttemptAt)],
 );
+
+// ───────────────────────── Paper to Data ─────────────────────────
+
+/** A paper questionnaire being turned into a dataset: its blank form, codebook and settings. */
+export const p2dProjects = pgTable(
+  "p2d_projects",
+  {
+    id: id(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    pagesPerForm: integer("pages_per_form").notNull().default(1),
+    formKeys: jsonb("form_keys").notNull().default(sql`'[]'::jsonb`), // images of the blank questionnaire, in order
+    codebook: jsonb("codebook").notNull().default(sql`'[]'::jsonb`), // P2dVar[]
+    codebookStatus: text("codebook_status").notNull().default("none"), // none | done | failed
+    codebookApproved: boolean("codebook_approved").notNull().default(false),
+    doubleCheck: boolean("double_check").notNull().default(false), // read every form twice and flag disagreements
+    pendingKeys: jsonb("pending_keys").notNull().default(sql`'[]'::jsonb`), // uploaded pages not yet making a full form
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("p2d_projects_owner_idx").on(t.ownerId)],
+);
+
+/** One filled-in questionnaire (one respondent): its page images and the answers read from them. */
+export const p2dSheets = pgTable(
+  "p2d_sheets",
+  {
+    id: id(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => p2dProjects.id, { onDelete: "cascade" }),
+    n: integer("n").notNull(), // order of upload, 1-based
+    pageKeys: jsonb("page_keys").notNull().default(sql`'[]'::jsonb`),
+    status: text("status").notNull().default("pending"), // pending | done | failed
+    error: text("error"),
+    values: jsonb("values").notNull().default(sql`'{}'::jsonb`), // Record<varName, P2dCell>
+    createdAt: createdAt(),
+  },
+  (t) => [index("p2d_sheets_project_idx").on(t.projectId, t.n)],
+);

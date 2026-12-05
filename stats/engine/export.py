@@ -247,3 +247,58 @@ def dataset_bytes(ds: Dataset, fmt: str) -> bytes:
             return fh.read()
     finally:
         os.unlink(path)
+
+
+def build_file(columns: list[dict], rows: list[list], fmt: str, title: str = "data") -> bytes:
+    """A dataset built from rows the app supplies (Paper to Data), with variable and value labels.
+
+    columns: [{name, label, kind: "num"|"str", labels: {code: label} | None}]
+    """
+    import pandas as pd
+    import pyreadstat
+
+    names = [c["name"] for c in columns]
+    df = pd.DataFrame([list(r) + [None] * (len(names) - len(r)) for r in rows], columns=names)
+    for c in columns:
+        if c.get("kind") == "num":
+            df[c["name"]] = pd.to_numeric(df[c["name"]], errors="coerce").astype("float64")
+        else:
+            df[c["name"]] = df[c["name"]].map(lambda x: "" if x is None else str(x)).astype(object)
+    # whole-number columns stay whole numbers in Stata and SPSS
+    for c in columns:
+        s = df[c["name"]]
+        if c.get("kind") == "num" and s.notna().any() and (s.dropna() % 1 == 0).all() and s.dropna().abs().max() < 2**31:
+            df[c["name"]] = s.astype("Int64").astype("float64") if s.isna().any() else s.astype("int64")
+    var_labels = [str(c.get("label") or "")[:80] for c in columns]
+    value_labels = {c["name"]: {int(float(k)): str(v)[:80] for k, v in (c.get("labels") or {}).items()} for c in columns if c.get("labels") and c.get("kind") == "num"}
+    if fmt == "xlsx":
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+            out = df.copy()
+            out.to_excel(xw, sheet_name="Data", index=False)
+            labelled = df.copy()
+            for name, m in value_labels.items():
+                labelled[name] = labelled[name].map(lambda x, m=m: m.get(int(x), x) if pd.notna(x) else None)
+            labelled.to_excel(xw, sheet_name="Data (labels)", index=False)
+            book = pd.DataFrame(
+                [
+                    {"variable": c["name"], "label": var_labels[i], "codes": "; ".join(f"{k} = {v}" for k, v in (value_labels.get(c["name"]) or {}).items())}
+                    for i, c in enumerate(columns)
+                ]
+            )
+            book.to_excel(xw, sheet_name="Codebook", index=False)
+        return buf.getvalue()
+    suffix = {"dta": ".dta", "sav": ".sav"}.get(fmt)
+    if not suffix:
+        raise ValueError("unknown format")
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+        path = tmp.name
+    try:
+        if fmt == "dta":
+            pyreadstat.write_dta(df, path, file_label=title[:80], column_labels=var_labels, variable_value_labels=value_labels, version=15)
+        else:
+            pyreadstat.write_sav(df, path, file_label=title[:64], column_labels=var_labels, variable_value_labels=value_labels)
+        with open(path, "rb") as fh:
+            return fh.read()
+    finally:
+        os.unlink(path)

@@ -21,7 +21,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from engine.data import Dataset, StataError, load_path, variables_meta
-from engine.export import dataset_bytes, docx_bytes, report_docx, xlsx_bytes
+from engine.export import build_file, dataset_bytes, docx_bytes, report_docx, xlsx_bytes
 from engine.run import apply_history, run_commands
 from engine.syntax import DATA_COMMANDS, parse
 
@@ -363,3 +363,23 @@ def data(fmt: str, body: LoadBody):
         raise HTTPException(404, "unknown format")
     ds = state(body.datasetId, body.history, writable=False)
     return Response(dataset_bytes(ds, fmt), media_type="text/csv" if fmt == "csv" else "application/x-stata-dta")
+
+
+class BuildBody(BaseModel):
+    title: str = "data"
+    columns: list[dict]
+    rows: list[list]
+
+
+@app.post("/build/{fmt}", dependencies=[Depends(auth)])
+def build(fmt: str, body: BuildBody):
+    """A labelled dataset from rows the app supplies (Paper to Data)."""
+    if fmt not in ("dta", "sav", "xlsx"):
+        raise HTTPException(404, "unknown format")
+    if len(body.rows) > 200_000 or len(body.columns) > 5000:
+        raise HTTPException(400, "That dataset is too large to build.")
+    media = {"dta": "application/x-stata-dta", "sav": "application/x-spss-sav", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}[fmt]
+    try:
+        return Response(build_file(body.columns, body.rows, fmt, body.title), media_type=media)
+    except ValueError as err:
+        raise HTTPException(400, str(err)) from err

@@ -38,6 +38,7 @@ export async function Header() {
             <Link href="/tools/stats" className={`${link} hidden md:inline`}>Statistics</Link>
             <Link href="/tools/qual" className={`${link} hidden lg:inline`}>Qualitative</Link>
             <Link href="/tools/lit" className={`${link} hidden xl:inline`}>Literature</Link>
+            <Link href="/tools/data" className={`${link} hidden 2xl:inline`}>Paper to Data</Link>
             <Link href="/jobs/new" className="mr-1 hidden min-h-10 items-center rounded-full bg-amber px-4 text-sm font-bold text-ink no-underline md:inline-flex">Post a job</Link>
             <HeaderBadges messages={unreadMsgs} notifications={unread} />
             <AccountMenu name={user.name ?? ""} email={user.email ?? ""} roles={user.roles} image={user.image} />

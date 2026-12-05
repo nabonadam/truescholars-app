@@ -188,3 +188,29 @@ def test_prepare_kinds(client):
     assert any(c.startswith("alpha ") for c in r["commands"])
     bad = client.post("/ols", headers=H, json={"datasetId": "d", "action": "preview", "stage": "prepare", "items": [{"kind": "compute", "expression": "age; drop _all", "newName": "x"}]})
     assert bad.status_code == 422
+
+
+def test_build_file_labels():
+    import io
+    import tempfile
+
+    import pandas as pd
+    import pyreadstat
+
+    from engine.export import build_file
+
+    cols = [
+        {"name": "form_no", "label": "Form", "kind": "num", "labels": None},
+        {"name": "q1_sex", "label": "Sex", "kind": "num", "labels": {"1": "Male", "2": "Female"}},
+        {"name": "q3_name", "label": "Name", "kind": "str", "labels": None},
+    ]
+    rows = [[1, 1, "Ama"], [2, None, None]]
+    b = build_file(cols, rows, "dta", "t")
+    with tempfile.NamedTemporaryFile(suffix=".dta") as t:
+        t.write(b)
+        t.flush()
+        df, meta = pyreadstat.read_dta(t.name)
+    assert meta.variable_value_labels["q1_sex"] == {1: "Male", 2: "Female"}
+    assert meta.column_names_to_labels["q1_sex"] == "Sex"
+    assert df["q3_name"].tolist() == ["Ama", ""]
+    assert set(pd.read_excel(io.BytesIO(build_file(cols, rows, "xlsx")), sheet_name=None)) == {"Data", "Data (labels)", "Codebook"}

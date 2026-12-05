@@ -14,8 +14,8 @@ import { aiUsage, paymentEvents, users } from "@/db/schema";
 import { accessFor } from "./statsAccess";
 import { type Access, toolAccessFor } from "./toolAccess";
 
-export type UsageTool = "stats" | "qual" | "lit";
-export type UnitKind = "stats.ai" | "lit.read" | "qual.minutes";
+export type UsageTool = "stats" | "qual" | "lit" | "data";
+export type UnitKind = "stats.ai" | "lit.read" | "qual.minutes" | "data.page";
 
 // ───────── prices we pay (US$) ─────────
 
@@ -40,6 +40,7 @@ export const LIMITS: Record<UsageTool, { paid: Limit; trial: Limit }> = {
   stats: { paid: { units: { "stats.ai": 250 }, costUsd: 9 }, trial: { units: { "stats.ai": 20 }, costUsd: 1 } },
   qual: { paid: { units: { "qual.minutes": 600 }, costUsd: 11 }, trial: { units: { "qual.minutes": 30 }, costUsd: 1.5 } },
   lit: { paid: { units: { "lit.read": 150 }, costUsd: 12 }, trial: { units: { "lit.read": 10 }, costUsd: 1.5 } },
+  data: { paid: { units: { "data.page": 800 }, costUsd: 16 }, trial: { units: { "data.page": 30 }, costUsd: 1 } },
 };
 
 /** Qualitative Studio allowance on the API plan, per calendar month. */
@@ -49,6 +50,7 @@ export const UNIT_LABEL: Record<UnitKind, { one: string; many: string }> = {
   "stats.ai": { one: "AI request", many: "AI requests" },
   "lit.read": { one: "paper read", many: "papers read" },
   "qual.minutes": { one: "minute transcribed", many: "minutes transcribed" },
+  "data.page": { one: "page read", many: "pages read" },
 };
 
 export class QuotaError extends Error {}

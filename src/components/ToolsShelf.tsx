@@ -8,7 +8,7 @@ type StatsState = { access: Access | { kind: "new" }; upgradeRequestedAt: Date |
 type QualState = { access: Access | { kind: "new" }; upgradeRequestedAt: Date | null; studies: number };
 
 /** The AI tools on every dashboard: the Statistics Assistant up front, what's coming next beside it. */
-export function ToolsShelf({ stats, qual, lit }: { stats: StatsState; qual: QualState; lit: QualState }) {
+export function ToolsShelf({ stats, qual, lit, data }: { stats: StatsState; qual: QualState; lit: QualState; data?: QualState }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -23,6 +23,7 @@ export function ToolsShelf({ stats, qual, lit }: { stats: StatsState; qual: Qual
         <div className="grid gap-4">
           <ToolCard {...lit} tool={{ icon: "book", title: "Literature Review", line: "Your papers, read systematically and synthesised critically, with every sentence linked to its source.", path: "/tools/lit", one: "review", many: "reviews", start: "Start a review" }} />
           <ToolCard {...qual} tool={{ icon: "mic", title: "Qualitative Studio", line: "Voice and text surveys by one link, transcribed and thematically coded with real quotes.", path: "/tools/qual", one: "study", many: "studies", start: "Start a study" }} />
+          {data && <ToolCard {...data} tool={{ icon: "clipboard", title: "Paper to Data", line: "Photos of filled-in paper questionnaires turned into a clean, labelled dataset, with doubtful answers checked against the paper.", path: "/tools/data", one: "project", many: "projects", start: "Start a project" }} />}
         </div>
       </div>
     </div>

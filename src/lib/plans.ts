@@ -4,8 +4,8 @@
  * else. The GHS column is no longer offered: it is only a floor when checking a payment with no checkout record.
  */
 
-export type PlanId = "stats" | "qual" | "lit" | "all" | "api";
-export type PlanTool = "stats" | "qual" | "lit";
+export type PlanId = "stats" | "qual" | "lit" | "data" | "all" | "api";
+export type PlanTool = "stats" | "qual" | "lit" | "data";
 export type Currency = "GHS" | "USD";
 
 /** Monthly price in whole cedis and whole dollars. */
@@ -13,6 +13,7 @@ export const PLANS: Record<PlanId, { name: string; tools: PlanTool[]; GHS: numbe
   stats: { name: "Statistics Assistant", tools: ["stats"], GHS: 129, USD: 15 },
   qual: { name: "Qualitative Studio", tools: ["qual"], GHS: 159, USD: 19 },
   lit: { name: "Literature Review", tools: ["lit"], GHS: 189, USD: 24 },
+  data: { name: "Paper to Data", tools: ["data"], GHS: 159, USD: 19 },
   all: { name: "All three tools", tools: ["stats", "qual", "lit"], GHS: 379, USD: 45 },
   // for organisations: the Qualitative Studio plus the developer API, webhooks and 5× the transcription allowance
   api: { name: "Qualitative Studio API", tools: ["qual"], GHS: 669, USD: 79 },
@@ -48,7 +49,7 @@ export const money = (amount: number, currency: Currency) =>
   currency === "GHS" ? `GH₵${amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}` : `$${amount.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
 export const DAYS_PER_MONTH = 30;
-export const TOOL_PATH: Record<PlanTool, string> = { stats: "/tools/stats", qual: "/tools/qual", lit: "/tools/lit" };
+export const TOOL_PATH: Record<PlanTool, string> = { stats: "/tools/stats", qual: "/tools/qual", lit: "/tools/lit", data: "/tools/data" };
 
 const AFRICAN = new Set([
   "algeria", "angola", "benin", "botswana", "burkina faso", "burundi", "cabo verde", "cape verde", "cameroon", "central african republic",
