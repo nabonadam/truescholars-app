@@ -7,7 +7,7 @@ import { verifyTransaction } from "@/lib/paystack";
 import { applyVerifiedTransaction } from "@/server/payments";
 import { TOOL_PATH, type PlanTool } from "@/lib/plans";
 
-const TOOL_NAME: Record<PlanTool, string> = { stats: "Statistics Assistant", qual: "Qualitative Studio", lit: "Literature Review", data: "Paper to Data" };
+const TOOL_NAME: Record<PlanTool, string> = { stats: "Statistics Assistant", qual: "Qualitative Studio", lit: "Literature Review", data: "Paper to Data", find: "Literature Retrieval" };
 
 export const dynamic = "force-dynamic";
 

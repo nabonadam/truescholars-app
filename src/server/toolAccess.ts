@@ -13,11 +13,12 @@ import { timeLeft, type Access } from "./statsAccess";
 
 export { timeLeft, type Access };
 
-export type Tool = "qual" | "lit" | "data";
+export type Tool = "qual" | "lit" | "data" | "find";
 export const TOOLS: Record<Tool, { name: string; path: string; adminPath: string }> = {
   qual: { name: "Qualitative Studio", path: "/tools/qual", adminPath: "/admin/qual" },
   lit: { name: "Literature Review", path: "/tools/lit", adminPath: "/admin/lit" },
   data: { name: "Paper to Data", path: "/tools/data", adminPath: "/admin/data" },
+  find: { name: "Literature Retrieval", path: "/tools/find", adminPath: "/admin/find" },
 };
 
 export const toolTrialDays = () => Math.max(1, Number(process.env.TOOL_TRIAL_DAYS ?? process.env.STATS_TRIAL_DAYS) || 2);

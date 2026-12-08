@@ -1050,3 +1050,63 @@ export const p2dSheets = pgTable(
   },
   (t) => [index("p2d_sheets_project_idx").on(t.projectId, t.n)],
 );
+
+// ───────── Literature Retrieval ─────────
+
+/** A search for papers on one research question: the plan, how many papers are wanted, and progress. */
+export const findProjects = pgTable(
+  "find_projects",
+  {
+    id: id(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    question: text("question").notNull(),
+    plan: jsonb("plan"), // FindPlan: keywords, queries, years, inclusion/exclusion criteria
+    planApproved: boolean("plan_approved").notNull().default(false),
+    target: integer("target").notNull().default(20), // papers wanted, 1–50
+    stage: text("stage").notNull().default("plan"), // plan | search | screen | fetch | read | done | failed
+    progress: jsonb("progress").notNull().default(sql`'{}'::jsonb`),
+    error: text("error"),
+    runningAt: timestamp("running_at", { mode: "date" }), // a worker holds the project; stale after 10 minutes
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("find_projects_owner_idx").on(t.ownerId)],
+);
+
+/** One paper found for a project: where it came from, whether it passed screening, its PDF and its full-text verdict. */
+export const findPapers = pgTable(
+  "find_papers",
+  {
+    id: id(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => findProjects.id, { onDelete: "cascade" }),
+    doi: text("doi"),
+    openalexId: text("openalex_id"),
+    pmid: text("pmid"),
+    pmcid: text("pmcid"),
+    title: text("title").notNull(),
+    authors: jsonb("authors").notNull().default(sql`'[]'::jsonb`), // string[]
+    year: integer("year"),
+    venue: text("venue"),
+    abstract: text("abstract"),
+    citedBy: integer("cited_by"),
+    pdfUrls: jsonb("pdf_urls").notNull().default(sql`'[]'::jsonb`), // legal open-access copies to try, best first
+    screen: text("screen").notNull().default("pending"), // pending | keep | drop
+    screenScore: integer("screen_score"), // 0–100 from title and abstract
+    screenReason: text("screen_reason"),
+    file: text("file").notNull().default("none"), // none | downloaded | closed | uploaded
+    pdfKey: text("pdf_key"),
+    pages: integer("pages"),
+    verdict: text("verdict"), // include | maybe | exclude, from the full text
+    breakdown: jsonb("breakdown"), // FindBreakdown
+    manual: text("manual"), // requested | fulfilled | unavailable: the admin's retrieval queue
+    manualNote: text("manual_note"),
+    requestedAt: timestamp("requested_at", { mode: "date" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("find_papers_project_idx").on(t.projectId), index("find_papers_manual_idx").on(t.manual)],
+);

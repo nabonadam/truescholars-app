@@ -5,7 +5,7 @@
 
 import { and, eq, gt, inArray, isNotNull, lt, lte, sql } from "drizzle-orm";
 import type { DB } from "@/db";
-import { authTokens, cronMarks, litReviews, p2dProjects, milestones, orders, qualStudies, statAccess, statSessions, toolAccess, users } from "@/db/schema";
+import { authTokens, cronMarks, litReviews, p2dProjects, findProjects, milestones, orders, qualStudies, statAccess, statSessions, toolAccess, users } from "@/db/schema";
 import { sendVerificationReminder } from "./authTokens";
 import { formatMoney } from "@/lib/money";
 import { notify } from "./notifications";
@@ -40,8 +40,8 @@ async function adminIds(db: DB) {
   return (await db.select({ id: users.id }).from(users).where(sql`'ADMIN'::role = any(${users.roles})`)).map((u) => u.id);
 }
 
-const NAMES = { stats: "Statistics Assistant", qual: TOOLS.qual.name, lit: TOOLS.lit.name, data: TOOLS.data.name } as const;
-const PATHS = { stats: "/tools/stats", qual: TOOLS.qual.path, lit: TOOLS.lit.path, data: TOOLS.data.path } as const;
+const NAMES = { stats: "Statistics Assistant", qual: TOOLS.qual.name, lit: TOOLS.lit.name, data: TOOLS.data.name, find: TOOLS.find.name } as const;
+const PATHS = { stats: "/tools/stats", qual: TOOLS.qual.path, lit: TOOLS.lit.path, data: TOOLS.data.path, find: TOOLS.find.path } as const;
 
 /**
  * Trial and plan reminders, one email each, never repeated:
@@ -53,7 +53,7 @@ async function accessReminders(db: DB, now: Date) {
   let sent = 0;
   const rows = [
     ...(await db.select({ userId: statAccess.userId, start: statAccess.trialStartedAt, until: statAccess.accessUntil }).from(statAccess)).map((r) => ({ ...r, tool: "stats" as const, trial: statsTrialDays() })),
-    ...(await db.select({ userId: toolAccess.userId, start: toolAccess.trialStartedAt, until: toolAccess.accessUntil, tool: toolAccess.tool }).from(toolAccess)).map((r) => ({ ...r, tool: r.tool as "qual" | "lit" | "data", trial: toolTrialDays() })),
+    ...(await db.select({ userId: toolAccess.userId, start: toolAccess.trialStartedAt, until: toolAccess.accessUntil, tool: toolAccess.tool }).from(toolAccess)).map((r) => ({ ...r, tool: r.tool as "qual" | "lit" | "data" | "find", trial: toolTrialDays() })),
   ];
   // anyone with access to a tool right now is a current customer: no win-back emails about other tools
   const active = new Set(rows.filter((r) => r.until && r.until > now).map((r) => r.userId));
@@ -83,7 +83,7 @@ async function accessReminders(db: DB, now: Date) {
   }
   const list = (t: string[]) => (t.length === 1 ? t[0] : t.length === 2 ? `${t[0]} and ${t[1]}` : `${t.slice(0, -1).join(", ")} and ${t[t.length - 1]}`);
   for (const [key, g] of later) {
-    const order = ["stats", "qual", "lit", "data"];
+    const order = ["stats", "qual", "lit", "data", "find"];
     g.tools.sort((a, b) => order.indexOf(a) - order.indexOf(b));
     const names = list(g.tools.map((t) => NAMES[t]));
     const link = `${PATHS[g.tools[0]]}/upgrade`; // each upgrade page also offers the all-tools plan
@@ -119,6 +119,7 @@ async function onboardingNudges(db: DB, now: Date) {
     qual: new Set((await db.select({ id: qualStudies.ownerId }).from(qualStudies).where(inArray(qualStudies.ownerId, ids))).map((r) => r.id)),
     lit: new Set((await db.select({ id: litReviews.ownerId }).from(litReviews).where(inArray(litReviews.ownerId, ids))).map((r) => r.id)),
     data: new Set((await db.select({ id: p2dProjects.ownerId }).from(p2dProjects).where(inArray(p2dProjects.ownerId, ids))).map((r) => r.id)),
+    find: new Set((await db.select({ id: findProjects.ownerId }).from(findProjects).where(inArray(findProjects.ownerId, ids))).map((r) => r.id)),
   };
   const opened = new Set([...stats.map((r) => r.userId), ...tools.map((r) => r.userId)]);
   for (const u of fresh) {
@@ -144,13 +145,14 @@ async function onboardingNudges(db: DB, now: Date) {
   }
   const idle = [
     ...stats.map((r) => ({ ...r, tool: "stats" as const })),
-    ...tools.map((r) => ({ userId: r.userId, start: r.start, tool: r.tool as "qual" | "lit" | "data" })),
+    ...tools.map((r) => ({ userId: r.userId, start: r.start, tool: r.tool as "qual" | "lit" | "data" | "find" })),
   ];
   const hint = {
     stats: { body: "No data yet? Click “try our sample survey” and ask a question in plain English. Running a regression? The OLS analyst takes you through it step by step.", link: "/tools/stats", cta: "Open the Statistics Assistant" },
     qual: { body: "Upload an interview transcript (or try the sample) and see your codes and themes take shape, with every quote linked to its source.", link: PATHS.qual, cta: "Open the Qualitative tool" },
     lit: { body: "Type your research topic or question. It finds real, citable papers and helps you build your review from them.", link: PATHS.lit, cta: "Start a literature review" },
     data: { body: "Photograph your blank questionnaire first: it becomes a codebook you check. Then add photos of the filled-in forms and get a clean dataset, with every doubtful answer shown next to the paper.", link: PATHS.data, cta: "Start a project" },
+    find: { body: "Type your research question and how many papers you need. It searches OpenAlex and PubMed, downloads the free PDFs, reads each one in full and tells you why it is relevant.", link: PATHS.find, cta: "Find papers" },
   } as const;
   const verified = new Set(fresh.filter((u) => u.verified).map((u) => u.id));
   for (const r of idle) {

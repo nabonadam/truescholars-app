@@ -9,7 +9,7 @@ import { LIMITS, usageReport } from "@/server/usage";
 export const metadata: Metadata = { title: "AI usage and costs" };
 export const dynamic = "force-dynamic";
 
-const TOOL = { stats: "Statistics", qual: "Qualitative", lit: "Literature", data: "Paper to Data" } as const;
+const TOOL = { stats: "Statistics", qual: "Qualitative", lit: "Literature", data: "Paper to Data", find: "Retrieval" } as const;
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default async function AdminUsage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
@@ -23,7 +23,7 @@ export default async function AdminUsage({ searchParams }: { searchParams: Promi
   const fx = await usdToGhs(db);
   const r = await usageReport(db, from, to, fx.rate);
   const ghs = (n: number) => `GH₵${Math.round(n * fx.rate).toLocaleString("en-GB")}`;
-  const tools = (["stats", "qual", "lit", "data"] as const).map((t) => {
+  const tools = (["stats", "qual", "lit", "data", "find"] as const).map((t) => {
     const rows = r.byTool.filter((x) => x.tool === t);
     const cost = rows.reduce((s, x) => s + x.cost, 0);
     const trial = rows.filter((x) => x.access === "trial").reduce((s, x) => s + x.cost, 0);
