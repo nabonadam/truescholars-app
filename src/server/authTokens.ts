@@ -12,7 +12,7 @@ import { renderEmail, sendEmail } from "@/lib/mailer";
 type Kind = "reset" | "verify";
 const TTL: Record<Kind, number> = { reset: 60 * 60 * 1000, verify: 3 * 24 * 60 * 60 * 1000 };
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
-const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export async function createToken(db: DB, userId: string, kind: Kind, now = new Date()) {
   const token = randomBytes(32).toString("base64url");

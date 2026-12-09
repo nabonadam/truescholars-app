@@ -1110,3 +1110,28 @@ export const findPapers = pgTable(
   },
   (t) => [index("find_papers_project_idx").on(t.projectId), index("find_papers_manual_idx").on(t.manual)],
 );
+
+// ───────── Testers ─────────
+
+/** People who sign up to test a tool for free: who they are, what they're working on, and whether access was given. */
+export const testerSignups = pgTable(
+  "tester_signups",
+  {
+    id: id(),
+    tool: text("tool").notNull().default("lit"),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    institution: text("institution"),
+    level: text("level"),
+    topic: text("topic").notNull(),
+    stage: text("stage"),
+    heardFrom: text("heard_from"),
+    status: text("status").notNull().default("new"), // new | approved | declined
+    days: integer("days"),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // set once access is switched on
+    approvedAt: timestamp("approved_at", { mode: "date" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("tester_signups_tool_email_idx").on(t.tool, t.email)],
+);

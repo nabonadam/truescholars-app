@@ -13,6 +13,7 @@ const TABS = [
   { href: "/admin/lit", label: "Literature access" },
   { href: "/admin/data", label: "Paper to Data access" },
   { href: "/admin/find", label: "Papers to retrieve" },
+  { href: "/admin/testers", label: "Testers" },
   { href: "/admin/api", label: "API plan" },
   { href: "/admin/retrieval", label: "Literature retrieval" },
   { href: "/admin/usage", label: "AI usage" },
