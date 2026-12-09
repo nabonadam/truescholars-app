@@ -80,7 +80,7 @@ export async function approveTester(db: DB, id: string, days = TESTER_DAYS) {
     await sendEmail({
       to: s.email,
       subject: `You're in: test ${TOOLS[tool].name} free`,
-      html: renderEmail({ title: `${first}, your tester access is on`, body: `You can use ${TOOLS[tool].name} free until ${fmt(r.until)}. Bring three papers you're reading, find a theme across them and check the passages it points to. Then reply to this email and tell us what helped and where you got stuck.`, ctaLabel: `Open ${TOOLS[tool].name}`, ctaUrl: `${appUrl()}${TOOLS[tool].path}` }),
+      html: renderEmail({ title: `${first}, your tester access is on`, body: `You can use ${TOOLS[tool].name} free until ${fmt(r.until)}. Bring your papers, or find them with our Literature Retrieval tool, then find the themes across them and check the passages each point comes from. Then reply to this email and tell us what helped and where you got stuck.`, ctaLabel: `Open ${TOOLS[tool].name}`, ctaUrl: `${appUrl()}${TOOLS[tool].path}` }),
     });
     return { switchedOn: true, until: r.until };
   }

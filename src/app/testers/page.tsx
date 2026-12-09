@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  ["Bring three papers", "Ones you're already reading for your review."],
-  ["Find a theme", "Use the tool to find one that runs across them."],
-  ["Check the passages", "See whether the quotes it points to really say that."],
+  ["Bring your papers", "Or let our Literature Retrieval tool find them for your research question."],
+  ["Find the themes", "See what your papers agree on, where they differ and what's missing."],
+  ["Check every source", "Each point links to the exact passage in the paper it came from."],
   ["Tell us", "What helped, and where you got stuck."],
 ] as const;
 
