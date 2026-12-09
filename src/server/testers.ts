@@ -19,6 +19,10 @@ export const LEVELS = ["Undergraduate", "Master's", "PhD", "Lecturer or research
 export const STAGES = ["Just starting", "Searching for papers", "Reading and making notes", "Writing the review", "Revising after feedback"] as const;
 export const TESTER_DAYS = 7;
 
+/** The tools a tester of each tool gets: Literature Review testers can also find papers with Literature Retrieval. */
+const BUNDLE: Partial<Record<Tool, Tool[]>> = { lit: ["lit", "find"] };
+const toolsFor = (t: Tool) => BUNDLE[t] ?? [t];
+
 const schema = z.object({
   tool: z.enum(["lit", "qual", "data", "find"]).default("lit"),
   name: z.string().trim().min(2, "Please enter your full name").max(120),
@@ -75,7 +79,8 @@ export async function approveTester(db: DB, id: string, days = TESTER_DAYS) {
   await db.update(testerSignups).set({ status: "approved", days, approvedAt: new Date() }).where(eq(testerSignups.id, id));
   const [u] = await db.select({ id: users.id }).from(users).where(eq(users.email, s.email));
   if (u) {
-    const r = await grantToolAccess(db, tool, s.email, days, `Tester (${days} days)`, new Date(), { quiet: true });
+    let r = { until: new Date() };
+    for (const t of toolsFor(tool)) r = await grantToolAccess(db, t, s.email, days, `Tester (${days} days)`, new Date(), { quiet: true });
     await db.update(testerSignups).set({ userId: u.id }).where(eq(testerSignups.id, id));
     await sendEmail({
       to: s.email,
@@ -101,7 +106,7 @@ export async function claimTesterAccess(db: DB, userId: string, email: string | 
   if (!email) return;
   const rows = await db.select().from(testerSignups).where(and(eq(testerSignups.email, email.toLowerCase()), eq(testerSignups.status, "approved"), isNull(testerSignups.userId)));
   for (const s of rows) {
-    await grantToolAccess(db, s.tool as Tool, s.email, s.days ?? TESTER_DAYS, `Tester (${s.days ?? TESTER_DAYS} days)`, new Date());
+    for (const t of toolsFor(s.tool as Tool)) await grantToolAccess(db, t, s.email, s.days ?? TESTER_DAYS, `Tester (${s.days ?? TESTER_DAYS} days)`, new Date());
     await db.update(testerSignups).set({ userId }).where(eq(testerSignups.id, s.id));
   }
 }

@@ -36,12 +36,13 @@ describe("tester sign-ups", () => {
     expect(await approveTester(db, s.id, 7)).toEqual({ switchedOn: false });
     const [u] = await db.insert(schema.users).values({ email: "efua@example.com", name: "Efua", roles: ["CLIENT"] }).returning();
     await claimTesterAccess(db, u.id, u.email);
-    const [a] = await db.select().from(schema.toolAccess).where(eq(schema.toolAccess.userId, u.id));
-    expect(a.tool).toBe("lit");
+    const access = await db.select().from(schema.toolAccess).where(eq(schema.toolAccess.userId, u.id));
+    expect(access.map((x) => x.tool).sort()).toEqual(["find", "lit"]);
+    const a = access[0];
     expect(a.accessUntil!.getTime()).toBeGreaterThan(Date.now() + 8 * 86_400_000); // after the trial, plus 7 days
     const [after] = await db.select().from(schema.testerSignups);
     expect(after.userId).toBe(u.id);
     await claimTesterAccess(db, u.id, u.email); // only once
-    expect(await db.select().from(schema.toolAccess)).toHaveLength(1);
+    expect(await db.select().from(schema.toolAccess)).toHaveLength(2);
   });
 });
