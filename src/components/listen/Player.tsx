@@ -27,17 +27,20 @@ type Track = "paper" | "summary";
 
 const SPEEDS = [0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.25, 2.5];
 const OPTIONAL: { kind: Kind; label: string; hint: string }[] = [
+  { kind: "front", label: "Opening", hint: "Title, authors, journal and keywords" },
   { kind: "abstract", label: "Abstract", hint: "The summary at the top" },
   { kind: "table", label: "Tables", hint: "Described in a few sentences, never cell by cell" },
   { kind: "figure", label: "Figures", hint: "Caption and what the figure shows" },
   { kind: "equation", label: "Equations", hint: "Said in words" },
-  { kind: "footnote", label: "Footnotes", hint: "" },
+  { kind: "footnote", label: "Footnotes", hint: "Read after the paragraph they belong to" },
+  { kind: "backmatter", label: "Statements", hint: "Acknowledgements, funding, ethics, data availability" },
   { kind: "references", label: "Reference list", hint: "Read as written" },
 ];
-const DEFAULT_SKIP: Kind[] = ["footnote", "references"];
+const DEFAULT_SKIP: Kind[] = ["references"];
 const CITES: { mode: CiteMode; label: string; example: string }[] = [
-  { mode: "short", label: "Names only", example: "…is constrained (Mensah and Owusu; Boateng and colleagues)." },
-  { mode: "full", label: "In full", example: "…(Mensah and Owusu, 2019; Boateng and colleagues, 2020)." },
+  { mode: "natural", label: "Natural", example: "…is constrained, as Mensah and Owusu found in 2019." },
+  { mode: "full", label: "As written", example: "…is constrained (Mensah and Owusu, 2019)." },
+  { mode: "short", label: "Names only", example: "…is constrained (Mensah and Owusu)." },
   { mode: "off", label: "Off", example: "…is constrained." },
 ];
 
@@ -45,7 +48,7 @@ const CITES: { mode: CiteMode; label: string; example: string }[] = [
 function Cited({ text }: { text: string }) {
   const out: React.ReactNode[] = [];
   let last = 0;
-  for (const m of text.matchAll(/\s?⟦([cyn]):([^⟧]{0,600})⟧/g)) {
+  for (const m of text.matchAll(/\s?⟦([cyn]):([^⟧|]{0,600})(?:\|[^⟧]{0,400})?⟧/g)) {
     out.push(text.slice(last, m.index));
     const body = m[2].trim();
     out.push(
@@ -58,7 +61,7 @@ function Cited({ text }: { text: string }) {
   out.push(text.slice(last));
   return <>{out}</>;
 }
-const plain = (t: string) => t.replace(/\s?⟦[cyn]:[^⟧]{0,600}⟧/g, "");
+const plain = (t: string) => t.replace(/\s?⟦[cyn]:[^⟧]{0,1000}⟧/g, "");
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -93,7 +96,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
   const [speed, setSpeed] = useState(initial.doc.settings.speed ?? 1);
   const [voice, setVoice] = useState(initial.doc.settings.voice && voices.some((v) => v.id === initial.doc.settings.voice) ? initial.doc.settings.voice : voices[0]?.id ?? "");
   const [skip, setSkip] = useState<Kind[]>(initial.doc.settings.skip ?? DEFAULT_SKIP);
-  const [cite, setCite] = useState<CiteMode>(initial.doc.settings.cite ?? "short");
+  const [cite, setCite] = useState<CiteMode>(initial.doc.settings.cite ?? "natural");
   const [follow, setFollow] = useState(true);
   const [panel, setPanel] = useState<"sections" | "settings" | "notes" | "audio">("sections");
   const [sleepAt, setSleepAt] = useState<number | null>(null);
@@ -491,7 +494,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
               const off = !playable(c);
               const on = c.n === n;
               const note = notes.some((x) => x.track === track && x.n === c.n);
-              const label = c.kind === "table" ? "Table" : c.kind === "figure" ? "Figure" : c.kind === "equation" ? "Equation" : c.kind === "abstract" ? "Abstract" : c.kind === "footnote" ? "Footnote" : null;
+              const label = c.kind === "front" ? "Opening" : c.kind === "backmatter" ? "Statement" : c.kind === "table" ? "Table" : c.kind === "figure" ? "Figure" : c.kind === "equation" ? "Equation" : c.kind === "abstract" ? "Abstract" : c.kind === "footnote" ? "Footnote" : null;
               if (c.kind === "heading")
                 return (
                   <h2 id={`chunk-${track}-${c.n}`} key={c.id} onClick={() => jump(c.n)} className={`mt-6 cursor-pointer font-sans text-xl font-extrabold ${on ? "text-green" : ""}`}>
@@ -740,7 +743,7 @@ function Downloads({ doc, voice, cite, voices, onChange }: { doc: Doc; voice: st
     <div className="flex flex-col gap-4 text-sm">
       <div>
         <h3 className="font-bold">The whole article as one MP3</h3>
-        <p className="text-[12.5px] text-ink-muted">In {v?.name ?? "this voice"}, with citations {cite === "off" ? "left out" : cite === "full" ? "read in full" : "as names"} and what you&apos;ve chosen to read aloud. For the car, the gym or offline.</p>
+        <p className="text-[12.5px] text-ink-muted">In {v?.name ?? "this voice"}, with citations {cite === "off" ? "left out" : cite === "full" ? "read as written" : cite === "short" ? "as names" : "read naturally"} and what you&apos;ve chosen to read aloud. For the car, the gym or offline.</p>
         {f?.status === "ready" ? (
           <div className="mt-2 flex flex-wrap gap-2">
             <a href={`/api/listen/${doc.id}/download?what=mp3&voice=${encodeURIComponent(fkey)}`} className="btn-amber min-h-10 px-4 text-sm"><Icon name="download" size={15} /> Download MP3</a>

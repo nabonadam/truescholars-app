@@ -30,14 +30,15 @@ const WINDOW_CHARS = 9000;
 const CHUNK_CHARS = 1100;
 const STALE_MS = 10 * 60_000;
 
-export type Kind = "heading" | "abstract" | "body" | "table" | "figure" | "equation" | "footnote" | "references" | "summary";
-export const KINDS: Kind[] = ["heading", "abstract", "body", "table", "figure", "equation", "footnote", "references", "summary"];
+export type Kind = "front" | "heading" | "abstract" | "body" | "table" | "figure" | "equation" | "footnote" | "backmatter" | "references" | "summary";
+export const KINDS: Kind[] = ["front", "heading", "abstract", "body", "table", "figure", "equation", "footnote", "backmatter", "references", "summary"];
 export type Section = { title: string; n: number; kind: string };
 export type Pron = { term: string; say: string };
-export type CiteMode = "off" | "short" | "full";
-export const CITE_MODES: CiteMode[] = ["short", "full", "off"];
+export type CiteMode = "natural" | "full" | "short" | "off";
+export const CITE_MODES: CiteMode[] = ["natural", "full", "short", "off"];
+export const DEFAULT_CITE: CiteMode = "natural";
 export type Settings = { voice?: string; speed?: number; skip?: Kind[]; cite?: CiteMode };
-export const DEFAULT_SKIP: Kind[] = ["footnote", "references"];
+export const DEFAULT_SKIP: Kind[] = ["references"];
 export type Doc = typeof listenDocs.$inferSelect & {
   sections: Section[];
   pron: Pron[];
@@ -132,12 +133,14 @@ export function speakable(text: string, pron: Pron[]) {
 }
 
 /**
- * Citations are kept in the script as markers, so each listener chooses how they are read:
- *   ⟦c:Mensah & Owusu, 2019; Lee et al., 2020⟧  a parenthetical citation
- *   ⟦y:2019⟧                                     the year in a narrative citation ("Mensah ⟦y:2019⟧ argued")
- *   ⟦n:12–15⟧                                    numbered references
+ * Citations are kept in the script as markers. The written citation is shown on screen; the
+ * part after "|" is how a narrator would say it in that spot, written for the sentence:
+ *   ⟦c:Mensah & Owusu, 2019|, as Mensah and Owusu found in 2019⟧   a parenthetical citation
+ *   ⟦y:2008|, writing in 2008,⟧                                     the year of a narrative citation ("Adepoju ⟦y:…⟧ argued")
+ *   ⟦n:12|, as Smith and colleagues showed in 2018⟧                 a numbered reference, resolved from the reference list
+ * Each listener chooses: natural (the narrator's wording), full, names only, or off.
  */
-export const CITE_RE = /\s?⟦([cyn]):([^⟧]{0,600})⟧/g;
+export const CITE_RE = /\s?⟦([cyn]):([^⟧|]{0,600})(?:\|([^⟧]{0,400}))?⟧/g;
 
 const spokenNames = (s: string) =>
   s
@@ -152,14 +155,30 @@ const spokenNames = (s: string) =>
     .replace(/\s{2,}/g, " ")
     .trim();
 
-/** How a citation is said in each mode. */
-export function sayCitation(type: string, body: string, mode: CiteMode) {
+const fullForm = (p: string) =>
+  p
+    .replace(/\bet al\.?/gi, "and colleagues")
+    .replace(/\s*&\s*/g, " and ")
+    .replace(/\bpp?\.\s*([\d–-]+)/g, (_m, x: string) => `page${/[–-]/.test(x) ? "s" : ""} ${x.replace(/[–-]/, " to ")}`)
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+/** How a citation is said in each mode. `spoken` is the narrator's wording written for this spot. */
+export function sayCitation(type: string, body: string, mode: CiteMode, spoken?: string) {
   if (mode === "off") return "";
   const b = body.trim();
+  if (mode === "natural") {
+    const sp = spoken?.trim();
+    if (sp) return /^[,;:—–-]/.test(sp) ? sp : ` ${sp}`;
+    // no wording written for it: a plain spoken form that still keeps names and years
+    if (type === "y") return ` (${b})`;
+    if (type === "n") return ` (reference${/[–,-]/.test(b) ? "s" : ""} ${b.replace(/[–-]/g, " to ")})`;
+    return `, according to ${b.split(/\s*;\s*/).filter(Boolean).map(fullForm).join("; and ")},`;
+  }
   if (type === "n") return mode === "full" ? ` (reference${/[–,-]/.test(b) ? "s" : ""} ${b.replace(/[–-]/g, " to ").replace(/,\s*/g, ", ")})` : "";
   if (type === "y") return mode === "full" ? ` (${b})` : "";
   const parts = b.split(/\s*;\s*/).filter(Boolean);
-  if (mode === "full") return ` (${parts.map((p) => p.replace(/\bet al\.?/gi, "and colleagues").replace(/\s*&\s*/g, " and ")).join("; ")})`;
+  if (mode === "full") return ` (${parts.map(fullForm).join("; ")})`;
   const names = [...new Set(parts.map(spokenNames).filter(Boolean))];
   if (!names.length) return "";
   const shown = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} others`] : names;
@@ -168,8 +187,16 @@ export function sayCitation(type: string, body: string, mode: CiteMode) {
 
 /** The text to speak, with citations said as the listener chose. */
 export function withCitations(text: string, mode: CiteMode) {
-  return text.replace(CITE_RE, (_m, t: string, b: string) => sayCitation(t, b, mode)).replace(/\s+([,.;:!?])/g, "$1");
+  return text
+    .replace(CITE_RE, (_m, t: string, b: string, sp?: string) => sayCitation(t, b, mode, sp))
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/,\s*([.;:!?])/g, "$1")
+    .replace(/,\s*,/g, ",")
+    .replace(/\s{2,}/g, " ");
 }
+
+/** The citation as written, for the screen. */
+export const writtenCitation = (type: string, body: string) => (type === "n" ? `[${body.trim()}]` : `(${body.trim()})`);
 
 /** The text without any citation markers: for checks and summaries. */
 export const plainText = (text: string) => withCitations(text, "off");
@@ -278,26 +305,37 @@ const SCRIPT_SYSTEM = `You prepare academic articles to be listened to, like a p
 const SCRIPT_RULES = `Turn this part of the article into a script for listening. Rules:
 - Keep every sentence of the body text in the authors' words and order. Do not summarise or skip body text.
 - Fix reading order if columns or boxes are interleaved, and join sentences broken across pages.
-- Keep every in-text citation, marked exactly like this so the listener can choose how it is read: a parenthetical citation "(Smith & Jones, 2019; Lee et al., 2020, p. 4)" becomes "⟦c:Smith & Jones, 2019; Lee et al., 2020, p. 4⟧"; the year of a narrative citation "Smith (2019) argued" becomes "Smith ⟦y:2019⟧ argued"; numbered citations "[12–15]" or superscript numbers become "⟦n:12–15⟧". Put the marker where the citation was. Copy the citation's contents exactly.
-- Remove: footnote markers; URLs and DOIs; emails; page furniture (journal name, volume, page numbers, "Downloaded from", licence lines); author affiliations and correspondence details; keywords lists; acknowledgements, funding and conflict-of-interest statements.
+- Nothing in the article is left out: only page furniture (running headers and footers, page numbers, "Downloaded from…" and licence lines repeated on every page) is dropped.
+- Keep every in-text citation, as a marker in the exact spot where it was: ⟦TYPE:WRITTEN|SPOKEN⟧. WRITTEN is the citation copied exactly. SPOKEN is how a skilled narrator would say it at that point so the sentence flows, always with the authors AND the year, written to replace the citation in that spot (include the comma it needs):
+  · parenthetical: "Mobility is constrained (Mensah & Owusu, 2019; Lee et al., 2020, p. 4)." → "Mobility is constrained ⟦c:Mensah & Owusu, 2019; Lee et al., 2020, p. 4|, as Mensah and Owusu found in 2019, and Lee and colleagues in 2020⟧." Vary the wording naturally (as … found / showed / argued / reported; according to …; see …) to suit the claim; for an organisation: ", according to the Ghana Statistical Service, 2021".
+  · narrative: "Adepoju (2008) argued" → "Adepoju ⟦y:2008|, writing in 2008,⟧ argued"; "In Mensah's (2019) study" → "In Mensah's ⟦y:2019|2019⟧ study".
+  · numbered ("[12]", "[3–5]", superscripts): ⟦n:12|…⟧ where SPOKEN names the authors and year from the reference list below if it is given ("[12]" → ⟦n:12|, as Smith and colleagues showed in 2018⟧); without a reference list, SPOKEN is ", reference 12".
+  · four or more works in one citation: name the first two with years, then "and others" or "and 3 other studies".
+- Footnote and endnote markers in the text are dropped (the footnotes themselves are kept, kind "footnote").
+- Links and DOIs: say "a link to" and the site, e.g. "a link to doi.org" or "a link to the World Bank website"; emails: "the corresponding author's email address".
+- The opening: blocks of kind "front": first one announcing the article the way a narrator would ("Rainfall and Staying. By Ama Mensah and Kofi Owusu, University of Ghana. Published in Climate and Development, 2021."), then the keywords if any ("Keywords: …"). Correspondence details as one short front block.
+- Acknowledgements, funding, conflict-of-interest, author contributions, data availability and ethics statements are kind "backmatter", kept in full.
 - Say symbols and statistics in words: "p < .05" → "p less than point zero five"; "n = 214" → "n equals 214"; "β = 0.32" → "beta equals 0.32"; "95% CI [1.2, 3.4]" → "95 percent confidence interval, 1.2 to 3.4"; "R²" → "R squared"; "χ²(3)" → "chi-square with 3 degrees of freedom"; "±" → "plus or minus"; "e.g." → "for example"; "i.e." → "that is"; "et al." → "and colleagues"; "vs." → "versus"; "~" → "about"; "×" → "times".
 - Expand an acronym the first time it appears in this part if the text defines it: "the Ghana Living Standards Survey, GLSS".
 - Headings: each section or subsection heading is its own block of kind "heading", with the heading text only (no numbering like "2.1").
 - Tables: one block of kind "table" that says what the table shows and its key numbers in two to five spoken sentences, starting "Table 2 shows". Never read cells one by one.
 - Figures: one block of kind "figure" starting "Figure 1:" with the caption, plus what the text says the figure shows.
 - Equations: one block of kind "equation" that says the equation in words ("Y equals beta zero plus beta one times X, plus an error term"); for long ones, say what it models.
-- The abstract is kind "abstract". Footnotes, if present, are kind "footnote".
+- The abstract is kind "abstract". Footnotes, if present, are kind "footnote", placed after the paragraph they belong to.
 - Give each block the page it starts on (from the [[page N]] markers).
 Also list names and terms a text-to-speech voice is likely to mispronounce (author names, places, acronyms read as letters or as words, technical terms) with a plain respelling: {"term":"Nkrumah","say":"en-KROO-mah"}, {"term":"GLSS","say":"G L S S"}. At most 15; skip common words.`;
 
 type RawBlock = { kind?: string; text?: string; page?: number };
 type ScriptPart = { title?: string; authors?: string; year?: number; blocks?: RawBlock[]; pron?: { term?: string; say?: string }[] };
 
-export async function writeScript(w: { from: number; to: number; text: string }, first: boolean): Promise<ScriptPart> {
+/** Whether the article cites by number ([12], [3–5]): then the reference list is needed to say who. */
+export const numbered = (text: string) => (text.match(/\[\d{1,3}(?:\s*[,–-]\s*\d{1,3})*\]/g)?.length ?? 0) >= 5;
+
+export async function writeScript(w: { from: number; to: number; text: string }, first: boolean, references?: string): Promise<ScriptPart> {
   return claudeJson<ScriptPart>(
     SCRIPT_SYSTEM,
-    `${SCRIPT_RULES}\n\n${first ? "This is the start of the article. Also give its title, authors (as a short string, e.g. \"Mensah, Owusu and Boateng\") and year.\n" : "This part continues the article: start with body blocks if it begins mid-section.\n"}Return JSON only: {${first ? '"title":"","authors":"","year":2021,' : ""}"blocks":[{"kind":"heading|abstract|body|table|figure|equation|footnote","text":"…","page":${w.from}}],"pron":[{"term":"","say":""}]}\n\nArticle text (pages ${w.from} to ${w.to}):\n${w.text}`,
-    9000,
+    `${SCRIPT_RULES}\n\n${references ? `Reference list (to name the authors of numbered citations):\n${references.slice(0, 18_000)}\n\n` : ""}${first ? "This is the start of the article. Also give its title, authors (as a short string, e.g. \"Mensah, Owusu and Boateng\") and year.\n" : "This part continues the article: start with body blocks if it begins mid-section.\n"}Return JSON only: {${first ? '"title":"","authors":"","year":2021,' : ""}"blocks":[{"kind":"front|heading|abstract|body|table|figure|equation|footnote|backmatter","text":"…","page":${w.from}}],"pron":[{"term":"","say":""}]}\n\nArticle text (pages ${w.from} to ${w.to}):\n${w.text}`,
+    12000,
   );
 }
 
@@ -435,6 +473,7 @@ export async function runDoc(db: DB, id: string, deps: Deps = {}) {
       throw new ListenError("This PDF has almost no text to read: it's probably a scan (photos of pages). Upload a PDF with selectable text.");
     const { pages: body, references } = precleanPages(pages);
     const wins = windows(body);
+    const refsForScript = numbered(body.join("\n")) ? references : undefined;
     // where to carry on from, if a run stopped part way
     const have = await listChunks(db, id);
     const doneParts = d.progress.done ?? 0;
@@ -442,7 +481,7 @@ export async function runDoc(db: DB, id: string, deps: Deps = {}) {
     const sections: Section[] = [...d.sections];
     const pronMap = new Map(d.pron.map((p) => [p.term.toLowerCase(), p]));
     let section = sections.length ? sections.length - 1 : 0;
-    if (!sections.length) sections.push({ title: "Beginning", n: 0, kind: "start" });
+    if (!sections.length) sections.push({ title: "Opening", n: 0, kind: "start" });
     await db.update(listenDocs).set({ pages: pages.length, progress: { done: doneParts, total: wins.length } }).where(eq(listenDocs.id, id));
 
     const save = async (w: (typeof wins)[number], part: ScriptPart, first: boolean) => {
@@ -484,7 +523,7 @@ export async function runDoc(db: DB, id: string, deps: Deps = {}) {
     for (let i = doneParts; i < wins.length; ) {
       // the first part alone, so listening can start quickly; then three at a time
       const batch = i === 0 ? [0] : [i, i + 1, i + 2].filter((k) => k < wins.length);
-      const parts = await metered(db, owner, "listen", "listen.script", () => Promise.all(batch.map((k) => (deps.script ?? writeScript)(wins[k], k === 0))));
+      const parts = await metered(db, owner, "listen", "listen.script", () => Promise.all(batch.map((k) => (deps.script ?? writeScript)(wins[k], k === 0, refsForScript))));
       for (const [j, part] of parts.entries()) await save(wins[batch[j]], part, batch[j] === 0);
       i += batch.length;
       await db
@@ -542,7 +581,7 @@ export async function makeSummary(db: DB, owner: { id: string; roles: string[] }
   await db.update(listenDocs).set({ summary: "making" }).where(eq(listenDocs.id, id));
   try {
     const chunks = (await listChunks(db, id)).filter((c) => c.kind !== "references" && c.kind !== "footnote");
-    const script = chunks.map((c) => (c.kind === "heading" ? `\n## ${c.text}\n` : withCitations(c.text, "short"))).join("\n");
+    const script = chunks.map((c) => (c.kind === "heading" ? `\n## ${c.text}\n` : withCitations(c.text, "natural"))).join("\n");
     const text = await metered(db, owner, "listen", "listen.summary", () => (deps.summary ?? writeSummary)(d.title, script));
     await db.delete(listenChunks).where(and(eq(listenChunks.docId, id), eq(listenChunks.track, "summary")));
     const rows = chunkText(text).map((t, n) => ({ docId: id, track: "summary", n, section: 0, kind: "summary", text: t }));
@@ -613,7 +652,7 @@ export async function audioFor(db: DB, owner: { id: string; roles: string[] }, d
   const d = await mustOwn(db, owner.id, docId);
   const voice = voiceById(voiceId);
   if (!voice) throw new ListenError("That voice isn't available. Choose another.");
-  const mode: CiteMode = d.settings.cite ?? "short";
+  const mode: CiteMode = d.settings.cite ?? DEFAULT_CITE;
   const vkey = audioKey(voice.id, mode);
   const [chunk] = await db.select().from(listenChunks).where(and(eq(listenChunks.docId, docId), eq(listenChunks.track, track), eq(listenChunks.n, n)));
   if (!chunk) throw new ListenError("That part of the article isn't ready yet.");
@@ -684,7 +723,7 @@ export async function makeFull(db: DB, owner: { id: string; roles: string[] }, d
   const voice = voiceById(voiceId);
   if (!voice) throw new ListenError("That voice isn't available.");
   const skip = skipOf(d);
-  const fkey = audioKey(voice.id, d.settings.cite ?? "short");
+  const fkey = audioKey(voice.id, d.settings.cite ?? DEFAULT_CITE);
   const chunks = (await listChunks(db, docId)).filter((c) => !skip.has(c.kind));
   const setFull = async (v: Doc["full"][string]) => {
     const [cur] = await db.select({ full: listenDocs.full }).from(listenDocs).where(eq(listenDocs.id, docId));

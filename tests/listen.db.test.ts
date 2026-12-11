@@ -26,6 +26,7 @@ import {
   speakable,
   voices,
   withCitations,
+  numbered,
 } from "@/server/listen";
 
 const PDF = new Uint8Array(readFileSync("tests/fixtures/paper.pdf"));
@@ -74,8 +75,15 @@ describe("text for listening", () => {
   it("reads citations as the listener chooses", () => {
     const t = "Mobility is constrained ⟦c:Mensah & Owusu, 2019; Boateng et al., 2020, p. 4⟧. Adepoju ⟦y:2008⟧ argued otherwise ⟦n:12–15⟧.";
     expect(withCitations(t, "short")).toBe("Mobility is constrained (Mensah and Owusu; Boateng and colleagues). Adepoju argued otherwise.");
-    expect(withCitations(t, "full")).toBe("Mobility is constrained (Mensah and Owusu, 2019; Boateng and colleagues, 2020, p. 4). Adepoju (2008) argued otherwise (references 12 to 15).");
+    expect(withCitations(t, "full")).toBe("Mobility is constrained (Mensah and Owusu, 2019; Boateng and colleagues, 2020, page 4). Adepoju (2008) argued otherwise (references 12 to 15).");
     expect(withCitations(t, "off")).toBe("Mobility is constrained. Adepoju argued otherwise.");
+    const nat = "Mobility is constrained ⟦c:Mensah & Owusu, 2019|, as Mensah and Owusu found in 2019⟧. Adepoju ⟦y:2008|, writing in 2008,⟧ argued otherwise ⟦n:12|, as Smith and colleagues showed in 2018⟧.";
+    expect(withCitations(nat, "natural")).toBe("Mobility is constrained, as Mensah and Owusu found in 2019. Adepoju, writing in 2008, argued otherwise, as Smith and colleagues showed in 2018.");
+    expect(withCitations(nat, "full")).toBe("Mobility is constrained (Mensah and Owusu, 2019). Adepoju (2008) argued otherwise (reference 12).");
+    // no narrator wording written: names and years still said
+    expect(withCitations("It rose ⟦c:Ghana Statistical Service, 2021; Lee et al., 2020⟧.", "natural")).toBe("It rose, according to Ghana Statistical Service, 2021; and Lee and colleagues, 2020.");
+    expect(numbered("a [1] b [2] c [3–5] d [6] e [7, 8]")).toBe(true);
+    expect(numbered("(Smith, 2019) [sic]")).toBe(false);
     const many = "Shown widely ⟦c:A, 2001; B, 2002; C, 2003; D, 2004⟧.";
     expect(withCitations(many, "short")).toBe("Shown widely (A; B; 2 others).");
     // a citation never splits a sentence
@@ -144,12 +152,12 @@ describe("Article Reader", () => {
     expect((await listChunks(db, id, "summary")).length).toBeGreaterThan(0);
 
     await makeFull(db, owner, id, v.id, stub());
-    const full = (await getDoc(db, owner.id, id))!.full[`${v.id}~short`];
+    const full = (await getDoc(db, owner.id, id))!.full[`${v.id}~natural`];
     expect(full.status).toBe("ready");
     const token = await feedToken(db, owner.id);
     const xml = (await feedXml(db, token, "https://app.example.com"))!;
     expect(xml).toContain("<title>Staying Behind: Climate and Mobility</title>");
-    expect(xml).toContain(`https://app.example.com/api/listen/feed/${token}/${id}?voice=${v.id}~short`);
+    expect(xml).toContain(`https://app.example.com/api/listen/feed/${token}/${id}?voice=${v.id}~natural`);
     expect(await feedXml(db, "wrong", "https://x")).toBeNull();
 
     await addNote(db, owner.id, id, { track: "paper", n: body.n, quote: "a quote", text: "Use in chapter 2" });
