@@ -34,7 +34,9 @@ export type Kind = "heading" | "abstract" | "body" | "table" | "figure" | "equat
 export const KINDS: Kind[] = ["heading", "abstract", "body", "table", "figure", "equation", "footnote", "references", "summary"];
 export type Section = { title: string; n: number; kind: string };
 export type Pron = { term: string; say: string };
-export type Settings = { voice?: string; speed?: number; skip?: Kind[] };
+export type CiteMode = "off" | "short" | "full";
+export const CITE_MODES: CiteMode[] = ["short", "full", "off"];
+export type Settings = { voice?: string; speed?: number; skip?: Kind[]; cite?: CiteMode };
 export const DEFAULT_SKIP: Kind[] = ["footnote", "references"];
 export type Doc = typeof listenDocs.$inferSelect & {
   sections: Section[];
@@ -109,6 +111,8 @@ export function sentenceStarts(text: string): number[] {
   while ((m = re.exec(text))) {
     const before = text.slice(Math.max(0, m.index - 12), m.index + 1);
     if (ABBREV.test(before) || /\b[A-Z]\.$/.test(before)) continue; // "J. Smith", "et al."
+    const upto = text.slice(0, m.index);
+    if ((upto.match(/⟦/g)?.length ?? 0) > (upto.match(/⟧/g)?.length ?? 0)) continue; // inside a citation
     const at = m.index + m[0].length;
     if (at < text.length && at - starts[starts.length - 1] > 12) starts.push(at);
   }
@@ -126,6 +130,49 @@ export function speakable(text: string, pron: Pron[]) {
   }
   return out.replace(/\s+/g, " ").trim();
 }
+
+/**
+ * Citations are kept in the script as markers, so each listener chooses how they are read:
+ *   ⟦c:Mensah & Owusu, 2019; Lee et al., 2020⟧  a parenthetical citation
+ *   ⟦y:2019⟧                                     the year in a narrative citation ("Mensah ⟦y:2019⟧ argued")
+ *   ⟦n:12–15⟧                                    numbered references
+ */
+export const CITE_RE = /\s?⟦([cyn]):([^⟧]{0,600})⟧/g;
+
+const spokenNames = (s: string) =>
+  s
+    .replace(/\bet al\.?/gi, "and colleagues")
+    .replace(/\s*&\s*/g, " and ")
+    .replace(/\b(19|20)\d{2}[a-z]?\b/g, "")
+    .replace(/\b(p|pp)\.\s*[\d–-]+/g, "")
+    .replace(/\b(e\.g\.|see|cf\.)\s*/gi, "")
+    .replace(/\bin press\b|\bn\.d\./gi, "")
+    .replace(/[,\s]+$/g, "")
+    .replace(/^[,\s]+/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+/** How a citation is said in each mode. */
+export function sayCitation(type: string, body: string, mode: CiteMode) {
+  if (mode === "off") return "";
+  const b = body.trim();
+  if (type === "n") return mode === "full" ? ` (reference${/[–,-]/.test(b) ? "s" : ""} ${b.replace(/[–-]/g, " to ").replace(/,\s*/g, ", ")})` : "";
+  if (type === "y") return mode === "full" ? ` (${b})` : "";
+  const parts = b.split(/\s*;\s*/).filter(Boolean);
+  if (mode === "full") return ` (${parts.map((p) => p.replace(/\bet al\.?/gi, "and colleagues").replace(/\s*&\s*/g, " and ")).join("; ")})`;
+  const names = [...new Set(parts.map(spokenNames).filter(Boolean))];
+  if (!names.length) return "";
+  const shown = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} others`] : names;
+  return ` (${shown.join("; ")})`;
+}
+
+/** The text to speak, with citations said as the listener chose. */
+export function withCitations(text: string, mode: CiteMode) {
+  return text.replace(CITE_RE, (_m, t: string, b: string) => sayCitation(t, b, mode)).replace(/\s+([,.;:!?])/g, "$1");
+}
+
+/** The text without any citation markers: for checks and summaries. */
+export const plainText = (text: string) => withCitations(text, "off");
 
 /**
  * Removes what a listener never wants read: running headers and footers (lines repeated across
@@ -231,7 +278,8 @@ const SCRIPT_SYSTEM = `You prepare academic articles to be listened to, like a p
 const SCRIPT_RULES = `Turn this part of the article into a script for listening. Rules:
 - Keep every sentence of the body text in the authors' words and order. Do not summarise or skip body text.
 - Fix reading order if columns or boxes are interleaved, and join sentences broken across pages.
-- Remove: in-text citations, both "(Smith & Jones, 2019; Lee et al., 2020)" and numeric "[12–15]" or superscript markers, but keep the sentence grammatical ("as Smith (2019) argued" becomes "as Smith argued"); footnote markers; URLs and DOIs; emails; page furniture (journal name, volume, page numbers, "Downloaded from", licence lines); author affiliations and correspondence details; keywords lists; acknowledgements, funding and conflict-of-interest statements.
+- Keep every in-text citation, marked exactly like this so the listener can choose how it is read: a parenthetical citation "(Smith & Jones, 2019; Lee et al., 2020, p. 4)" becomes "⟦c:Smith & Jones, 2019; Lee et al., 2020, p. 4⟧"; the year of a narrative citation "Smith (2019) argued" becomes "Smith ⟦y:2019⟧ argued"; numbered citations "[12–15]" or superscript numbers become "⟦n:12–15⟧". Put the marker where the citation was. Copy the citation's contents exactly.
+- Remove: footnote markers; URLs and DOIs; emails; page furniture (journal name, volume, page numbers, "Downloaded from", licence lines); author affiliations and correspondence details; keywords lists; acknowledgements, funding and conflict-of-interest statements.
 - Say symbols and statistics in words: "p < .05" → "p less than point zero five"; "n = 214" → "n equals 214"; "β = 0.32" → "beta equals 0.32"; "95% CI [1.2, 3.4]" → "95 percent confidence interval, 1.2 to 3.4"; "R²" → "R squared"; "χ²(3)" → "chi-square with 3 degrees of freedom"; "±" → "plus or minus"; "e.g." → "for example"; "i.e." → "that is"; "et al." → "and colleagues"; "vs." → "versus"; "~" → "about"; "×" → "times".
 - Expand an acronym the first time it appears in this part if the text defines it: "the Ghana Living Standards Survey, GLSS".
 - Headings: each section or subsection heading is its own block of kind "heading", with the heading text only (no numbering like "2.1").
@@ -324,6 +372,7 @@ export async function saveSettings(db: DB, ownerId: string, id: string, s: Setti
   const next: Settings = { ...d.settings };
   if (s.voice !== undefined && voiceById(s.voice)) next.voice = s.voice;
   if (s.speed !== undefined) next.speed = Math.min(3, Math.max(0.5, Math.round(Number(s.speed) * 20) / 20)) || 1;
+  if (s.cite !== undefined && CITE_MODES.includes(s.cite)) next.cite = s.cite;
   if (s.skip !== undefined) next.skip = s.skip.filter((k) => KINDS.includes(k) && k !== "heading" && k !== "body");
   await db.update(listenDocs).set({ settings: next }).where(eq(listenDocs.id, id));
   return next;
@@ -411,7 +460,7 @@ export async function runDoc(db: DB, id: string, deps: Deps = {}) {
         const text = clean(b.text, 20_000);
         if (!text) continue;
         // body text must stay the authors' words: a block that drifts into paraphrase is a sign of invention
-        if ((kind === "body" || kind === "abstract") && overlap(text, w.text) < 0.55) continue;
+        if ((kind === "body" || kind === "abstract") && overlap(plainText(text), w.text) < 0.55) continue;
         const page = Math.round(Number(b.page)) || w.from;
         if (kind === "heading") {
           const title = text.replace(/^[\dIVX]+(\.\d+)*\.?\s+/, "").slice(0, 200);
@@ -473,6 +522,14 @@ export async function retryDoc(db: DB, ownerId: string, id: string) {
   } else await db.update(listenDocs).set({ error: null }).where(eq(listenDocs.id, id));
 }
 
+/** Prepares the article again from the PDF (after an improvement to how articles are prepared). Notes stay. */
+export async function rebuildDoc(db: DB, ownerId: string, id: string) {
+  await mustOwn(db, ownerId, id);
+  await db.delete(listenChunks).where(eq(listenChunks.docId, id));
+  await deleteAudioPrefix(db, `listen/${id}/a/`).catch(() => undefined);
+  await db.update(listenDocs).set({ status: "processing", sections: [], progress: {}, error: null, summary: "none", full: {}, position: {} }).where(eq(listenDocs.id, id));
+}
+
 /** Whether the background run should be (re)started: processing, no error, nobody holding it. */
 export const needsRun = (d: Doc) => d.status === "processing" && !d.error && (!d.runningAt || Date.now() - d.runningAt.getTime() > STALE_MS);
 
@@ -485,7 +542,7 @@ export async function makeSummary(db: DB, owner: { id: string; roles: string[] }
   await db.update(listenDocs).set({ summary: "making" }).where(eq(listenDocs.id, id));
   try {
     const chunks = (await listChunks(db, id)).filter((c) => c.kind !== "references" && c.kind !== "footnote");
-    const script = chunks.map((c) => (c.kind === "heading" ? `\n## ${c.text}\n` : c.text)).join("\n");
+    const script = chunks.map((c) => (c.kind === "heading" ? `\n## ${c.text}\n` : withCitations(c.text, "short"))).join("\n");
     const text = await metered(db, owner, "listen", "listen.summary", () => (deps.summary ?? writeSummary)(d.title, script));
     await db.delete(listenChunks).where(and(eq(listenChunks.docId, id), eq(listenChunks.track, "summary")));
     const rows = chunkText(text).map((t, n) => ({ docId: id, track: "summary", n, section: 0, kind: "summary", text: t }));
@@ -549,16 +606,21 @@ const LOCKS = new Map<string, Promise<unknown>>();
 export type AudioInfo = { id: string; ms: number; marks: { c: number; t: number }[] };
 
 /** The audio for one chunk in one voice: made (and counted) the first time, then served from the cache. */
+/** Audio is cached per voice and per way of reading citations. */
+export const audioKey = (voiceId: string, mode: CiteMode) => `${voiceId}~${mode}`;
+
 export async function audioFor(db: DB, owner: { id: string; roles: string[] }, docId: string, track: string, n: number, voiceId: string, deps: Deps = {}): Promise<AudioInfo> {
   const d = await mustOwn(db, owner.id, docId);
   const voice = voiceById(voiceId);
   if (!voice) throw new ListenError("That voice isn't available. Choose another.");
+  const mode: CiteMode = d.settings.cite ?? "short";
+  const vkey = audioKey(voice.id, mode);
   const [chunk] = await db.select().from(listenChunks).where(and(eq(listenChunks.docId, docId), eq(listenChunks.track, track), eq(listenChunks.n, n)));
   if (!chunk) throw new ListenError("That part of the article isn't ready yet.");
-  const cached = async () => (await db.select().from(listenAudio).where(and(eq(listenAudio.chunkId, chunk.id), eq(listenAudio.voice, voice.id))))[0];
+  const cached = async () => (await db.select().from(listenAudio).where(and(eq(listenAudio.chunkId, chunk.id), eq(listenAudio.voice, vkey))))[0];
   const hit = await cached();
   if (hit) return { id: hit.id, ms: hit.ms, marks: hit.marks as AudioInfo["marks"] };
-  const lockKey = `${chunk.id}:${voice.id}`;
+  const lockKey = `${chunk.id}:${vkey}`;
   const pending = LOCKS.get(lockKey);
   if (pending) {
     await pending.catch(() => undefined);
@@ -572,7 +634,7 @@ export async function audioFor(db: DB, owner: { id: string; roles: string[] }, d
     const at: number[] = [];
     for (const [i, s] of starts.entries()) {
       at.push(speak.length + (speak ? 1 : 0));
-      speak += (speak ? " " : "") + speakable(chunk.text.slice(s, starts[i + 1] ?? chunk.text.length), d.pron);
+      speak += (speak ? " " : "") + speakable(withCitations(chunk.text.slice(s, starts[i + 1] ?? chunk.text.length), mode), d.pron);
     }
     if (chunk.kind === "heading") speak = speak.replace(/[.:]?$/, ".");
     const [prev] = await db.select({ text: listenChunks.text }).from(listenChunks).where(and(eq(listenChunks.docId, docId), eq(listenChunks.track, track), eq(listenChunks.n, n - 1)));
@@ -584,11 +646,11 @@ export async function audioFor(db: DB, owner: { id: string; roles: string[] }, d
     });
     // highlight positions are in the displayed text: map each sentence's start back
     const marks = spoken.marks.map((m, i) => ({ c: starts[i] ?? 0, t: m.t }));
-    const key = `listen/${docId}/a/${chunk.id}-${voice.id}.mp3`;
+    const key = `listen/${docId}/a/${chunk.id}-${vkey}.mp3`;
     await putAudio(db, key, spoken.bytes, "audio/mpeg");
     const [row] = await db
       .insert(listenAudio)
-      .values({ chunkId: chunk.id, voice: voice.id, key, ms: spoken.ms, marks })
+      .values({ chunkId: chunk.id, voice: vkey, key, ms: spoken.ms, marks })
       .onConflictDoUpdate({ target: [listenAudio.chunkId, listenAudio.voice], set: { key, ms: spoken.ms, marks } })
       .returning();
     return { id: row.id, ms: row.ms, marks };
@@ -622,10 +684,11 @@ export async function makeFull(db: DB, owner: { id: string; roles: string[] }, d
   const voice = voiceById(voiceId);
   if (!voice) throw new ListenError("That voice isn't available.");
   const skip = skipOf(d);
+  const fkey = audioKey(voice.id, d.settings.cite ?? "short");
   const chunks = (await listChunks(db, docId)).filter((c) => !skip.has(c.kind));
   const setFull = async (v: Doc["full"][string]) => {
     const [cur] = await db.select({ full: listenDocs.full }).from(listenDocs).where(eq(listenDocs.id, docId));
-    await db.update(listenDocs).set({ full: { ...((cur?.full ?? {}) as Doc["full"]), [voice.id]: v } }).where(eq(listenDocs.id, docId));
+    await db.update(listenDocs).set({ full: { ...((cur?.full ?? {}) as Doc["full"]), [fkey]: v } }).where(eq(listenDocs.id, docId));
   };
   await setFull({ status: "making", done: 0, total: chunks.length });
   try {
@@ -645,7 +708,7 @@ export async function makeFull(db: DB, owner: { id: string; roles: string[] }, d
       out.set(p, at);
       at += p.byteLength;
     }
-    const key = `listen/${docId}/full-${voice.id}.mp3`;
+    const key = `listen/${docId}/full-${fkey}.mp3`;
     await putAudio(db, key, out, "audio/mpeg");
     await setFull({ status: "ready", key, ms, done: chunks.length, total: chunks.length });
     await notify(db, { userId: owner.id, kind: "TOOL_ACCESS", title: "Your audio is ready", body: d.title.slice(0, 160), link: `/tools/listen/${docId}`, cta: "Listen or download" }).catch(() => undefined);
@@ -655,9 +718,10 @@ export async function makeFull(db: DB, owner: { id: string; roles: string[] }, d
   }
 }
 
-export async function fullBytes(db: DB, docId: string, voiceId: string) {
+/** `key` is a voice and citation mode, as audioKey makes it. */
+export async function fullBytes(db: DB, docId: string, key: string) {
   const [d] = await db.select({ full: listenDocs.full }).from(listenDocs).where(eq(listenDocs.id, docId));
-  const f = ((d?.full ?? {}) as Doc["full"])[voiceId];
+  const f = ((d?.full ?? {}) as Doc["full"])[key];
   return f?.status === "ready" && f.key ? getAudio(db, f.key) : null;
 }
 

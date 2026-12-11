@@ -11,12 +11,13 @@ import {
   noteAction,
   positionAction,
   pronAction,
+  rebuildAction,
   renameAction,
   retryAction,
   settingsAction,
   summaryAction,
 } from "@/app/actions/listen";
-import type { Doc, Kind, Voice } from "@/server/listen";
+import type { CiteMode, Doc, Kind, Voice } from "@/server/listen";
 import { Icon } from "../Icons";
 
 type Chunk = { id: string; n: number; section: number; kind: string; text: string; page: number | null; track: string };
@@ -34,6 +35,30 @@ const OPTIONAL: { kind: Kind; label: string; hint: string }[] = [
   { kind: "references", label: "Reference list", hint: "Read as written" },
 ];
 const DEFAULT_SKIP: Kind[] = ["footnote", "references"];
+const CITES: { mode: CiteMode; label: string; example: string }[] = [
+  { mode: "short", label: "Names only", example: "…is constrained (Mensah and Owusu; Boateng and colleagues)." },
+  { mode: "full", label: "In full", example: "…(Mensah and Owusu, 2019; Boateng and colleagues, 2020)." },
+  { mode: "off", label: "Off", example: "…is constrained." },
+];
+
+/** Citations stay visible on screen in every mode, quietly. */
+function Cited({ text }: { text: string }) {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\s?⟦([cyn]):([^⟧]{0,600})⟧/g)) {
+    out.push(text.slice(last, m.index));
+    const body = m[2].trim();
+    out.push(
+      <span key={m.index} className="font-sans text-[0.8em] text-ink-muted">
+        {m[1] === "n" ? ` [${body}]` : ` (${body})`}
+      </span>,
+    );
+    last = (m.index ?? 0) + m[0].length;
+  }
+  out.push(text.slice(last));
+  return <>{out}</>;
+}
+const plain = (t: string) => t.replace(/\s?⟦[cyn]:[^⟧]{0,600}⟧/g, "");
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -68,6 +93,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
   const [speed, setSpeed] = useState(initial.doc.settings.speed ?? 1);
   const [voice, setVoice] = useState(initial.doc.settings.voice && voices.some((v) => v.id === initial.doc.settings.voice) ? initial.doc.settings.voice : voices[0]?.id ?? "");
   const [skip, setSkip] = useState<Kind[]>(initial.doc.settings.skip ?? DEFAULT_SKIP);
+  const [cite, setCite] = useState<CiteMode>(initial.doc.settings.cite ?? "short");
   const [follow, setFollow] = useState(true);
   const [panel, setPanel] = useState<"sections" | "settings" | "notes" | "audio">("sections");
   const [sleepAt, setSleepAt] = useState<number | null>(null);
@@ -234,6 +260,13 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
     if (el.current) el.current.removeAttribute("src");
     if (playing) setTimeout(() => void load(n, true), 0);
   };
+  const changeCite = async (m: CiteMode) => {
+    setCite(m);
+    await settingsAction(doc.id, { cite: m });
+    setAudio(null);
+    if (el.current) el.current.removeAttribute("src");
+    if (playing) void load(n, true);
+  };
   const changeSpeed = (s: number) => {
     setSpeed(s);
     void settingsAction(doc.id, { speed: s });
@@ -398,9 +431,22 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
                       })}
                     </select>
                   </div>
+                  <fieldset>
+                    <legend className="label">Citations</legend>
+                    <p className="mb-1 text-[12.5px] text-ink-muted">They always show in the text. Choose how they&apos;re read aloud.</p>
+                    {CITES.map((c) => (
+                      <label key={c.mode} className="flex items-start gap-2 py-1">
+                        <input type="radio" name="cite" checked={cite === c.mode} onChange={() => void changeCite(c.mode)} className="mt-1 accent-green" />
+                        <span>
+                          <b>{c.label}</b>
+                          <span className="block text-[12.5px] text-ink-muted">{c.example}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
                   <div>
                     <span className="label">Read aloud</span>
-                    <p className="mb-2 text-[12.5px] text-ink-muted">Citations, page numbers, headers and links are always left out.</p>
+                    <p className="mb-2 text-[12.5px] text-ink-muted">Page numbers, running headers and links are always left out.</p>
                     {OPTIONAL.map((o) => (
                       <label key={o.kind} className="flex items-start gap-2 py-1">
                         <input type="checkbox" checked={!skip.includes(o.kind)} onChange={() => toggleSkip(o.kind)} className="mt-1 accent-green" />
@@ -431,7 +477,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
                   onChange={refresh}
                 />
               )}
-              {panel === "audio" && <Downloads doc={doc} voice={voice} voices={voices} onChange={refresh} />}
+              {panel === "audio" && <Downloads doc={doc} voice={voice} cite={cite} voices={voices} onChange={refresh} />}
             </div>
           </div>
         </aside>
@@ -463,7 +509,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
                   {label && <span className="mr-2 inline-block rounded-full bg-amber px-2 py-0.5 align-middle font-sans text-[11px] font-bold tracking-wide text-ink uppercase">{label}</span>}
                   {parts.map((s, i) => (
                     <span key={i} className={on && i === sentence ? "rounded bg-amber/45 box-decoration-clone" : ""}>
-                      {s}
+                      <Cited text={s} />
                     </span>
                   ))}
                   {note && <span className="ml-1 inline-block align-middle text-amber-deep" title="You have a note here"><Icon name="pen" size={14} /></span>}
@@ -531,7 +577,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
                 <option value="section">End of section</option>
               </select>
             </label>
-            <AddNote doc={doc} track={track} n={n} quote={current && audio ? sentencesOf(current.text, audio.marks)[Math.max(0, sentence)]?.trim() : current?.text.slice(0, 200)} onSaved={refresh} />
+            <AddNote doc={doc} track={track} n={n} quote={current ? plain(audio ? sentencesOf(current.text, audio.marks)[Math.max(0, sentence)] ?? "" : current.text.slice(0, 200)).trim() : undefined} onSaved={refresh} />
             {error && <span className="text-sm text-red-700">{error}</span>}
           </div>
         </div>
@@ -683,20 +729,21 @@ function Pronunciation({ doc, onSaved }: { doc: Doc; onSaved: () => Promise<void
   );
 }
 
-function Downloads({ doc, voice, voices, onChange }: { doc: Doc; voice: string; voices: Voice[]; onChange: () => Promise<void> }) {
+function Downloads({ doc, voice, cite, voices, onChange }: { doc: Doc; voice: string; cite: CiteMode; voices: Voice[]; onChange: () => Promise<void> }) {
   const [busy, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
   const [feed, setFeed] = useState<string | null>(null);
-  const f = doc.full[voice];
+  const fkey = `${voice}~${cite}`;
+  const f = doc.full[fkey];
   const v = voices.find((x) => x.id === voice);
   return (
     <div className="flex flex-col gap-4 text-sm">
       <div>
         <h3 className="font-bold">The whole article as one MP3</h3>
-        <p className="text-[12.5px] text-ink-muted">In {v?.name ?? "this voice"}, with what you&apos;ve chosen to read aloud. For the car, the gym or offline.</p>
+        <p className="text-[12.5px] text-ink-muted">In {v?.name ?? "this voice"}, with citations {cite === "off" ? "left out" : cite === "full" ? "read in full" : "as names"} and what you&apos;ve chosen to read aloud. For the car, the gym or offline.</p>
         {f?.status === "ready" ? (
           <div className="mt-2 flex flex-wrap gap-2">
-            <a href={`/api/listen/${doc.id}/download?what=mp3&voice=${voice}`} className="btn-amber min-h-10 px-4 text-sm"><Icon name="download" size={15} /> Download MP3</a>
+            <a href={`/api/listen/${doc.id}/download?what=mp3&voice=${encodeURIComponent(fkey)}`} className="btn-amber min-h-10 px-4 text-sm"><Icon name="download" size={15} /> Download MP3</a>
             <span className="self-center text-ink-muted">{fmt(f.ms ?? 0)}</span>
           </div>
         ) : f?.status === "making" ? (
@@ -766,6 +813,20 @@ function Manage({ doc }: { doc: Doc }) {
         <button disabled={busy} onClick={() => start(async () => { const r = await renameAction(doc.id, title); setMsg(r?.error ?? "Saved"); })} className="btn-outline min-h-9 px-3 text-sm">Save</button>
       </div>
       {msg && <p className="mt-1 text-[12.5px] text-green">{msg}</p>}
+      <button
+        disabled={busy}
+        onClick={() =>
+          start(async () => {
+            if (!confirm("Prepare this article again from the PDF? Its audio will be made again; your notes stay.")) return;
+            const r = await rebuildAction(doc.id);
+            if (r?.error) return setMsg(r.error);
+            window.location.reload();
+          })
+        }
+        className="mt-3 block text-sm font-bold text-green"
+      >
+        Prepare the article again
+      </button>
       <form action={() => deleteListenAction(doc.id)} onSubmit={(e) => { if (!confirm("Delete this article, its audio and notes?")) e.preventDefault(); }}>
         <button className="mt-3 text-sm font-bold text-red-700">Delete this article</button>
       </form>

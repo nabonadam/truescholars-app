@@ -25,6 +25,7 @@ import {
   setPron,
   speakable,
   voices,
+  withCitations,
 } from "@/server/listen";
 
 const PDF = new Uint8Array(readFileSync("tests/fixtures/paper.pdf"));
@@ -68,6 +69,17 @@ describe("text for listening", () => {
     const t = "Smith et al. found a rise of 0.5 points. Effects were small, e.g. in Accra. J. Mensah disagreed. The end.";
     const s = sentenceStarts(t).map((a, i, all) => t.slice(a, all[i + 1]).trim());
     expect(s).toEqual(["Smith et al. found a rise of 0.5 points.", "Effects were small, e.g. in Accra.", "J. Mensah disagreed.", "The end."]);
+  });
+
+  it("reads citations as the listener chooses", () => {
+    const t = "Mobility is constrained ⟦c:Mensah & Owusu, 2019; Boateng et al., 2020, p. 4⟧. Adepoju ⟦y:2008⟧ argued otherwise ⟦n:12–15⟧.";
+    expect(withCitations(t, "short")).toBe("Mobility is constrained (Mensah and Owusu; Boateng and colleagues). Adepoju argued otherwise.");
+    expect(withCitations(t, "full")).toBe("Mobility is constrained (Mensah and Owusu, 2019; Boateng and colleagues, 2020, p. 4). Adepoju (2008) argued otherwise (references 12 to 15).");
+    expect(withCitations(t, "off")).toBe("Mobility is constrained. Adepoju argued otherwise.");
+    const many = "Shown widely ⟦c:A, 2001; B, 2002; C, 2003; D, 2004⟧.";
+    expect(withCitations(many, "short")).toBe("Shown widely (A; B; 2 others).");
+    // a citation never splits a sentence
+    expect(sentenceStarts("It rose ⟦c:Smith, J. A. 2019. Rural. Accra⟧ sharply. Then it fell.")).toHaveLength(2);
   });
 
   it("chunks long text at sentence ends, applies pronunciations, and measures drift", () => {
@@ -132,12 +144,12 @@ describe("Article Reader", () => {
     expect((await listChunks(db, id, "summary")).length).toBeGreaterThan(0);
 
     await makeFull(db, owner, id, v.id, stub());
-    const full = (await getDoc(db, owner.id, id))!.full[v.id];
+    const full = (await getDoc(db, owner.id, id))!.full[`${v.id}~short`];
     expect(full.status).toBe("ready");
     const token = await feedToken(db, owner.id);
     const xml = (await feedXml(db, token, "https://app.example.com"))!;
     expect(xml).toContain("<title>Staying Behind: Climate and Mobility</title>");
-    expect(xml).toContain(`https://app.example.com/api/listen/feed/${token}/${id}?voice=${v.id}`);
+    expect(xml).toContain(`https://app.example.com/api/listen/feed/${token}/${id}?voice=${v.id}~short`);
     expect(await feedXml(db, "wrong", "https://x")).toBeNull();
 
     await addNote(db, owner.id, id, { track: "paper", n: body.n, quote: "a quote", text: "Use in chapter 2" });

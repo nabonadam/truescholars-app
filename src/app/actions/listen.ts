@@ -11,6 +11,7 @@ import { trackServerEvent } from "@/server/heycatch";
 import { getAudio } from "@/server/qualStorage";
 import { QualError } from "@/server/qual";
 import {
+  type CiteMode,
   type Kind,
   ListenError,
   addNote,
@@ -25,6 +26,7 @@ import {
   makeFull,
   makeSummary,
   needsRun,
+  rebuildDoc,
   renameDoc,
   resetFeed,
   retryDoc,
@@ -69,7 +71,7 @@ export async function audioAction(id: string, track: string, n: number, voice: s
   }
 }
 
-export async function settingsAction(id: string, s: { voice?: string; speed?: number; skip?: Kind[] }) {
+export async function settingsAction(id: string, s: { voice?: string; speed?: number; skip?: Kind[]; cite?: CiteMode }) {
   const user = await requireUser();
   try {
     return { settings: await saveSettings(getDb(), user.id, id, s) };
@@ -136,6 +138,17 @@ export async function retryAction(id: string): Promise<ListenState> {
   try {
     const user = await worker();
     await retryDoc(getDb(), user.id, id);
+    after(() => runDoc(getDb(), id));
+    return { ok: "started" };
+  } catch (err) {
+    return known(err);
+  }
+}
+
+export async function rebuildAction(id: string): Promise<ListenState> {
+  try {
+    const user = await worker();
+    await rebuildDoc(getDb(), user.id, id);
     after(() => runDoc(getDb(), id));
     return { ok: "started" };
   } catch (err) {
