@@ -309,17 +309,12 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
   const totalMs = useMemo(() => estMs(chunks.filter(playable).reduce((s, c) => s + c.text.length, 0)) / speed, [chunks, playable, speed]);
   const sectionOf = (c: Chunk | null) => (c && track === "paper" ? doc.sections[c.section]?.title : null);
 
-  if (!voices.length)
-    return (
-      <div className="card p-6">
-        <h2 className="text-xl font-extrabold">Voices aren&apos;t switched on yet</h2>
-        <p className="mt-1 text-ink-muted">The article is being prepared, but listening needs a voice service. Please check back soon.</p>
-      </div>
-    );
-
   return (
     <div className="pb-40">
       <audio ref={el} preload="auto" onEnded={onEnded} onTimeUpdate={onTime} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} onWaiting={() => setLoading(true)} onPlaying={() => setLoading(false)} />
+      {!voices.length && (
+        <div className="mb-4 rounded-sm border border-amber/50 bg-amber-tint p-4 text-sm"><b>Voices are being switched on.</b> You can read the prepared article below; listening will be available shortly.</div>
+      )}
       {processing && (
         <div className="mb-4 rounded-sm border border-amber/50 bg-amber-tint p-4 text-sm">
           {doc.error ? (
@@ -498,7 +493,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
           <div className="flex flex-wrap items-center gap-2">
             <button aria-label="Previous paragraph" onClick={() => step(-1)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-parchment"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg></button>
             <button aria-label="Back 15 seconds" onClick={() => seek(-15)} className="grid h-11 w-11 place-items-center rounded-full text-[12px] font-bold hover:bg-parchment">−15</button>
-            <button aria-label={playing ? "Pause" : "Play"} onClick={() => (playing ? pause() : play())} disabled={!chunks.length} className="grid h-14 w-14 place-items-center rounded-full bg-green text-white shadow-md hover:bg-green-deep disabled:opacity-50">
+            <button aria-label={playing ? "Pause" : "Play"} onClick={() => (playing ? pause() : play())} disabled={!chunks.length || !voices.length} className="grid h-14 w-14 place-items-center rounded-full bg-green text-white shadow-md hover:bg-green-deep disabled:opacity-50">
               {loading && !playing ? (
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
               ) : playing ? (
