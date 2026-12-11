@@ -15,7 +15,7 @@ export function PlanPicker({ tool, testMode, usdToGhs }: { tool: Exclude<PlanId,
   const price = planPrice(plan, months, "USD");
   const full = PLANS[plan].USD * months;
   const ghs = (usd: number) => chargeGhsMinor(usd, "USD", usdToGhs) / 100;
-  const options: PlanId[] = tool === "api" ? ["api"] : tool === "data" || tool === "find" ? [tool] : [tool, "all"];
+  const options: PlanId[] = tool === "api" ? ["api"] : tool === "data" || tool === "find" || tool === "listen" ? [tool] : [tool, "all"];
 
   return (
     <div className="flex flex-col gap-3">

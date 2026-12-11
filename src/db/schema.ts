@@ -1135,3 +1135,96 @@ export const testerSignups = pgTable(
   },
   (t) => [uniqueIndex("tester_signups_tool_email_idx").on(t.tool, t.email)],
 );
+
+// ───────── Article Reader ─────────
+
+/** An academic article turned into a clean, speakable script: sections, settings and where the listener stopped. */
+export const listenDocs = pgTable(
+  "listen_docs",
+  {
+    id: id(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    authors: text("authors"),
+    year: integer("year"),
+    source: text("source").notNull().default("upload"), // upload | find | lit
+    sourceRef: text("source_ref"),
+    pdfKey: text("pdf_key"),
+    pages: integer("pages"),
+    status: text("status").notNull().default("processing"), // processing | ready | failed
+    error: text("error"),
+    progress: jsonb("progress").notNull().default(sql`'{}'::jsonb`), // { done, total } while the script is written
+    sections: jsonb("sections").notNull().default(sql`'[]'::jsonb`), // [{ title, n, kind }]
+    pron: jsonb("pron").notNull().default(sql`'[]'::jsonb`), // [{ term, say }] how to pronounce names and jargon
+    settings: jsonb("settings").notNull().default(sql`'{}'::jsonb`), // voice, speed, kinds to skip
+    position: jsonb("position").notNull().default(sql`'{}'::jsonb`), // { track, n, at } where listening stopped
+    summary: text("summary").notNull().default("none"), // none | making | ready
+    full: jsonb("full").notNull().default(sql`'{}'::jsonb`), // { [voice]: { status, key, done, total, ms } } the whole paper as one MP3
+    runningAt: timestamp("running_at", { mode: "date" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("listen_docs_owner_idx").on(t.ownerId)],
+);
+
+/** One paragraph-sized piece of the script, in reading order. */
+export const listenChunks = pgTable(
+  "listen_chunks",
+  {
+    id: id(),
+    docId: text("doc_id")
+      .notNull()
+      .references(() => listenDocs.id, { onDelete: "cascade" }),
+    track: text("track").notNull().default("paper"), // paper | summary
+    n: integer("n").notNull(),
+    section: integer("section").notNull().default(0),
+    kind: text("kind").notNull(), // heading | abstract | body | table | figure | equation | footnote | references | summary
+    text: text("text").notNull(), // what is shown and spoken (before pronunciation fixes)
+    page: integer("page"),
+  },
+  (t) => [uniqueIndex("listen_chunks_doc_track_n_idx").on(t.docId, t.track, t.n)],
+);
+
+/** The audio of one chunk in one voice, with when each sentence starts, for highlighting. */
+export const listenAudio = pgTable(
+  "listen_audio",
+  {
+    id: id(),
+    chunkId: text("chunk_id")
+      .notNull()
+      .references(() => listenChunks.id, { onDelete: "cascade" }),
+    voice: text("voice").notNull(),
+    key: text("key").notNull(),
+    ms: integer("ms").notNull(),
+    marks: jsonb("marks").notNull().default(sql`'[]'::jsonb`), // [{ c: char offset, t: ms }] sentence starts
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("listen_audio_chunk_voice_idx").on(t.chunkId, t.voice)],
+);
+
+export const listenNotes = pgTable(
+  "listen_notes",
+  {
+    id: id(),
+    docId: text("doc_id")
+      .notNull()
+      .references(() => listenDocs.id, { onDelete: "cascade" }),
+    track: text("track").notNull().default("paper"),
+    n: integer("n").notNull(),
+    quote: text("quote"),
+    text: text("text").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("listen_notes_doc_idx").on(t.docId)],
+);
+
+/** A private podcast feed per person, so finished papers play in any podcast app. */
+export const listenFeeds = pgTable("listen_feeds", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  createdAt: createdAt(),
+});

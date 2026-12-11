@@ -7,6 +7,7 @@ import { readAction } from "@/app/actions/lit";
 import { type PaperMeta, pno, shortAuthors } from "@/lib/cite";
 import type { Card, Point } from "@/server/litAnalysis";
 import { Icon } from "../Icons";
+import { ListenButton } from "../listen/ListenButton";
 
 export type ReadingPaper = { id: string; n: number; meta: PaperMeta; card: Card | null; cardStatus: string; cardError: string | null; hasFile: boolean };
 
@@ -87,7 +88,7 @@ export function Reading({ reviewId, papers, canRun, aiOn }: { reviewId: string; 
 
       {read > 0 && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search papers, authors, keywords" className="field w-full py-2 sm:w-80" />}
       <div className="space-y-3">
-        {shown.filter((p) => p.card).map((p) => <CardView key={p.id} p={p} onReread={() => again(p.id)} busy={!!progress || !canRun} />)}
+        {shown.filter((p) => p.card).map((p) => <CardView reviewId={reviewId} key={p.id} p={p} onReread={() => again(p.id)} busy={!!progress || !canRun} />)}
       </div>
     </div>
   );
@@ -105,7 +106,7 @@ function Quote({ pt, paperId, hasFile }: { pt: Point; paperId: string; hasFile: 
 
 const QUALITY: Record<string, string> = { strong: "bg-green-tint text-green", moderate: "bg-amber-tint text-amber-deep", weak: "bg-red-100 text-red-800", unclear: "bg-parchment text-ink-muted" };
 
-function CardView({ p, onReread, busy }: { p: ReadingPaper; onReread: () => void; busy: boolean }) {
+function CardView({ p, onReread, busy, reviewId }: { p: ReadingPaper; onReread: () => void; busy: boolean; reviewId: string }) {
   const [open, setOpen] = useState(false);
   const c = p.card!;
   const m = p.meta;
@@ -163,6 +164,7 @@ function CardView({ p, onReread, busy }: { p: ReadingPaper; onReread: () => void
             <p className="text-[13px] text-ink-muted"><b>Quality:</b> {c.quality.notes}</p>
             <div className="flex gap-4 text-[13px]">
               {p.hasFile && <a href={`/api/lit/paper/${p.id}`} target="_blank" rel="noreferrer" className="font-bold text-green">Open PDF ↗</a>}
+              {p.hasFile && <ListenButton source="lit" projectId={reviewId} paperId={p.id} />}
               <button type="button" disabled={busy} onClick={onReread} className="font-bold text-ink-muted hover:text-ink">Read again</button>
             </div>
           </div>

@@ -232,6 +232,13 @@
       "when": 1796786685101,
       "tag": "0032_tester_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796962459493,
+      "tag": "0033_article_reader",
+      "breakpoints": true
     }
   ]
 }

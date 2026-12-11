@@ -36,6 +36,7 @@ const PATHS = {
   spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
   download: "M12 4v11M7 10l5 5 5-5M4 20h16",
   upload: "M12 20V9M7 14l5-5 5 5M4 4h16",
+  headphones: "M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v6H5.5A1.5 1.5 0 0 1 4 19.5zM20 15h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z",
   play: "M7 4l13 8-13 8z",
   terminal: "M3 4h18v16H3zM7 9l3 3-3 3M13 15h4",
   table: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v14",
