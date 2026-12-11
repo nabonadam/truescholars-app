@@ -15,6 +15,7 @@ import {
   listPapers,
   markUnavailable,
   mergeFound,
+  pdfLinksIn,
   papersCsv,
   requestPaper,
   retrievalQueue,
@@ -95,6 +96,7 @@ function fetcher(): typeof fetch {
 const deps = (): Deps => ({
   fetcher: fetcher(),
   screen: async (_p, batch) => batch.map((x) => ({ id: x.id, score: /cocoa/i.test(x.title) ? 5 : 80, keep: !/cocoa/i.test(x.title), reason: /cocoa/i.test(x.title) ? "Off topic." : "On drought and mobility." })),
+  broaden: async () => [],
   read: async (_p, paper) => ({ verdict: /remittances/i.test(paper.title) ? "maybe" : "include", breakdown: { reason: "Fits the criteria.", findings: "Drought raised out-migration." } }),
 });
 
@@ -122,6 +124,32 @@ describe("Literature Retrieval", () => {
     const html = (async () => new Response("<html>login</html>", { status: 200 })) as unknown as typeof fetch;
     expect(await downloadPdf(["https://x.org/a.pdf"], html)).toBeNull();
     expect(await downloadPdf(["http://127.0.0.1/a.pdf", "https://x.org/a.pdf"], fetcher())).not.toBeNull();
+  });
+
+  it("finds the PDF behind journal and repository pages", async () => {
+    const ojs = `<html><head><meta name="citation_pdf_url" content="https://ojs.example.org/index.php/jis/article/download/12/34"></head><body><a href="/index.php/jis/article/view/12/34" class="obj_galley_link pdf">PDF</a></body></html>`;
+    expect(pdfLinksIn(ojs, "https://ojs.example.org/index.php/jis/article/view/12")).toEqual(["https://ojs.example.org/index.php/jis/article/download/12/34"]);
+    const dspace = `<html><body><a href="/bitstream/handle/1840.20/38511/etd.pdf?sequence=1">View/Open</a><a href="http://127.0.0.1/x.pdf">x</a></body></html>`;
+    expect(pdfLinksIn(dspace, "https://repository.example.edu/handle/1840.20/38511")).toEqual(["https://repository.example.edu/bitstream/handle/1840.20/38511/etd.pdf?sequence=1"]);
+    // a landing page first, then the PDF it links to
+    const site = (async (input: RequestInfo | URL) => {
+      const u = String(input);
+      if (u === "https://doi.org/10.1/x") return new Response(ojs, { status: 200, headers: { "content-type": "text/html" } });
+      if (u.includes("/article/download/12/34")) return pdf();
+      return new Response("no", { status: 404 });
+    }) as typeof fetch;
+    expect(await downloadPdf(["https://doi.org/10.1/x"], site)).not.toBeNull();
+  });
+
+  it("searches more widely when papers run short", async () => {
+    const id = await createProject(db, owner.id, "How does drought shape migration in northern Ghana?", 10);
+    await savePlan(db, owner.id, id, { queries: ["drought migration Ghana"] }, 10, true);
+    const asked: string[][] = [];
+    await runProject(db, id, { ...deps(), broaden: async (_p, used) => (asked.push(used), asked.length === 1 ? ["climate mobility West Africa"] : []) });
+    expect(asked[0]).toEqual(["drought migration Ghana"]);
+    const p = (await getProject(db, owner.id, id))!;
+    expect(p.plan?.more).toEqual(["climate mobility West Africa"]);
+    expect(p.stage).toBe("done");
   });
 
   it("runs from question to folder, and sends papers with no free copy to the admin queue", async () => {

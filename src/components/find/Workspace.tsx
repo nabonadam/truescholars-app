@@ -183,6 +183,7 @@ function Progress({ p, onDone }: { p: Project; onDone: () => Promise<void> }) {
         {!!g.closed && <span><b className="tabular-nums">{g.closed}</b> had no free copy</span>}
         {!!g.requested && <span className="text-amber-deep"><b className="tabular-nums">{g.requested}</b> being retrieved by our team</span>}
       </div>
+      {g.note && p.stage !== "done" && !p.error && <p className="mt-3 text-sm font-bold text-amber-deep">{g.note}…</p>}
       {p.stage !== "done" && !p.error && p.stage !== "failed" && <p className="mt-3 text-[13px] text-ink-muted">This takes a few minutes. You can leave this page: we&apos;ll notify you when your papers are ready.</p>}
       {(p.error || p.stage === "failed") && (
         <div className="mt-4 rounded-sm bg-amber-tint p-3 text-sm">
@@ -190,6 +191,13 @@ function Progress({ p, onDone }: { p: Project; onDone: () => Promise<void> }) {
           {p.stage !== "failed" ? (
             <button onClick={() => go()} disabled={busy} className="btn-primary mt-2 min-h-10 px-4 text-sm">{busy ? "Starting…" : "Continue"}</button>
           ) : null}
+        </div>
+      )}
+      {p.stage === "done" && (g.included ?? 0) < p.target && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-sm bg-parchment p-3 text-sm">
+          <span>Found {g.included ?? 0} of the {p.target} papers you wanted.</span>
+          <button onClick={() => go()} disabled={busy} className="btn-primary min-h-9 px-4 text-sm">{busy ? "Starting…" : "Keep searching"}</button>
+          <span className="text-ink-muted">Searches more widely and tries every free copy again.</span>
         </div>
       )}
       {p.stage === "done" && p.target < 50 && (

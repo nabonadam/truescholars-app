@@ -28,13 +28,14 @@ import { AI_PAUSED } from "./aiOutage";
 export class FindError extends Error {}
 
 export const MAX_TARGET = 50;
-const MAX_CANDIDATES = 400;
+const MAX_CANDIDATES = 600; // per search round
+const MAX_ROUNDS = 3; // the first search, then up to two broader ones when papers run short
 const MAX_PDF_BYTES = 30 * 1024 * 1024;
 const STALE_MS = 10 * 60_000;
 const CONTACT = "hello@thetruescholars.com";
 const UA = `TheTrueScholars/1.0 (+https://thetruescholars.com; mailto:${CONTACT})`;
 
-export type FindPlan = { queries: string[]; keywords: string[]; yearFrom?: number; yearTo?: number; include: string[]; exclude: string[] };
+export type FindPlan = { queries: string[]; keywords: string[]; yearFrom?: number; yearTo?: number; include: string[]; exclude: string[]; more?: string[]; rounds?: number };
 export type FindBreakdown = {
   reason: string;
   aim?: string;
@@ -186,8 +187,9 @@ type OAWork = {
   type?: string;
 };
 
-export async function searchOpenAlex(query: string, plan: FindPlan, fetcher: typeof fetch = fetch, perPage = 100): Promise<Found[]> {
-  const filters = ["type:article|review"];
+export async function searchOpenAlex(query: string, plan: FindPlan, fetcher: typeof fetch = fetch, perPage = 100, oaOnly = false): Promise<Found[]> {
+  const filters = ["type:article|review|preprint|dissertation"];
+  if (oaOnly) filters.push("is_oa:true");
   if (plan.yearFrom) filters.push(`from_publication_date:${plan.yearFrom}-01-01`);
   if (plan.yearTo) filters.push(`to_publication_date:${plan.yearTo}-12-31`);
   const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=${filters.join(",")}&per-page=${perPage}&select=id,doi,display_name,publication_year,authorships,primary_location,best_oa_location,locations,open_access,abstract_inverted_index,cited_by_count,ids,type&mailto=${CONTACT}${process.env.OPENALEX_API_KEY ? `&api_key=${process.env.OPENALEX_API_KEY}` : ""}`;
@@ -311,26 +313,100 @@ export function safeUrl(u: string) {
   }
 }
 
-/** Downloads the first URL that really returns a PDF. */
-export async function downloadPdf(urls: string[], fetcher: typeof fetch = fetch): Promise<Uint8Array | null> {
-  for (const u of urls.slice(0, 6)) {
-    if (!safeUrl(u)) continue;
+/** Semantic Scholar's open-access copy of a paper, if it knows one. */
+export async function semanticScholarPdf(doi: string, fetcher: typeof fetch = fetch): Promise<string[]> {
+  const data = await getJson<{ openAccessPdf?: { url?: string | null } | null }>(`https://api.semanticscholar.org/graph/v1/paper/DOI:${encodeURIComponent(doi)}?fields=openAccessPdf`, fetcher);
+  return data?.openAccessPdf?.url ? [data.openAccessPdf.url] : [];
+}
+
+// Publishers and repositories often refuse unknown programs, so downloads identify as an ordinary browser.
+const BROWSER_HEADERS = {
+  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  accept: "application/pdf,text/html;q=0.9,*/*;q=0.8",
+  "accept-language": "en-US,en;q=0.9",
+};
+
+const decodeHtml = (s: string) => s.replace(/&amp;/g, "&").replace(/&#x2F;/gi, "/").replace(/&#47;/g, "/").replace(/&quot;/g, '"');
+
+/**
+ * Many free papers sit behind a landing page (journal sites, university repositories) with a
+ * "Download PDF" link. This finds those links: the citation_pdf_url tag Google Scholar asks
+ * publishers to add, PDF alternates, repository file links, and OJS article "view" links.
+ */
+export function pdfLinksIn(html: string, base: string): string[] {
+  const out: string[] = [];
+  const add = (href: string | undefined) => {
+    if (!href) return;
     try {
-      const res = await fetcher(u, { headers: { "user-agent": UA, accept: "application/pdf,*/*;q=0.8" }, redirect: "follow", signal: AbortSignal.timeout(45_000) });
+      const u = new URL(decodeHtml(href.trim()), base).toString();
+      if (!out.includes(u)) out.push(u);
+    } catch {
+      /* not a link */
+    }
+  };
+  for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = m[0];
+    const name = tag.match(/\b(?:name|property)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+    if (name && ["citation_pdf_url", "bepress_citation_pdf_url", "eprints.document_url", "wkhealth_pdf_url"].includes(name)) add(tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1]);
+  }
+  for (const m of html.matchAll(/<link\b[^>]*>/gi)) if (/type\s*=\s*["']application\/pdf["']/i.test(m[0])) add(m[0].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1]);
+  const anchors = [...html.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,300}?)<\/a>/gi)];
+  for (const [, href, text] of anchors) {
+    const h = href.toLowerCase();
+    if (/\.pdf(\?|#|$)/.test(h) || /\/bitstream\/|\/bitstreams\/[^/]+\/download|\/article\/download\/|\/server\/api\/core\/bitstreams\//.test(h) || (/download/.test(h) && /pdf|full ?text|download/i.test(text))) add(href);
+  }
+  // OJS: /article/view/123/456 is the PDF viewer; /article/download/123/456 is the file
+  for (const [, href] of anchors) {
+    const v = href.match(/^(.*\/article\/)view(\/\d+\/\d+)(?:[?#].*)?$/);
+    if (v && /pdf/i.test(html.slice(Math.max(0, html.indexOf(href) - 200), html.indexOf(href) + 400))) add(`${v[1]}download${v[2]}`);
+  }
+  return out.filter((u) => safeUrl(u)).slice(0, 6);
+}
+
+const looksPdf = (bytes: Uint8Array) => new TextDecoder().decode(bytes.slice(0, 1024)).includes("%PDF");
+
+/**
+ * Downloads the first copy that really is a PDF. A web page instead of a PDF is searched for its
+ * PDF link (one level deep), so free papers on journal and repository pages are found too.
+ */
+export async function downloadPdf(urls: string[], fetcher: typeof fetch = fetch): Promise<Uint8Array | null> {
+  const queue = urls.filter(safeUrl).map((u) => ({ u, depth: 0 }));
+  const seen = new Set<string>();
+  let fetches = 0;
+  while (queue.length && fetches < 14) {
+    const { u, depth } = queue.shift()!;
+    if (seen.has(u)) continue;
+    seen.add(u);
+    fetches++;
+    try {
+      const res = await fetcher(u, { headers: BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(40_000) });
       if (!res.ok) continue;
       const len = Number(res.headers.get("content-length") ?? 0);
       if (len > MAX_PDF_BYTES) continue;
       const bytes = new Uint8Array(await res.arrayBuffer());
-      if (bytes.byteLength > MAX_PDF_BYTES || bytes.byteLength < 1000) continue;
-      // a real PDF starts with %PDF (some servers put a few bytes before it)
-      const head = new TextDecoder().decode(bytes.slice(0, 1024));
-      if (!head.includes("%PDF")) continue;
-      return bytes;
+      if (bytes.byteLength > MAX_PDF_BYTES) continue;
+      if (looksPdf(bytes) && bytes.byteLength >= 1000) return bytes;
+      const type = res.headers.get("content-type") ?? "";
+      if (depth === 0 && (/html/i.test(type) || /<html|<!doctype html/i.test(new TextDecoder().decode(bytes.slice(0, 2000))))) {
+        const links = pdfLinksIn(new TextDecoder().decode(bytes), res.url || u);
+        queue.unshift(...links.map((l) => ({ u: l, depth: 1 })));
+      }
     } catch {
       /* try the next copy */
     }
   }
   return null;
+}
+
+/** Every place a free copy of this paper might be, best first. */
+async function copiesOf(x: Paper, fetcher: typeof fetch) {
+  const urls = [...x.pdfUrls];
+  if (x.pmcid) urls.push(`https://europepmc.org/articles/${x.pmcid}?pdf=render`);
+  if (x.doi) {
+    const [a, b] = await Promise.all([unpaywallPdfs(x.doi, fetcher), semanticScholarPdf(x.doi, fetcher)]);
+    urls.push(...a, ...b, `https://doi.org/${x.doi}`); // the publisher's own page last: open-access journals link the PDF there
+  }
+  return [...new Set(urls)];
 }
 
 // ───────── screening and reading, with Claude ─────────
@@ -346,14 +422,14 @@ export async function screenBatch(p: Project, batch: Paper[]) {
   const items = batch.map((x, i) => ({ i, title: x.title, year: x.year ?? null, venue: x.venue ?? null, abstract: (x.abstract ?? "").slice(0, 1400) || null }));
   const out = await claudeJson<{ results?: { i?: number; score?: number; keep?: boolean; reason?: string }[] }>(
     SCREEN_SYSTEM,
-    `${criteria(p)}\n\nPapers:\n${JSON.stringify(items)}\n\nFor every paper return JSON only: {"results":[{"i":0,"score":0-100,"keep":true,"reason":"one short sentence"}]}\nscore = how likely the full paper meets the criteria and helps answer the question. keep = worth downloading and reading in full (score 60 or more). With no abstract, judge on the title and be cautious.`,
+    `${criteria(p)}\n\nPapers:\n${JSON.stringify(items)}\n\nFor every paper return JSON only: {"results":[{"i":0,"score":0-100,"keep":true,"reason":"one short sentence"}]}\nscore = how likely the full paper meets the criteria and helps answer the question. keep = worth downloading and reading in full. Be inclusive at this stage: the full paper is read before anything is included, so keep every paper that could plausibly help (score 40 or more), including ones that cover only part of the question or a closely related population or setting. Drop only papers that are clearly off topic. With no abstract, judge on the title.`,
     Math.min(8000, 400 + batch.length * 80),
   );
   const res = new Map((out.results ?? []).map((r) => [Number(r.i), r]));
   return batch.map((x, i) => {
     const r = res.get(i);
     const score = Math.max(0, Math.min(100, Math.round(Number(r?.score) || 0)));
-    return { id: x.id, score, keep: r ? !!r.keep && score >= 50 : false, reason: str(r?.reason, 300) || "Not judged." };
+    return { id: x.id, score, keep: r ? score >= 40 || (!!r.keep && score >= 30) : false, reason: str(r?.reason, 300) || "Not judged." };
   });
 }
 
@@ -390,7 +466,18 @@ export async function readPaper(p: Project, paper: Paper, pages: string[]) {
 
 // ───────── the pipeline ─────────
 
-export type Deps = { fetcher?: typeof fetch; screen?: typeof screenBatch; read?: typeof readPaper };
+export type Deps = { fetcher?: typeof fetch; screen?: typeof screenBatch; read?: typeof readPaper; broaden?: typeof broaden };
+
+/** New, broader searches when the first ones didn't yield enough papers: synonyms, related settings, the wider topic. */
+export async function broaden(p: Project, used: string[]) {
+  const out = await claudeJson<{ queries?: unknown }>(
+    PLAN_SYSTEM,
+    `${criteria(p)}\n\nThese searches have been run already and did not find enough relevant papers:\n${used.map((q) => `- ${q}`).join("\n")}\n\nWrite 3 NEW searches that will find more relevant papers: broader terms, synonyms, related populations or settings, and the wider topic the question sits in. Each 2 to 6 words, different from the ones above. Return JSON only: {"queries":["…","…","…"]}`,
+    600,
+  );
+  const seen = new Set(used.map((q) => q.toLowerCase().trim()));
+  return strs(out.queries, 4, 200).filter((q) => !seen.has(q.toLowerCase()));
+}
 
 async function claim(db: DB, id: string) {
   const stale = new Date(Date.now() - STALE_MS);
@@ -433,72 +520,112 @@ export async function runProject(db: DB, id: string, deps: Deps = {}) {
   try {
     let p = await claim(db, id);
     if (!p || !p.planApproved || p.stage === "done" || !p.plan) return;
+    let plan0: FindPlan = p.plan;
     const [owner] = await db.select({ id: users.id, roles: users.roles, name: users.name, email: users.email }).from(users).where(eq(users.id, p.ownerId));
     if (!owner) return;
     const fetcher = deps.fetcher ?? fetch;
 
-    if (p.stage === "search") {
-      const lists: Found[][] = [];
-      for (const q of p.plan.queries) {
-        lists.push(await searchOpenAlex(q, p.plan, fetcher));
-        lists.push(await searchEuropePmc(q, p.plan, fetcher));
-      }
-      const found = mergeFound(lists).slice(0, MAX_CANDIDATES);
-      const have = new Set((await listPapers(db, id)).map((x) => x.doi ?? `t:${normTitle(x.title)}`));
-      const fresh = found.filter((f) => !have.has(f.doi ?? `t:${normTitle(f.title)}`));
+    const insertFound = async (found: Found[]) => {
+      const have = new Set((await db.select({ doi: findPapers.doi, title: findPapers.title }).from(findPapers).where(eq(findPapers.projectId, id))).map((x) => x.doi ?? `t:${normTitle(x.title)}`));
+      const fresh = found.filter((f) => !have.has(f.doi ?? `t:${normTitle(f.title)}`)).slice(0, MAX_CANDIDATES);
       for (let i = 0; i < fresh.length; i += 100)
         await db.insert(findPapers).values(
           fresh.slice(i, i + 100).map((f) => ({ projectId: id, doi: f.doi, openalexId: f.openalexId, pmid: f.pmid, pmcid: f.pmcid, title: f.title.slice(0, 600), authors: f.authors, year: f.year, venue: f.venue?.slice(0, 300), abstract: f.abstract?.slice(0, 6000), citedBy: f.citedBy, pdfUrls: f.pdfUrls })),
         );
-      const n = (await counts(db, id)).found ?? 0;
-      if (!n) {
-        await setProgress(db, id, { stage: "failed", error: "The databases found no papers for these searches. Edit the searches (fewer, broader words) and try again.", progress: { found: 0 } });
-        return;
+      return fresh.length;
+    };
+    // each search runs on both databases, plus an open-access-only pass so the folder fills with papers that can be downloaded
+    const searchAll = async (queries: string[], plan: FindPlan) => {
+      const lists: Found[][] = [];
+      for (const q of queries) {
+        const [a, b, c] = await Promise.all([searchOpenAlex(q, plan, fetcher, 100), searchOpenAlex(q, plan, fetcher, 100, true), searchEuropePmc(q, plan, fetcher)]);
+        lists.push(b, a, c);
       }
-      await setProgress(db, id, { stage: "screen", progress: await counts(db, id) });
-      p = { ...p, stage: "screen" };
-    }
+      return insertFound(mergeFound(lists));
+    };
 
-    if (p.stage === "screen") {
-      for (;;) {
-        const batch = (await db.select().from(findPapers).where(and(eq(findPapers.projectId, id), eq(findPapers.screen, "pending"))).limit(40)).map(asPaper);
-        if (!batch.length) break;
-        const results = await metered(db, owner, "find", "find.screen", () => (deps.screen ?? screenBatch)(p!, batch));
-        for (const r of results) await db.update(findPapers).set({ screen: r.keep ? "keep" : "drop", screenScore: r.score, screenReason: r.reason }).where(eq(findPapers.id, r.id));
-        await setProgress(db, id, { progress: await counts(db, id) });
+    for (let step = 0; step < 12; step++) {
+      if (p.stage === "search") {
+        await searchAll(plan0.queries, plan0);
+        const n = (await counts(db, id)).found ?? 0;
+        if (!n) {
+          await setProgress(db, id, { stage: "failed", error: "The databases found no papers for these searches. Edit the searches (fewer, broader words) and try again.", progress: { found: 0 } });
+          return;
+        }
+        await setProgress(db, id, { stage: "screen", progress: await counts(db, id) });
+        p = { ...p, stage: "screen" };
       }
-      await setProgress(db, id, { stage: "read", progress: await counts(db, id) });
-      p = { ...p, stage: "read" };
-    }
 
-    if (p.stage === "read") {
-      const limit = p.target * 2 + 4; // try at most about two papers per paper wanted, to bound time and cost
+      if (p.stage === "screen") {
+        for (;;) {
+          const batch = (await db.select().from(findPapers).where(and(eq(findPapers.projectId, id), eq(findPapers.screen, "pending"))).limit(40)).map(asPaper);
+          if (!batch.length) break;
+          const results = await metered(db, owner, "find", "find.screen", () => (deps.screen ?? screenBatch)(p!, batch));
+          for (const r of results) await db.update(findPapers).set({ screen: r.keep ? "keep" : "drop", screenScore: r.score, screenReason: r.reason }).where(eq(findPapers.id, r.id));
+          await setProgress(db, id, { progress: await counts(db, id) });
+        }
+        await setProgress(db, id, { stage: "read", progress: await counts(db, id) });
+        p = { ...p, stage: "read" };
+      }
+
+      if (p.stage !== "read") break;
+      const limit = p.target * 4 + 10; // papers tried, to bound time and cost
+      let exhausted = false;
       for (;;) {
         const c = await counts(db, id);
         const tried = (c.downloaded ?? 0) + (c.closed ?? 0);
         if ((c.included ?? 0) >= p.target || tried >= limit) break;
-        const [next] = (
+        const batch = (
           await db
             .select()
             .from(findPapers)
             .where(and(eq(findPapers.projectId, id), eq(findPapers.screen, "keep"), eq(findPapers.file, "none")))
             .orderBy(desc(findPapers.screenScore), desc(findPapers.citedBy))
-            .limit(1)
+            .limit(Math.min(3, p.target - (c.included ?? 0)))
         ).map(asPaper);
-        if (!next) break;
-        let urls = next.pdfUrls;
-        if (next.doi) urls = [...new Set([...urls, ...(await unpaywallPdfs(next.doi, fetcher))])];
-        const bytes = await downloadPdf(urls, fetcher);
-        if (!bytes) {
-          await db.update(findPapers).set({ file: "closed" }).where(eq(findPapers.id, next.id));
-          continue;
+        if (!batch.length) {
+          exhausted = true;
+          break;
         }
-        const key = `find/${id}/${next.id}.pdf`;
-        await putAudio(db, key, bytes, "application/pdf");
-        await db.update(findPapers).set({ file: "downloaded", pdfKey: key }).where(eq(findPapers.id, next.id));
-        await judge(db, owner, p, { ...next, pdfKey: key }, bytes, deps);
+        // three at a time: downloads are slow, mostly waiting on other sites
+        await Promise.all(
+          batch.map(async (next) => {
+            const bytes = await downloadPdf(await copiesOf(next, fetcher), fetcher);
+            if (!bytes) {
+              await db.update(findPapers).set({ file: "closed" }).where(eq(findPapers.id, next.id));
+              return;
+            }
+            const key = `find/${id}/${next.id}.pdf`;
+            await putAudio(db, key, bytes, "application/pdf");
+            // found a free copy after all: it no longer needs retrieving by hand
+            await db.update(findPapers).set({ file: "downloaded", pdfKey: key, ...(next.manual === "requested" ? { manual: null, requestedAt: null } : {}) }).where(eq(findPapers.id, next.id));
+            await judge(db, owner, p!, { ...next, pdfKey: key }, bytes, deps);
+          }),
+        );
         await setProgress(db, id, { progress: await counts(db, id) });
       }
+      // short of papers and out of candidates: search again more broadly, up to twice
+      const c = await counts(db, id);
+      const rounds = plan0.rounds ?? 0;
+      if (exhausted && (c.included ?? 0) < p.target && rounds < MAX_ROUNDS - 1) {
+        const used = [...plan0.queries, ...(plan0.more ?? [])];
+        const more = await metered(db, owner, "find", "find.plan", () => (deps.broaden ?? broaden)(p!, used));
+        const plan: FindPlan = { ...plan0, more: [...(plan0.more ?? []), ...more], rounds: rounds + 1 };
+        plan0 = plan;
+        await setProgress(db, id, { plan, progress: { ...(await counts(db, id)), note: "Searching more widely" } });
+        p = { ...p, plan };
+        const added = more.length ? await searchAll(more, plan) : 0;
+        if (added) {
+          await setProgress(db, id, { stage: "screen", progress: await counts(db, id) });
+          p = { ...p, stage: "screen" };
+          continue;
+        }
+        if (rounds + 1 < MAX_ROUNDS - 1) continue;
+      }
+      break;
+    }
+
+    if (p.stage === "read") {
       // relevant papers with no free copy go to the admin's retrieval queue, enough to make up the shortfall
       const c = await counts(db, id);
       const short = Math.max(0, p.target - (c.included ?? 0) - (c.requested ?? 0));
@@ -581,6 +708,12 @@ export async function reopen(db: DB, ownerId: string, id: string, target?: numbe
     patch.target = n;
     patch.stage = "read";
   } else if (p.stage === "failed") patch.stage = "search";
+  else if (p.stage === "done") patch.stage = "read"; // keep searching for the papers still missing
+  if (patch.stage === "read") {
+    // give papers that couldn't be downloaded before another try, and a fresh round of wider searches
+    await db.update(findPapers).set({ file: "none" }).where(and(eq(findPapers.projectId, id), eq(findPapers.file, "closed"), or(isNull(findPapers.manual), eq(findPapers.manual, "requested"))));
+    if (p.plan) patch.plan = { ...p.plan, rounds: 0 };
+  }
   await db.update(findProjects).set(patch).where(eq(findProjects.id, id));
 }
 
