@@ -310,3 +310,20 @@ export async function latestIncoming(db: DB, userId: string) {
   const preview = m.body ? (m.body.length > 90 ? `${m.body.slice(0, 89)}…` : m.body) : m.files.length ? "Sent a file" : "";
   return { id: m.id, at: m.at.toISOString(), sender: m.sender ?? "Someone", senderImage: m.senderImage, preview, orderId: m.orderId, title: m.title };
 }
+
+/**
+ * Someone in a conversation reports a message as abusive or inappropriate: it joins the flagged
+ * messages the admins review, and the admins are told.
+ */
+export async function reportMessage(db: DB, userId: string, messageId: string) {
+  const [m] = await db
+    .select({ id: messages.id, threadId: messages.threadId, senderId: messages.senderId })
+    .from(messages)
+    .innerJoin(threadMembers, and(eq(threadMembers.threadId, messages.threadId), eq(threadMembers.userId, userId)))
+    .where(eq(messages.id, messageId));
+  if (!m) throw new OrderRoomError("Message not found");
+  if (m.senderId === userId) throw new OrderRoomError("You can't report your own message");
+  await db.update(messages).set({ flagged: true }).where(eq(messages.id, messageId));
+  const { notifyAdmins } = await import("./adminNotify");
+  await notifyAdmins(db, { title: "A message was reported", body: "Someone reported a message in their conversation as inappropriate.", link: "/admin/messages" });
+}

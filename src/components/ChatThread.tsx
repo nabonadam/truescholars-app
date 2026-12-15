@@ -1,4 +1,5 @@
 import { formatBytes } from "@/server/files";
+import { ReportMessage } from "./ReportMessage";
 
 type Meta = Map<string, { name: string; sizeBytes: number }>;
 type Msg = { id: string; body: string; files: string[]; flagged: boolean; createdAt: Date; senderId: string; senderName: string | null };
@@ -73,7 +74,10 @@ export function ChatThread({ msgs, meta, viewerId, className = "", empty }: { ms
                   Contact details detected. For your protection, keep messages and payment on The True Scholars. Our team reviews flagged messages.
                 </p>
               )}
-              <span className="text-[11px] text-ink-muted">{time(m.createdAt)}</span>
+              <span className="flex items-center gap-2 text-[11px] text-ink-muted">
+                {time(m.createdAt)}
+                {!mine && <ReportMessage id={m.id} />}
+              </span>
             </li>
           );
         })}

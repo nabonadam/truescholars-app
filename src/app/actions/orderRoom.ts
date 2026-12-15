@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 import { EscrowError } from "@/server/escrow";
 import { FileError, saveUploads } from "@/server/files";
 import { requireUser } from "@/server/guards";
-import { approveDelivery, OrderRoomError, requestRevision, sendMessage, setStarred, submitDelivery } from "@/server/orderRoom";
+import { approveDelivery, OrderRoomError, reportMessage, requestRevision, sendMessage, setStarred, submitDelivery } from "@/server/orderRoom";
 import { leaveReview, replyToReview, ReviewError } from "@/server/reviews";
 
 export type FormState = { error?: string; ok?: number } | undefined;
@@ -113,4 +113,15 @@ export async function replyAction(_prev: FormState, form: FormData): Promise<For
   }
   revalidatePath(`/orders/${orderId}`);
   return { ok: Date.now() };
+}
+
+export async function reportMessageAction(messageId: string): Promise<{ error?: string; ok?: boolean }> {
+  const user = await requireUser();
+  try {
+    await reportMessage(getDb(), user.id, messageId);
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof OrderRoomError) return { error: err.message };
+    throw err;
+  }
 }
