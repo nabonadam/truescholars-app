@@ -9,6 +9,12 @@ import { useRouter } from "next/navigation";
  */
 type Listener = { remove: () => void };
 type Plugins = {
+  FirebaseMessaging?: {
+    checkPermissions: () => Promise<{ receive: string }>;
+    requestPermissions: () => Promise<{ receive: string }>;
+    getToken: () => Promise<{ token: string }>;
+    addListener: (e: string, fn: (x: never) => void) => Promise<Listener>;
+  };
   PushNotifications?: {
     checkPermissions: () => Promise<{ receive: string }>;
     requestPermissions: () => Promise<{ receive: string }>;
@@ -51,9 +57,14 @@ export function NativeBridge({ signedIn }: { signedIn: boolean }) {
   // notifications: ask once signed in, send the token, open the right page when one is tapped
   useEffect(() => {
     if (!native()) return;
-    const push = cap()?.Plugins.PushNotifications;
-    if (!push) return;
+    const fcm = cap()?.Plugins.FirebaseMessaging;
+    if (!fcm) return;
     const subs: Promise<Listener>[] = [];
+    const send = (token: string) => {
+      if (!token || localStorage.getItem(TOKEN_KEY) === token) return;
+      localStorage.setItem(TOKEN_KEY, token);
+      void fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, platform: cap()?.getPlatform?.() ?? "android" }) });
+    };
     if (!signedIn) {
       const old = localStorage.getItem(TOKEN_KEY);
       if (old) {
@@ -62,23 +73,21 @@ export function NativeBridge({ signedIn }: { signedIn: boolean }) {
       }
       return;
     }
+    subs.push(fcm.addListener("tokenReceived", (t: never) => send((t as { token: string }).token)));
     subs.push(
-      push.addListener("registration", (t: never) => {
-        const token = (t as { value: string }).value;
-        localStorage.setItem(TOKEN_KEY, token);
-        void fetch("/api/push/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, platform: cap()?.getPlatform?.() ?? "android" }) });
-      }),
-    );
-    subs.push(
-      push.addListener("pushNotificationActionPerformed", (a: never) => {
-        const link = (a as { notification?: { data?: { link?: string } } }).notification?.data?.link;
-        if (link && link.startsWith("/")) router.push(link);
+      fcm.addListener("notificationActionPerformed", (a: never) => {
+        const data = (a as { notification?: { data?: { link?: string } } }).notification?.data;
+        if (data?.link && data.link.startsWith("/")) router.push(data.link);
       }),
     );
     void (async () => {
-      let p = await push.checkPermissions();
-      if (p.receive === "prompt" || p.receive === "prompt-with-rationale") p = await push.requestPermissions();
-      if (p.receive === "granted") await push.register();
+      try {
+        let p = await fcm.checkPermissions();
+        if (p.receive === "prompt" || p.receive === "prompt-with-rationale") p = await fcm.requestPermissions();
+        if (p.receive === "granted") send((await fcm.getToken()).token);
+      } catch {
+        /* notifications not set up on this build */
+      }
     })();
     return () => void subs.forEach((s) => void s.then((l) => l.remove()));
   }, [signedIn, router]);
