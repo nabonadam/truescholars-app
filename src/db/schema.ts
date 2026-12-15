@@ -1228,3 +1228,21 @@ export const listenFeeds = pgTable("listen_feeds", {
   token: text("token").notNull().unique(),
   createdAt: createdAt(),
 });
+
+// ───────── Phone apps ─────────
+
+/** A phone that can receive push notifications for a person (a Firebase Cloud Messaging token). */
+export const pushDevices = pgTable(
+  "push_devices",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    platform: text("platform").notNull(), // ios | android
+    createdAt: createdAt(),
+    lastSeenAt: timestamp("last_seen_at", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("push_devices_user_idx").on(t.userId)],
+);

@@ -4,6 +4,7 @@ import { and, count, desc, eq, isNull } from "drizzle-orm";
 import type { DB } from "@/db";
 import { notifications, users } from "@/db/schema";
 import { renderEmail, sendEmail } from "@/lib/mailer";
+import { sendPush } from "./push";
 
 export type NotificationKind = (typeof notifications.$inferInsert)["kind"];
 
@@ -57,6 +58,8 @@ export async function notify(
       link: p.link,
       orderId: p.orderId ?? null,
     });
+    // to the phone apps too (same throttle as email, so a burst doesn't buzz the phone repeatedly)
+    if (shouldEmail) void sendPush(db, p.userId, { title: p.title, body: p.body, link: p.link });
     if (shouldEmail) {
       const [u] = await db.select({ email: users.email, wantsEmail: users.emailNotifications }).from(users).where(eq(users.id, p.userId));
       const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";

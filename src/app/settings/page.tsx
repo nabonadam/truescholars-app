@@ -3,6 +3,7 @@ import Link from "next/link";
 import { emailPrefAction } from "@/app/actions/account";
 import { ExpertProfileForm, PasswordForm, PhotoEditor, ProfileForm } from "@/components/AccountForms";
 import { AlertSettings } from "@/components/AlertSettings";
+import { DeleteAccountForm } from "@/components/DeleteAccount";
 import { Icon, type IconName } from "@/components/Icons";
 import { Avatar } from "@/components/UserAvatar";
 import { getDb } from "@/db";
@@ -23,6 +24,7 @@ export default async function Settings() {
     ...(a.expert ? [{ id: "expert", label: "Expert profile", icon: "shield" as IconName }] : []),
     { id: "password", label: "Password", icon: "lock" },
     { id: "alerts", label: "Notifications", icon: "bell" },
+    { id: "delete", label: "Delete account", icon: "lock" },
   ];
 
   return (
@@ -101,6 +103,9 @@ export default async function Settings() {
               <p className="text-sm text-ink-muted">A sound when a message arrives, and alerts on your computer when the tab is in the background.</p>
               <AlertSettings />
             </div>
+          </Card>
+          <Card id="delete" title="Delete account" hint="Permanently delete your account and your data.">
+            <DeleteAccountForm />
           </Card>
         </div>
       </div>

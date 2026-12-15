@@ -101,7 +101,11 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
   const [panel, setPanel] = useState<"sections" | "settings" | "notes" | "audio">("sections");
   const [sleepAt, setSleepAt] = useState<number | null>(null);
   const [sleepEnd, setSleepEnd] = useState<"section" | null>(null);
+  // two players: one speaking, the other already holding the next paragraph, so the switch is
+  // instant and needs no network (which a locked phone may not allow)
+  const els = useRef<(HTMLAudioElement | null)[]>([null, null]);
   const el = useRef<HTMLAudioElement | null>(null);
+  const queued = useRef<{ n: number; audio: Audio; idx: number; key: string } | null>(null);
   const resumeAt = useRef<number>(initial.doc.position.at ?? 0);
   const want = useRef<{ track: Track; n: number } | null>(null);
   const lastSave = useRef(0);
@@ -133,12 +137,25 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
     return list.find(playable) ?? null;
   }, [chunks, playable]);
 
+  const playKey = `${track}|${voice}|${cite}|${skip.join(",")}`;
   const prefetch = useCallback(
-    (from: number) => {
+    async (from: number) => {
       const ahead = chunks.filter((c) => c.n > from && playable(c)).slice(0, 2);
-      for (const c of ahead) void audioAction(doc.id, track, c.n, voice);
+      if (ahead[1]) void audioAction(doc.id, track, ahead[1].n, voice); // made on the server, ready later
+      const next = ahead[0];
+      if (!next) return;
+      const r = await audioAction(doc.id, track, next.n, voice);
+      if ("error" in r && r.error) return;
+      const a = (r as { audio: Audio }).audio;
+      const idx = els.current[0] === el.current ? 1 : 0;
+      const other = els.current[idx];
+      if (!other) return;
+      other.src = `/api/listen/${doc.id}/audio/${a.id}`;
+      other.preload = "auto";
+      other.load();
+      queued.current = { n: next.n, audio: a, idx, key: playKey };
     },
-    [chunks, playable, doc.id, track, voice],
+    [chunks, playable, doc.id, track, voice, playKey],
   );
 
   const load = useCallback(
@@ -156,6 +173,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
         return;
       }
       want.current = null;
+      queued.current = null;
       setN(c.n);
       setLoading(true);
       setError(null);
@@ -182,7 +200,7 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
           setPlaying(false);
         }
       }
-      prefetch(c.n);
+      void prefetch(c.n);
     },
     [nextPlayable, processing, doc.id, track, voice, speed, prefetch],
   );
@@ -219,7 +237,8 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
     else a.currentTime = t;
   };
 
-  const onEnded = () => {
+  const onEnded = (e: React.SyntheticEvent<HTMLAudioElement>) => {
+    if (e.currentTarget !== el.current) return;
     // a sleep timer set to the end of this section
     if (sleepEnd === "section" && track === "paper") {
       const nextC = nextPlayable(n + 1);
@@ -230,7 +249,20 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
       }
     }
     const nextC = nextPlayable(n + 1);
-    if (nextC) void load(nextC.n, true);
+    const q = queued.current;
+    if (nextC && q && q.n === nextC.n && q.key === playKey && els.current[q.idx]) {
+      // switch players straight away, inside this event, so a locked phone keeps playing
+      const next = els.current[q.idx]!;
+      el.current = next;
+      next.playbackRate = speed;
+      next.preservesPitch = true;
+      void next.play().catch(() => void load(q.n, true));
+      queued.current = null;
+      setN(q.n);
+      setAudio(q.audio);
+      setNow(0);
+      void prefetch(q.n);
+    } else if (nextC) void load(nextC.n, true);
     else if (processing) void load(n + 1, true);
     else {
       setPlaying(false);
@@ -238,9 +270,9 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
     }
   };
 
-  const onTime = () => {
+  const onTime = (e: React.SyntheticEvent<HTMLAudioElement>) => {
     const a = el.current;
-    if (!a) return;
+    if (!a || e.currentTarget !== a) return;
     setNow(a.currentTime * 1000);
     if (sleepAt && Date.now() >= sleepAt) {
       pause();
@@ -347,7 +379,23 @@ export function Player({ initial, voices }: { initial: { doc: Doc; paper: Chunk[
 
   return (
     <div className="pb-40">
-      <audio ref={el} preload="auto" onEnded={onEnded} onTimeUpdate={onTime} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} onWaiting={() => setLoading(true)} onPlaying={() => setLoading(false)} />
+      {[0, 1].map((i) => (
+        <audio
+          key={i}
+          ref={(node) => {
+            els.current[i] = node;
+            if (i === 0 && !el.current) el.current = node;
+          }}
+          preload="auto"
+          playsInline
+          onEnded={onEnded}
+          onTimeUpdate={onTime}
+          onPause={(e) => e.currentTarget === el.current && !e.currentTarget.ended && setPlaying(false)}
+          onPlay={(e) => e.currentTarget === el.current && setPlaying(true)}
+          onWaiting={(e) => e.currentTarget === el.current && setLoading(true)}
+          onPlaying={(e) => e.currentTarget === el.current && setLoading(false)}
+        />
+      ))}
       {!voices.length && (
         <div className="mb-4 rounded-sm border border-amber/50 bg-amber-tint p-4 text-sm"><b>Voices are being switched on.</b> You can read the prepared article below; listening will be available shortly.</div>
       )}

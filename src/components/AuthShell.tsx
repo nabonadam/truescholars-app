@@ -1,7 +1,9 @@
 import { googleSignInAction } from "@/app/actions/auth";
+import { inApp } from "@/server/nativeApp";
 
-export function AuthShell({ title, subtitle, children, next }: { title: string; subtitle: string; children: React.ReactNode; next?: string }) {
-  const google = Boolean(process.env.AUTH_GOOGLE_ID);
+export async function AuthShell({ title, subtitle, children, next }: { title: string; subtitle: string; children: React.ReactNode; next?: string }) {
+  // Google doesn't allow its sign-in page inside apps, so the phone apps offer email sign-in only
+  const google = Boolean(process.env.AUTH_GOOGLE_ID) && !(await inApp());
   return (
     <section className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <div className="card flex flex-col gap-6 p-6 sm:p-8">

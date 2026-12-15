@@ -5,6 +5,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { GoogleAdsTag } from "@/components/GoogleAds";
 import { SignupTracker } from "@/components/SignupTracker";
 import { HeyCatchUser } from "@/components/HeyCatchUser";
+import { NativeBridge } from "@/components/NativeBridge";
+import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: { default: "The True Scholars", template: "%s · The True Scholars" },
@@ -13,7 +15,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0f3d2a", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const session = await auth().catch(() => null);
   return (
     <html lang="en">
       <head>
@@ -33,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleAdsTag />
         <SignupTracker />
         <HeyCatchUser />
+        <NativeBridge signedIn={!!session?.user?.id} />
       </body>
     </html>
   );

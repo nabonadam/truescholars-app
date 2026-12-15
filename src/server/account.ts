@@ -99,3 +99,49 @@ export async function updateExpertProfile(db: DB, userId: string, p: { headline:
   const res = await db.update(expertProfiles).set({ headline, bio: bio || null, skills, ...(p.litRetriever === undefined ? {} : { litRetriever: p.litRetriever }) }).where(eq(expertProfiles.userId, userId)).returning({ id: expertProfiles.id });
   if (res.length === 0) throw new AccountError("You don't have an expert profile yet.");
 }
+
+// ───────── deleting an account ─────────
+
+const OPEN_ORDERS = ["ACTIVE", "DELIVERED", "DISPUTED"] as const;
+
+/**
+ * Deletes a person's account and everything they made with the tools. If they have marketplace
+ * history the other person still needs (orders, payments, messages), the account is anonymised
+ * instead: their personal details and all their own work are deleted, only the anonymous record stays.
+ */
+export async function deleteAccount(db: DB, userId: string) {
+  const { orders, users } = await import("@/db/schema");
+  const { and, eq, inArray, or, sql } = await import("drizzle-orm");
+  const open = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(and(or(eq(orders.clientId, userId), eq(orders.expertId, userId)), inArray(orders.status, [...OPEN_ORDERS])))
+    .limit(1);
+  if (open.length) throw new AccountError("You have an order in progress. Finish or cancel it first (or contact us at hello@thetruescholars.com), then delete your account.");
+  // files kept outside the database, for the tools that store them by project
+  const { findProjects, listenDocs } = await import("@/db/schema");
+  const { deleteAudioPrefix } = await import("./qualStorage");
+  for (const p of await db.select({ id: findProjects.id }).from(findProjects).where(eq(findProjects.ownerId, userId))) await deleteAudioPrefix(db, `find/${p.id}/`).catch(() => undefined);
+  for (const d of await db.select({ id: listenDocs.id }).from(listenDocs).where(eq(listenDocs.ownerId, userId))) await deleteAudioPrefix(db, `listen/${d.id}/`).catch(() => undefined);
+  try {
+    await db.delete(users).where(eq(users.id, userId));
+    return { anonymised: false };
+  } catch (err) {
+    if ((err as { code?: string; cause?: { code?: string } }).code !== "23503" && (err as { cause?: { code?: string } }).cause?.code !== "23503") throw err;
+  }
+  // records others rely on point at this account: delete everything that would have gone with it, then anonymise
+  const refs = (await db.execute(sql`
+    select kcu.table_name as t, kcu.column_name as c
+    from information_schema.referential_constraints rc
+    join information_schema.key_column_usage kcu on kcu.constraint_name = rc.constraint_name and kcu.constraint_schema = rc.constraint_schema
+    join information_schema.constraint_column_usage ccu on ccu.constraint_name = rc.unique_constraint_name and ccu.constraint_schema = rc.unique_constraint_schema
+    where ccu.table_name = 'users' and ccu.column_name = 'id' and rc.delete_rule = 'CASCADE'
+  `)) as unknown as { rows?: { t: string; c: string }[] } | { t: string; c: string }[];
+  const list = Array.isArray(refs) ? refs : (refs.rows ?? []);
+  for (const { t, c } of list) await db.execute(sql`delete from ${sql.identifier(t)} where ${sql.identifier(c)} = ${userId}`);
+  await db
+    .update(users)
+    .set({ name: "Deleted user", email: `deleted-${userId}@deleted.invalid`, image: null, passwordHash: null, emailVerified: null, emailNotifications: false, sessionVersion: sql`${users.sessionVersion} + 1` })
+    .where(eq(users.id, userId));
+  return { anonymised: true };
+}

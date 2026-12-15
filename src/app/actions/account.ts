@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
-import { AccountError, changePassword, removeAvatar, setAvatar, setEmailNotifications, updateExpertProfile, updateProfile } from "@/server/account";
+import { AccountError, changePassword, deleteAccount, removeAvatar, setAvatar, setEmailNotifications, updateExpertProfile, updateProfile } from "@/server/account";
+import { signOut } from "@/auth";
 import { requireUser } from "@/server/guards";
 
 export type AccountState = { error?: string; ok?: number; image?: string | null } | undefined;
@@ -77,4 +78,17 @@ export async function expertProfileAction(_p: AccountState, form: FormData): Pro
   }
   refresh();
   return { ok: Date.now() };
+}
+
+export async function deleteAccountAction(_p: AccountState, form: FormData): Promise<AccountState> {
+  const user = await requireUser();
+  if (String(form.get("confirm") ?? "").trim().toUpperCase() !== "DELETE") return { error: "Type DELETE to confirm." };
+  try {
+    await deleteAccount(getDb(), user.id);
+  } catch (err) {
+    if (err instanceof AccountError) return { error: err.message };
+    throw err;
+  }
+  await signOut({ redirectTo: "/account-deleted" });
+  return { ok: 1 };
 }

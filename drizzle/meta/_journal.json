@@ -239,6 +239,13 @@
       "when": 1796962459493,
       "tag": "0033_article_reader",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797315019717,
+      "tag": "0034_push_devices",
+      "breakpoints": true
     }
   ]
 }
