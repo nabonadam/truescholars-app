@@ -1,4 +1,5 @@
 import Script from "next/script";
+import { inApp } from "@/server/nativeApp";
 
 /** Google Ads account tag (public ID). Override with GOOGLE_ADS_ID; set GOOGLE_ADS_ID="off" to disable. */
 export const googleAdsId = () => {
@@ -21,9 +22,10 @@ export const signupLabel = () => {
 const CONSENT_REGIONS = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"];
 
 /** Loads the Google Ads tag once for the whole app. */
-export function GoogleAdsTag() {
+export async function GoogleAdsTag() {
   const id = googleAdsId();
-  if (!id) return null;
+  // never inside the phone apps: ad tracking there needs Apple's tracking prompt, and the apps don't advertise
+  if (!id || (await inApp())) return null;
   const init = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(CONSENT_REGIONS)}});
 gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'denied',analytics_storage:'granted'});
