@@ -535,8 +535,31 @@ const s = (v: unknown, n = 400) => (typeof v === "string" ? v.replace(/\s+/g, " 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
+/**
+ * The AI sometimes sends a list or an object as JSON text inside a field ("[{...}]"): read it as
+ * what it is. Anything else that should be a list but isn't becomes an empty list where it is used.
+ */
+export function unwrap<T>(v: T): T {
+  if (typeof v === "string") {
+    const t = v.trim();
+    if ((t.startsWith("[") && t.endsWith("]")) || (t.startsWith("{") && t.endsWith("}"))) {
+      try {
+        return unwrap(JSON.parse(t)) as T;
+      } catch {
+        return v;
+      }
+    }
+    return v;
+  }
+  if (Array.isArray(v)) return v.map(unwrap) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unwrap(x)])) as T;
+  return v;
+}
+const asList = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? (v as T[]).filter((x) => x && typeof x === "object" || typeof x === "string") : []);
+
 /** Builds the X-ray from the three readings, checking every quote and number against the paper. */
-export function assemble(pages: string[], raw: { arg: RawArg; res: RawResults; app: RawAppraisal }, info: { title: string; authors?: string | null; year?: number | null; doi?: string | null }): XrayData {
+export function assemble(pages: string[], given: { arg: RawArg; res: RawResults; app: RawAppraisal }, info: { title: string; authors?: string | null; year?: number | null; doi?: string | null }): XrayData {
+  const raw = unwrap(given);
   const counts = { quotes: 0, found: 0, numbers: 0, numbersFound: 0 };
   const quote = (r: RawQ | undefined): Quote | undefined => {
     const t = s(r?.quote, 600);
@@ -556,7 +579,7 @@ export function assemble(pages: string[], raw: { arg: RawArg; res: RawResults; a
   const pointOf = (p: { text?: string; strength?: string; why?: string; evidence?: ({ kind?: string; text?: string } & RawQ)[] } & RawQ): Point | null => {
     const text = s(p.text, 240);
     if (!text) return null;
-    const evidence = (p.evidence ?? []).slice(0, 3).map(evidenceOf).filter((e): e is Evidence => !!e);
+    const evidence = asList(p.evidence).slice(0, 3).map(evidenceOf).filter((e): e is Evidence => !!e);
     let st = strength(p.strength);
     let why = s(p.why, 300);
     // a point whose evidence can't be found in the paper is not shown as strong
@@ -570,10 +593,10 @@ export function assemble(pages: string[], raw: { arg: RawArg; res: RawResults; a
   };
 
   const nums = paperNumbers(pages);
-  const charts: Chart[] = (res.charts ?? []).slice(0, 4).flatMap((c) => {
+  const charts: Chart[] = asList(res.charts).slice(0, 4).flatMap((c) => {
     const kind = oneOf(c.kind, ["estimate", "comparison", "share"] as const, "comparison");
     const measure = s(c.measure, 60) || "Value";
-    const rows: ChartRow[] = (c.rows ?? []).slice(0, 12).flatMap((r) => {
+    const rows: ChartRow[] = asList(c.rows).slice(0, 12).flatMap((r) => {
       const value = num(r.value);
       const label = s(r.label, 60);
       if (value === undefined || !label) return [];
@@ -612,7 +635,7 @@ export function assemble(pages: string[], raw: { arg: RawArg; res: RawResults; a
   const key = oneOf(app.checklist, Object.keys(CHECKLISTS) as ChecklistKey[], "jbi_text");
   const list = CHECKLISTS[key];
   const items: Item[] = list.items.map((q, i) => {
-    const r = app.items?.[i];
+    const r = asList(app.items)[i] as NonNullable<RawAppraisal["items"]>[number] | undefined;
     return { q, answer: oneOf(r?.answer, ["yes", "partly", "no", "unclear"] as const, "unclear"), note: s(r?.note, 300), quote: quote(r) };
   });
   const met = items.reduce((n, it) => n + (it.answer === "yes" ? 1 : it.answer === "partly" ? 0.5 : 0), 0);
@@ -632,43 +655,43 @@ export function assemble(pages: string[], raw: { arg: RawArg; res: RawResults; a
       design: s(arg.meta?.design, 100),
       designKind,
       oneLine: s(arg.meta?.oneLine, 300),
-      keywords: (arg.meta?.keywords ?? []).map((k) => s(k, 40)).filter(Boolean).slice(0, 8),
+      keywords: asList(arg.meta?.keywords).map((k) => s(k, 40)).filter(Boolean).slice(0, 8),
     },
-    summary: (arg.summary ?? []).slice(0, 6).map(withQ).filter(nonNull),
+    summary: asList(arg.summary).slice(0, 6).map(withQ).filter(nonNull),
     question: arg.question ? withQ(arg.question) : null,
     argument: {
       claim: { text: s(arg.claim?.text, 300) || s(arg.meta?.oneLine, 300), quote: quote(arg.claim) },
-      points: (arg.points ?? []).slice(0, 5).map(pointOf).filter(nonNull),
-      pushback: (arg.pushback ?? []).slice(0, 3).flatMap((p) => (s(p.text) ? [{ text: s(p.text, 300), strength: strength(p.strength), why: s(p.why, 300), evidence: [], quote: quote(p) }] : [])),
-      assumptions: (arg.assumptions ?? []).map((a) => s(a, 240)).filter(Boolean).slice(0, 3),
+      points: asList(arg.points).slice(0, 5).map(pointOf).filter(nonNull),
+      pushback: asList(arg.pushback).slice(0, 3).flatMap((p) => (s(p.text) ? [{ text: s(p.text, 300), strength: strength(p.strength), why: s(p.why, 300), evidence: [], quote: quote(p) }] : [])),
+      assumptions: asList(arg.assumptions).map((a) => s(a, 240)).filter(Boolean).slice(0, 3),
     },
     design: {
-      stages: (arg.design?.stages ?? [])
+      stages: asList(arg.design?.stages)
         .slice(0, 8)
         .flatMap((x) => (s(x.label) ? [{ stage: oneOf(x.stage, ["setting", "participants", "sampling", "data", "analysis", "output"] as const, "data"), label: s(x.label, 80), detail: s(x.detail, 240), quote: quote(x) }] : [])),
-      flow: (arg.design?.flow ?? []).flatMap((f) => (s(f.label) && num(f.n) !== undefined && f.n! >= 0 ? [{ label: s(f.label, 60), n: Math.round(f.n!) }] : [])).slice(0, 7),
-      places: (arg.design?.places ?? []).map((p) => s(p, 80)).filter(Boolean).slice(0, 12),
+      flow: asList(arg.design?.flow).flatMap((f) => (s(f.label) && num(f.n) !== undefined && f.n! >= 0 ? [{ label: s(f.label, 60), n: Math.round(f.n!) }] : [])).slice(0, 7),
+      places: asList(arg.design?.places).map((p) => s(p, 80)).filter(Boolean).slice(0, 12),
       period: s(arg.design?.period, 120) || "not reported",
       ethics: s(arg.design?.ethics, 240) || "not reported",
     },
-    results: { charts, findings: (res.findings ?? []).slice(0, 6).map(withQ).filter(nonNull) },
+    results: { charts, findings: asList(res.findings).slice(0, 6).map(withQ).filter(nonNull) },
     appraisal: {
       tool: key,
       toolName: list.name,
       items,
       met,
       total: items.length,
-      strengths: (app.strengths ?? []).map((x) => s(x, 240)).filter(Boolean).slice(0, 4),
-      weaknesses: (app.weaknesses ?? []).map((x) => s(x, 240)).filter(Boolean).slice(0, 4),
+      strengths: asList(app.strengths).map((x) => s(x, 240)).filter(Boolean).slice(0, 4),
+      weaknesses: asList(app.weaknesses).map((x) => s(x, 240)).filter(Boolean).slice(0, 4),
       verdict: s(app.verdict, 500),
     },
-    limitations: (arg.limitations ?? []).slice(0, 6).map(withQ).filter(nonNull),
-    glossary: (app.glossary ?? [])
+    limitations: asList(arg.limitations).slice(0, 6).map(withQ).filter(nonNull),
+    glossary: asList(app.glossary)
       .flatMap((g) => (s(g.term) && s(g.plain) ? [{ term: s(g.term, 60), plain: s(g.plain, 300), kind: oneOf(g.kind, ["method", "concept", "statistic", "acronym", "theory"] as const, "concept"), page: num(g.page) ?? null }] : []))
       .slice(0, 15),
-    quiz: (app.quiz ?? [])
+    quiz: asList(app.quiz)
       .flatMap((x) => {
-        const options = (x.options ?? []).map((o) => s(o, 200)).filter(Boolean).slice(0, 4);
+        const options = asList(x.options).map((o) => s(o, 200)).filter(Boolean).slice(0, 4);
         const answer = num(x.answer);
         return s(x.q) && options.length >= 2 && answer !== undefined && answer >= 0 && answer < options.length ? [{ q: s(x.q, 300), options, answer, why: s(x.why, 300) }] : [];
       })

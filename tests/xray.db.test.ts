@@ -116,6 +116,20 @@ describe("building the X-ray", () => {
   });
 });
 
+describe("odd shapes from the AI", () => {
+  it("reads lists sent as JSON text, and ignores fields that aren't lists", () => {
+    const arg = { ...RAW.arg, points: JSON.stringify(RAW.arg.points), assumptions: "none", design: { ...RAW.arg.design, stages: JSON.stringify(RAW.arg.design.stages) } };
+    const res = { charts: JSON.stringify(RAW.res.charts), findings: 7 };
+    const d = assemble(PAGES, { arg, res, app: { ...RAW.app, items: JSON.stringify(RAW.app.items) } } as never, { title: "t" });
+    expect(d.argument.points).toHaveLength(3);
+    expect(d.argument.assumptions).toEqual([]);
+    expect(d.design.stages).toHaveLength(2);
+    expect(d.results.charts).toHaveLength(1);
+    expect(d.results.findings).toEqual([]);
+    expect(d.appraisal.items[0].answer).toBe("yes");
+  });
+});
+
 describe("running an X-ray", () => {
   const stub: Readers = {
     argument: async (text) => {
