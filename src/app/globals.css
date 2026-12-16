@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* the phone-app shells are not part of the website: don't scan them for class names */
+@source not "../../mobile";
 
 /* Tailwind v4 resets buttons to the default arrow; show the hand on anything clickable. */
 @layer base {

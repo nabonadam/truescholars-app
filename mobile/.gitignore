@@ -3,3 +3,6 @@ android/app/google-services.json
 ios/App/App/GoogleService-Info.plist
 *.jks
 *.keystore
+
+# made by "npx cap sync"
+ios/App/CapApp-SPM/symlinks/
