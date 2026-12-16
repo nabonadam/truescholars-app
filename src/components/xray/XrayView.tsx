@@ -596,11 +596,13 @@ function Forest({ c }: { c: Chart }) {
 function Bars({ c }: { c: Chart }) {
   const groups = [...new Set(c.rows.map((r) => r.group ?? ""))];
   const labels = [...new Set(c.rows.map((r) => r.label))];
-  const multi = groups.length > 1;
+  // side-by-side bars only when a label really has several series; otherwise one bar per row, coloured by series
+  const multi = groups.length > 1 && labels.some((l) => c.rows.filter((r) => r.label === l).length > 1);
+  const legend = groups.length > 1;
   const COLORS = ["#0f3d2a", "#f4a261", "#6b8f7b", "#8a4b16"];
   const barH = multi ? 12 : 18;
   const rowH = multi ? groups.length * (barH + 3) + 10 : 28;
-  const top = multi ? 26 : 6;
+  const top = legend ? 26 : 6;
   const H = top + labels.length * rowH + 8;
   const max = Math.max(...c.rows.map((r) => Math.abs(r.value)), c.kind === "share" && c.rows.every((r) => r.value <= 100) ? 100 : 0) || 1;
   const x0 = LABEL_W + 8;
@@ -608,7 +610,7 @@ function Bars({ c }: { c: Chart }) {
   const X = (v: number) => x0 + (Math.abs(v) / max) * (x1 - x0);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={c.title}>
-      {multi && groups.map((g, i) => (
+      {legend && groups.map((g, i) => (
         <g key={g}>
           <rect x={x0 + i * 120} y={4} width={10} height={10} fill={COLORS[i % 4]} rx="2" />
           <text x={x0 + i * 120 + 14} y={13} fontSize="11.5" fill="#13261c">{clip(g, 16)}</text>

@@ -532,6 +532,7 @@ export const readers: Readers = {
 // ───────── putting it together ─────────
 
 const s = (v: unknown, n = 400) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+const reported = (v: string) => (v && !/^(not reported|n\/?a|none|unknown|not stated)\.?$/i.test(v) ? v : undefined);
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
@@ -594,7 +595,8 @@ export function assemble(pages: string[], given: { arg: RawArg; res: RawResults;
 
   const nums = paperNumbers(pages);
   const charts: Chart[] = asList(res.charts).slice(0, 4).flatMap((c) => {
-    const kind = oneOf(c.kind, ["estimate", "comparison", "share"] as const, "comparison");
+    const cx = c as Record<string, unknown>; // other names the AI sometimes uses for the same fields
+    const kind = oneOf(c.kind ?? cx.type, ["estimate", "comparison", "share"] as const, "comparison");
     const measure = s(c.measure, 60) || "Value";
     const rows: ChartRow[] = asList(c.rows).slice(0, 12).flatMap((r) => {
       const value = num(r.value);
@@ -618,8 +620,8 @@ export function assemble(pages: string[], given: { arg: RawArg; res: RawResults;
     const nullValue = kind === "estimate" ? (num(c.nullValue) ?? (ratio ? 1 : 0)) : null;
     return [
       {
-        title: s(c.title, 120) || "Results",
-        source: s(c.source, 60),
+        title: s(c.title ?? cx.name ?? cx.caption ?? cx.heading ?? cx.label, 120) || (s(c.source ?? cx.table, 60) ? `Results from ${s(c.source ?? cx.table, 60)}` : measure),
+        source: s(c.source ?? cx.table ?? cx.from, 60),
         page: num(c.page) ?? null,
         kind,
         measure,
@@ -649,8 +651,8 @@ export function assemble(pages: string[], given: { arg: RawArg; res: RawResults;
       title: s(arg.meta?.title, 300) || info.title,
       authors: s(arg.meta?.authors, 300) || info.authors || "",
       year: num(arg.meta?.year) ?? info.year ?? undefined,
-      journal: s(arg.meta?.journal, 200) || undefined,
-      doi: s(arg.meta?.doi, 120) || info.doi || undefined,
+      journal: reported(s(arg.meta?.journal, 200)),
+      doi: reported(s(arg.meta?.doi, 120)) || info.doi || undefined,
       field: s(arg.meta?.field, 60),
       design: s(arg.meta?.design, 100),
       designKind,
