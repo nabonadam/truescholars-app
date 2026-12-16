@@ -66,8 +66,8 @@ function card(x: Xray, download: string | null) {
   // sizes shrink with longer text, and each block has its own fixed space, so nothing runs into anything
   const title = clip(d.meta.title, 120);
   const tSize = title.length > 90 ? 34 : title.length > 60 ? 38 : 44;
-  const one = clip(d.meta.oneLine, title.length > 90 ? 120 : 150);
-  const quote = clip(finding, title.length > 60 ? 0 : 150);
+  const one = clip(d.meta.oneLine, 150);
+  const quote = clip(finding, title.length > 90 ? 110 : 150);
   const img = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fbf4e8", fontFamily: "sans-serif" }}>
