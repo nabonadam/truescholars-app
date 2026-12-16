@@ -6,6 +6,7 @@ import { continueAction, deleteSearchAction, findStatusAction, proposePlanAction
 import type { FindPlan, Paper, Project } from "@/server/find";
 import { Icon } from "../Icons";
 import { ListenButton } from "../listen/ListenButton";
+import { XrayButton } from "../xray/XrayButton";
 import { MapFromSearch } from "../map/NewMap";
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -306,6 +307,7 @@ function PaperCard({ x, p, onChange, canRequest }: { x: Paper; p: Project; onCha
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {x.pdfKey && <a href={`/api/find/${p.id}/download?what=pdf&paper=${x.id}`} target="_blank" rel="noreferrer" className="font-bold text-green">Open the PDF</a>}
         {x.pdfKey && <ListenButton source="find" projectId={p.id} paperId={x.id} />}
+        {x.pdfKey && <XrayButton source="find" paperId={x.id} parentId={p.id} />}
         {x.doi && <Link href={`https://doi.org/${x.doi}`} target="_blank" rel="noreferrer" className="text-ink-muted underline">doi.org/{x.doi}</Link>}
         {canRequest && !x.manual && (
           <button

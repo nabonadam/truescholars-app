@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { listenUpgradeAction } from "@/app/actions/listen";
 import { Icon } from "../Icons";
 
-export function Upload() {
+export function Upload({ endpoint = "/api/listen/upload", to = "/tools/listen", title = "Drop an article PDF here, or choose one" }: { endpoint?: string; to?: string; title?: string } = {}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -17,13 +17,13 @@ export function Upload() {
     if (f.size > 40 * 1024 * 1024) return setError("That PDF is larger than 40 MB.");
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/listen/upload", { method: "POST", body: f, headers: { "content-type": "application/pdf", "x-file-name": encodeURIComponent(f.name) } });
+    const res = await fetch(endpoint, { method: "POST", body: f, headers: { "content-type": "application/pdf", "x-file-name": encodeURIComponent(f.name) } });
     const j = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
     if (!res.ok || !j.id) {
       setBusy(false);
       return setError(j.error ?? "The upload failed. Please try again.");
     }
-    router.push(`/tools/listen/${j.id}`);
+    router.push(`${to}/${j.id}`);
   };
   return (
     <div>
@@ -44,7 +44,7 @@ export function Upload() {
         className={`flex w-full flex-col items-center gap-2 rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors ${over ? "border-green bg-green-tint" : "border-line bg-white hover:border-green"}`}
       >
         <span className="grid h-12 w-12 place-items-center rounded-full bg-green text-white">{busy ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="upload" size={22} />}</span>
-        <span className="text-lg font-bold">{busy ? "Uploading…" : "Drop an article PDF here, or choose one"}</span>
+        <span className="text-lg font-bold">{busy ? "Uploading…" : title}</span>
         <span className="text-sm text-ink-muted">Journal articles, theses, preprints, reports. Up to 40 MB, with selectable text.</span>
       </button>
       <input ref={input} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => void send(e.target.files?.[0])} />

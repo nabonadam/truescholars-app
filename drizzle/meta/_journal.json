@@ -253,6 +253,13 @@
       "when": 1797386687399,
       "tag": "0035_research_map",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797431272790,
+      "tag": "0036_paper_xray",
+      "breakpoints": true
     }
   ]
 }

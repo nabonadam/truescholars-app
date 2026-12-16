@@ -8,6 +8,7 @@ import { type PaperMeta, pno, shortAuthors } from "@/lib/cite";
 import type { Card, Point } from "@/server/litAnalysis";
 import { Icon } from "../Icons";
 import { ListenButton } from "../listen/ListenButton";
+import { XrayButton } from "../xray/XrayButton";
 
 export type ReadingPaper = { id: string; n: number; meta: PaperMeta; card: Card | null; cardStatus: string; cardError: string | null; hasFile: boolean };
 
@@ -165,6 +166,7 @@ function CardView({ p, onReread, busy, reviewId }: { p: ReadingPaper; onReread: 
             <div className="flex gap-4 text-[13px]">
               {p.hasFile && <a href={`/api/lit/paper/${p.id}`} target="_blank" rel="noreferrer" className="font-bold text-green">Open PDF ↗</a>}
               {p.hasFile && <ListenButton source="lit" projectId={reviewId} paperId={p.id} />}
+              {p.hasFile && <XrayButton source="lit" paperId={p.id} parentId={reviewId} />}
               <button type="button" disabled={busy} onClick={onReread} className="font-bold text-ink-muted hover:text-ink">Read again</button>
             </div>
           </div>

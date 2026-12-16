@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      // a Paper X-ray shows its own PDF beside the quotes: framed by our own pages only
+      { source: "/api/xray/:id", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // blog graphics, fetched by the WordPress admin to put them in its media library
       { source: "/blog-assets/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "https://thetruescholars.com" }, { key: "Cache-Control", value: "public, max-age=86400" }] },

@@ -43,6 +43,7 @@ const PATHS = {
   undo: "M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3",
   x: "M6 6l12 12M18 6L6 18",
   copy: "M8 8h12v12H8zM4 16V4h12",
+  xray: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16",
   wand: "M4 20L16 8M14 4v3M18 8h3M17.5 4.5l-1.5 1.5M19 11l-1-1",
 } as const;
 

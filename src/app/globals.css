@@ -182,3 +182,89 @@ body:has(.chat-shell) > .site-footer {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Paper X-ray argument map: the claim on top, a branch line down to each supporting point. On phones
+   the points stack under the claim on a single rail. */
+.xbranches {
+  display: flex;
+  position: relative;
+  padding-top: 20px;
+  list-style: none;
+  margin: 0;
+}
+.xbranches::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 20px;
+  border-left: 1.5px solid var(--color-green);
+}
+.xbranches > li {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  padding: 20px 6px 0;
+}
+.xbranches > li::before,
+.xbranches > li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 20px;
+  border-top: 1.5px solid var(--color-green);
+}
+.xbranches > li::after {
+  right: auto;
+  left: 50%;
+  border-left: 1.5px solid var(--color-green);
+}
+.xbranches > li:first-child::before,
+.xbranches > li:last-child::after {
+  border: 0 none;
+}
+.xbranches > li:last-child::before {
+  border-right: 1.5px solid var(--color-green);
+  border-radius: 0 6px 0 0;
+}
+.xbranches > li:first-child::after {
+  border-radius: 6px 0 0 0;
+}
+.xbranches > li:only-child::before {
+  border: 0 none;
+}
+.xbranches > li:only-child::after {
+  border-top: 0 none;
+  border-radius: 0;
+  width: 0;
+}
+@media (max-width: 767px) {
+  .xbranches {
+    flex-direction: column;
+    padding-top: 0;
+    margin-left: 14px;
+    border-left: 1.5px solid var(--color-green);
+  }
+  .xbranches::before,
+  .xbranches > li::after {
+    display: none;
+  }
+  .xbranches > li {
+    padding: 14px 0 0 18px;
+  }
+  .xbranches > li::before,
+  .xbranches > li:first-child::before,
+  .xbranches > li:last-child::before {
+    display: block;
+    top: 34px;
+    left: 0;
+    right: auto;
+    width: 16px;
+    height: 0;
+    border: 0 none;
+    border-top: 1.5px solid var(--color-green);
+    border-radius: 0;
+  }
+}

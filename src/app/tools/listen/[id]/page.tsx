@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Player } from "@/components/listen/Player";
 import { Icon } from "@/components/Icons";
+import { XrayButton } from "@/components/xray/XrayButton";
 import { getDb } from "@/db";
 import { requireUser } from "@/server/guards";
 import { getDoc, listChunks, listNotes, voices } from "@/server/listen";
@@ -21,7 +22,10 @@ export default async function ListenArticle({ params }: { params: Promise<{ id: 
     <div>
       <div className="bg-green-deep text-white">
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-5 sm:px-6">
-          <Link href="/tools/listen" className="text-sm font-bold text-on-green-muted no-underline hover:text-white">‹ Your library</Link>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Link href="/tools/listen" className="font-bold text-on-green-muted no-underline hover:text-white">‹ Your library</Link>
+            {doc.pdfKey && <XrayButton source="listen" paperId={doc.id} label="X-ray this paper" className="inline-flex items-center gap-1 font-bold text-amber" />}
+          </div>
           <h1 className="mt-2 text-[22px] leading-tight font-extrabold sm:text-[28px]">{doc.title}</h1>
           <p className="mt-1 text-sm text-on-green-muted">
             {[doc.authors, doc.year, doc.pages ? `${doc.pages} pages` : null].filter(Boolean).join(" · ")}

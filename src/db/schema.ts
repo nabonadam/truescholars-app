@@ -1273,3 +1273,30 @@ export const researchMaps = pgTable(
   },
   (t) => [index("research_maps_owner_idx").on(t.ownerId)],
 );
+
+/** Paper X-ray: one paper broken down into its argument, design, results, quality and vocabulary. */
+export const xrays = pgTable(
+  "xrays",
+  {
+    id: id(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    authors: text("authors"),
+    year: integer("year"),
+    doi: text("doi"),
+    source: text("source").notNull().default("upload"), // upload | find | lit | listen
+    sourceRef: text("source_ref"),
+    pdfKey: text("pdf_key"),
+    pages: integer("pages"),
+    status: text("status").notNull().default("reading"), // reading | ready | failed
+    stage: text("stage"),
+    error: text("error"),
+    data: jsonb("data"), // XrayData
+    runningAt: timestamp("running_at", { mode: "date" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("xrays_owner_idx").on(t.ownerId)],
+);
