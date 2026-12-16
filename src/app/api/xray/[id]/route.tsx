@@ -58,32 +58,37 @@ function card(x: Xray, download: string | null) {
   const share = d.appraisal.total ? d.appraisal.met / d.appraisal.total : 0;
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   const stats = [
-    { label: "Design", value: clip(d.meta.design || "—", 46) },
-    { label: "Data from", value: clip(d.design.places.slice(0, 2).join(", ") || "not reported", 46) },
+    { label: "Design", value: clip(d.meta.design || "—", 30) },
+    { label: "Data from", value: clip(d.design.places.slice(0, 1).join(", ") || "not reported", 30) },
     { label: "Quality check", value: `${fmt(d.appraisal.met)} of ${d.appraisal.total}` },
   ];
   const finding = d.results.findings[0]?.text ?? d.argument.claim.text;
+  // sizes shrink with longer text, and each block has its own fixed space, so nothing runs into anything
+  const title = clip(d.meta.title, 120);
+  const tSize = title.length > 90 ? 34 : title.length > 60 ? 38 : 44;
+  const one = clip(d.meta.oneLine, title.length > 90 ? 120 : 150);
+  const quote = clip(finding, title.length > 60 ? 0 : 150);
   const img = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fbf4e8", fontFamily: "sans-serif" }}>
-        <div style={{ display: "flex", flexDirection: "column", background: GREEN, color: "white", padding: "40px 56px 34px" }}>
-          <div style={{ display: "flex", fontSize: 22, color: AMBER, fontWeight: 700, letterSpacing: 2 }}>PAPER X-RAY</div>
-          <div style={{ display: "flex", fontSize: 44, fontWeight: 800, lineHeight: 1.12, marginTop: 12 }}>{clip(d.meta.title, 110)}</div>
-          <div style={{ display: "flex", fontSize: 22, marginTop: 12, color: "#cfe0d6" }}>{clip([d.meta.authors, d.meta.year].filter(Boolean).join(" · "), 90)}</div>
+        <div style={{ display: "flex", flexDirection: "column", background: GREEN, color: "white", padding: "34px 56px 28px", height: 250 }}>
+          <div style={{ display: "flex", fontSize: 20, color: AMBER, fontWeight: 700, letterSpacing: 2 }}>PAPER X-RAY</div>
+          <div style={{ display: "flex", fontSize: tSize, fontWeight: 800, lineHeight: 1.12, marginTop: 10, overflow: "hidden", maxHeight: tSize * 1.12 * 3 }}>{title}</div>
+          <div style={{ display: "flex", fontSize: 21, marginTop: "auto", color: "#cfe0d6" }}>{clip([d.meta.authors, d.meta.year].filter(Boolean).join(" · "), 90)}</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", padding: "30px 56px 0", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 29, color: "#13261c", lineHeight: 1.3, fontWeight: 700 }}>{clip(d.meta.oneLine, 170)}</div>
-          <div style={{ display: "flex", fontSize: 22, color: "#3d4f44", lineHeight: 1.35, marginTop: 14, borderLeft: `6px solid ${AMBER}`, paddingLeft: 16 }}>{clip(finding, 190)}</div>
-          <div style={{ display: "flex", marginTop: "auto", marginBottom: 26, gap: 16 }}>
-            {stats.map((st) => (
-              <div key={st.label} style={{ display: "flex", flexDirection: "column", background: "white", border: "2px solid #ece3d3", borderRadius: 14, padding: "12px 18px", flex: 1 }}>
-                <div style={{ display: "flex", fontSize: 16, color: "#6b7a70", fontWeight: 700 }}>{st.label.toUpperCase()}</div>
-                <div style={{ display: "flex", fontSize: 22, color: st.label === "Quality check" ? (share >= 0.7 ? GREEN : share >= 0.45 ? "#9a5b13" : "#b91c1c") : "#13261c", fontWeight: 700, marginTop: 4 }}>{st.value}</div>
-              </div>
-            ))}
-          </div>
+        <div style={{ display: "flex", flexDirection: "column", padding: "24px 56px 0", height: 228, overflow: "hidden" }}>
+          <div style={{ display: "flex", fontSize: 26, color: "#13261c", lineHeight: 1.3, fontWeight: 700 }}>{one}</div>
+          {quote && <div style={{ display: "flex", fontSize: 21, color: "#3d4f44", lineHeight: 1.35, marginTop: 12, borderLeft: `6px solid ${AMBER}`, paddingLeft: 16 }}>{quote}</div>}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f3e9d7", padding: "14px 56px", fontSize: 20, color: "#3d4f44" }}>
+        <div style={{ display: "flex", gap: 16, padding: "0 56px", height: 92 }}>
+          {stats.map((st) => (
+            <div key={st.label} style={{ display: "flex", flexDirection: "column", background: "white", border: "2px solid #ece3d3", borderRadius: 14, padding: "10px 18px", flex: 1, height: 80, overflow: "hidden" }}>
+              <div style={{ display: "flex", fontSize: 15, color: "#6b7a70", fontWeight: 700 }}>{st.label.toUpperCase()}</div>
+              <div style={{ display: "flex", fontSize: 21, color: st.label === "Quality check" ? (share >= 0.7 ? GREEN : share >= 0.45 ? "#9a5b13" : "#b91c1c") : "#13261c", fontWeight: 700, marginTop: 4 }}>{st.value}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f3e9d7", padding: "0 56px", height: 60, fontSize: 19, color: "#3d4f44" }}>
           <div style={{ display: "flex" }}>Argument · design · results · quality, checked against the paper</div>
           <div style={{ display: "flex", fontWeight: 800, color: GREEN }}>thetruescholars.com</div>
         </div>

@@ -146,7 +146,7 @@ const CITE_TOOL: ToolSpec = {
           properties: {
             kind: { type: "string", enum: ["finding", "claim", "method", "context", "limitation", "number"] },
             verb: { type: "string", description: "a fitting reporting verb: found, argued, reported, showed, noted, observed, concluded" },
-            text: { type: "string", description: "the paraphrase, starting in lower case, under 40 words, faithful to the paper" },
+            text: { type: "string", description: "the paraphrase as ONE sentence (no full stop inside it), starting in lower case, under 35 words, faithful to the paper" },
             ...QP,
           },
         },
@@ -654,6 +654,16 @@ export function marksOf(d: XrayData): Mark[] {
 
 type Item = { str: string; transform: number[]; width: number; height: number };
 
+/** Rough glyph widths (Helvetica-like, in thousandths of the font size). */
+function glyph(c: string) {
+  if (/[ijlI.,;:'!|]/.test(c)) return 240;
+  if (/[ftr()\[\]\- ]/.test(c)) return 320;
+  if (/[mwMW]/.test(c)) return 830;
+  if (/[A-Z]/.test(c)) return 680;
+  if (/[0-9]/.test(c)) return 556;
+  return 540;
+}
+
 /** Where a quote sits on a page: rectangles (x, y, w, h) in PDF units, one or more per line. */
 export function boxesFor(items: Item[], quote: string) {
   // the page's text, normalised like the quote, remembering which item each character came from
@@ -705,11 +715,15 @@ export function boxesFor(items: Item[], quote: string) {
   const boxes: { x: number; y: number; w: number; h: number }[] = [];
   for (const [i, r] of byItem) {
     const it = items[i];
-    const len = Math.max(1, it.str.length);
     const [a, b, , d, e, f] = it.transform;
     const size = Math.hypot(a, b) || Math.abs(d) || it.height || 10;
-    const x = e + (it.width * r.a) / len;
-    const w = (it.width * (r.b - r.a)) / len;
+    // share the piece's width out by typical glyph widths, so a highlight starts and ends on the right letters
+    const ws = [...it.str].map(glyph);
+    const total = ws.reduce((n, g) => n + g, 0) || 1;
+    const before = ws.slice(0, r.a).reduce((n, g) => n + g, 0);
+    const inside = ws.slice(r.a, r.b).reduce((n, g) => n + g, 0);
+    const x = e + (it.width * before) / total;
+    const w = (it.width * inside) / total;
     if (w <= 0) continue;
     const last = boxes[boxes.length - 1];
     // join pieces on the same line
