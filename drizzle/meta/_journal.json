@@ -260,6 +260,13 @@
       "when": 1797431272790,
       "tag": "0036_paper_xray",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797447559275,
+      "tag": "0037_xray_extras",
+      "breakpoints": true
     }
   ]
 }

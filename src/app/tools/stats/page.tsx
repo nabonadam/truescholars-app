@@ -11,6 +11,7 @@ import { Icon } from "@/components/Icons";
 import { SampleButton, UploadForm } from "@/components/stats/UploadForm";
 import { UsageMeter } from "@/components/UsageMeter";
 import { ANALYSTS } from "@/lib/statsAnalysts";
+import { getXray } from "@/server/xray";
 
 export const metadata = { title: "Statistics Assistant" };
 
@@ -32,12 +33,16 @@ const CAN_DO = [
 
 const NEXT = "/tools/stats";
 
-export default async function StatsHome() {
+export default async function StatsHome({ searchParams }: { searchParams: Promise<{ replicate?: string }> }) {
   const user = (await auth())?.user;
   if (user && !user.verified) redirect("/confirm-email");
   const db = getDb();
   const access = user ? await accessFor(db, user) : null; // first visit starts the free trial
   const sessions = user ? await listSessions(db, user.id) : [];
+  // arriving from Paper X-ray to rerun a paper's model on your own data
+  const { replicate } = await searchParams;
+  const rep = user && replicate ? await getXray(db, user.id, replicate) : null;
+  const model = rep?.extras.method?.model ?? null;
 
   return (
     <div>
@@ -91,7 +96,13 @@ export default async function StatsHome() {
             <div className="mt-1 mb-4 text-ink-muted">
               Your file stays private to you and is never changed. No data yet? <SampleButton />
             </div>
-            <UploadForm maxMb={maxDatasetMb()} />
+            {rep && model && (
+              <div className="mb-4 rounded-sm border-l-4 border-amber bg-amber-tint/50 px-4 py-3 text-[14.5px]">
+                <div className="font-bold">Rerun a paper&apos;s model on your data</div>
+                <p className="mt-0.5 text-ink-muted">{rep.title}: {model.method}. Upload your dataset and the setup starts filled in with their model; you match their variables to yours.</p>
+              </div>
+            )}
+            <UploadForm maxMb={maxDatasetMb()} replicate={rep && model ? rep.id : undefined} />
             <p className="mt-3 flex items-start gap-2 text-[13px] text-ink-muted">
               <Icon name="lock" size={15} className="mt-0.5 flex-none" /> The assistant reads variable names, labels and summary numbers to plan your analysis. Individual rows never leave our engine.
             </p>

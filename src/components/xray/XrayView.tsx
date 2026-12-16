@@ -5,25 +5,30 @@ import { useRouter } from "next/navigation";
 import type { Chart, Evidence, Point, Quote, Stage, Xray, XrayData } from "@/server/xray";
 import { deleteXrayAction, retryXrayAction, xrayListenAction, xrayMapAction, xrayStatusAction } from "@/app/actions/xray";
 import { Icon, type IconName } from "../Icons";
+import type { Level, LevelText } from "@/server/xrayExtras";
+import { BriefingBar, CiteSection, LevelSlider, MethodSection, ShareCard, VivaSection } from "./XrayExtras";
 
 type Src = { label: string; quote: Quote };
 type Open = (s: Src) => void;
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
+  { id: "cite", label: "Cite it" },
   { id: "argument", label: "Argument" },
   { id: "design", label: "Design" },
+  { id: "method", label: "Method" },
   { id: "results", label: "Results" },
   { id: "quality", label: "Quality" },
   { id: "words", label: "Words" },
   { id: "quiz", label: "Quiz" },
+  { id: "viva", label: "Viva" },
 ] as const;
 
-export function XrayView({ initial, canListen, canMap, admin }: { initial: Xray; canListen: boolean; canMap: boolean; admin?: boolean }) {
+export function XrayView({ initial, canListen, canMap, canRerun, audioOn, admin }: { initial: Xray; canListen: boolean; canMap: boolean; canRerun: boolean; audioOn: boolean; admin?: boolean }) {
   const x = initial;
   if (x.status === "reading") return <Reading id={x.id} stage={x.stage} />;
   if (x.status === "failed" || !x.data) return <Failed id={x.id} error={x.error} detail={admin ? x.stage : null} />;
-  return <Ready x={x} data={x.data} canListen={canListen} canMap={canMap} />;
+  return <Ready x={x} data={x.data} canListen={canListen} canMap={canMap} canRerun={canRerun} audioOn={audioOn} />;
 }
 
 // ───────── while reading ─────────
@@ -110,8 +115,20 @@ function Failed({ id, error, detail }: { id: string; error: string | null; detai
 
 // ───────── the X-ray ─────────
 
-function Ready({ x, data, canListen, canMap }: { x: Xray; data: XrayData; canListen: boolean; canMap: boolean }) {
+function Ready({ x, data: base, canListen, canMap, canRerun, audioOn }: { x: Xray; data: XrayData; canListen: boolean; canMap: boolean; canRerun: boolean; audioOn: boolean }) {
   const [src, setSrc] = useState<Src | null>(null);
+  // the reading level rewrites the overview and the argument's wording; quotes, numbers and pages stay
+  const [level, setLevel] = useState<Level>("masters");
+  const [lt, setLt] = useState<LevelText | null>(null);
+  const data = useMemo<XrayData>(() => {
+    if (!lt) return base;
+    return {
+      ...base,
+      meta: { ...base.meta, oneLine: lt.oneLine },
+      summary: base.summary.map((t, i) => ({ ...t, text: lt.summary[i] ?? t.text })),
+      argument: { ...base.argument, claim: { ...base.argument.claim, text: lt.claim }, points: base.argument.points.map((p, i) => ({ ...p, text: lt.points[i] ?? p.text })) },
+    };
+  }, [base, lt]);
   const open: Open = (s) => setSrc(s);
   const [active, setActive] = useState<string>("overview");
   useEffect(() => {
@@ -150,9 +167,13 @@ function Ready({ x, data, canListen, canMap }: { x: Xray; data: XrayData; canLis
           <a href={`/api/xray/${x.id}?what=md`} className="inline-flex items-center gap-1 font-bold text-green"><Icon name="download" size={15} /> Download the X-ray</a>
           {canListen && <ActionLink icon="headphones" label="Listen to it" run={() => xrayListenAction(x.id)} />}
           {canMap && <ActionLink icon="map" label="See it on a Research Map" run={() => xrayMapAction(x.id)} />}
+          <a href={`/api/xray/${x.id}?what=highlighted`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-green"><Icon name="pen" size={15} /> Highlighted PDF</a>
+          <ShareCard id={x.id} title={base.meta.title} oneLine={base.meta.oneLine} />
           <DeleteLink id={x.id} />
         </div>
       </div>
+
+      <BriefingBar id={x.id} initial={x.extras.briefing} enabled={audioOn} />
 
       {/* section nav */}
       <nav className="no-scrollbar sticky top-0 z-20 -mx-4 mt-4 flex gap-1.5 overflow-x-auto bg-parchment/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-sm sm:px-2">
@@ -164,13 +185,19 @@ function Ready({ x, data, canListen, canMap }: { x: Xray; data: XrayData; canLis
       </nav>
 
       <div className="mt-4 flex flex-col gap-6">
-        <Overview data={data} open={open} />
+        <div className="flex flex-col gap-3">
+          <LevelSlider id={x.id} level={level} onChange={(l, t) => { setLevel(l); setLt(t); }} />
+          <Overview data={data} open={open} />
+        </div>
+        <CiteSection id={x.id} initial={x.extras.cite} open={open} />
         <ArgumentMap data={data} open={open} />
         <Design data={data} open={open} />
+        <MethodSection id={x.id} initial={x.extras.method} initialPlan={x.extras.replicate} canRerun={canRerun} open={open} />
         <Results data={data} id={x.id} />
         <Quality data={data} open={open} />
         <Words data={data} id={x.id} />
         <Quiz data={data} />
+        <VivaSection id={x.id} initial={x.extras.viva} />
         <p className="text-center text-[13px] text-ink-muted">
           Drawn from the paper by AI and checked against its text. Click anything with a <Icon name="quote" size={12} className="inline" /> to see the paper&apos;s own words. Always read the paper before citing it.
         </p>

@@ -21,6 +21,7 @@ import { precleanPages } from "./listen";
 import { getAudio, deleteAudioPrefix, putAudio } from "./qualStorage";
 import { canUse, peekToolAccess, toolAccessFor, type Tool } from "./toolAccess";
 import { QuotaError, guardAi, metered, recordTokens, type UsageTool } from "./usage";
+import type { XrayExtras } from "./xrayExtras";
 
 export class XrayError extends Error {}
 
@@ -70,8 +71,8 @@ export type XrayData = {
 };
 
 export type DesignKind = "qualitative" | "quantitative" | "mixed" | "experiment" | "review" | "theory";
-export type Xray = typeof xrays.$inferSelect & { data: XrayData | null };
-const asX = (x: typeof xrays.$inferSelect) => x as Xray;
+export type Xray = Omit<typeof xrays.$inferSelect, "data" | "extras"> & { data: XrayData | null; extras: XrayExtras };
+const asX = (x: typeof xrays.$inferSelect) => x as unknown as Xray;
 
 // ───────── appraisal checklists (short forms of the standard tools) ─────────
 
@@ -271,9 +272,9 @@ export const paperNumbers = (pages: string[]) => {
 
 // ───────── the readings (Claude, with forced structured output) ─────────
 
-type ToolSpec = { name: string; description: string; input_schema: Record<string, unknown> };
+export type ToolSpec = { name: string; description: string; input_schema: Record<string, unknown> };
 
-async function ask<T>(system: string, content: unknown[], tool: ToolSpec, maxTokens: number): Promise<T> {
+export async function ask<T>(system: string, content: unknown[], tool: ToolSpec, maxTokens: number): Promise<T> {
   guardAi();
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new XrayError("The AI isn't switched on yet.");
@@ -323,7 +324,7 @@ async function ask<T>(system: string, content: unknown[], tool: ToolSpec, maxTok
   throw new XrayError("The AI returned something unreadable. Try again.");
 }
 
-const RULES = `You are a senior academic who takes research papers apart for graduate students, so they can see how a paper works.
+export const RULES = `You are a senior academic who takes research papers apart for graduate students, so they can see how a paper works.
 Hard rules:
 - Use only what the paper says. Never add facts, numbers, places or findings that are not in it. If something isn't reported, say "not reported".
 - Every "quote" must be copied word for word from the paper's text (a short span, 8 to 40 words), never paraphrased, and "page" is the page marker it sits under.
@@ -497,7 +498,7 @@ export type Readers = {
   appraisal: (text: string, kind: string) => Promise<RawAppraisal>;
 };
 
-const paperBlock = (text: string) => ({ type: "text", text: `The paper's text, with page markers:\n<paper>\n${text}\n</paper>` });
+export const paperBlock = (text: string) => ({ type: "text", text: `The paper's text, with page markers:\n<paper>\n${text}\n</paper>` });
 
 export const readers: Readers = {
   argument: (text) => ask<RawArg>(RULES, [paperBlock(text), { type: "text", text: "Take this paper apart: its details, summary, question, main claim, the supporting points with the evidence under each, the push-back it raises, its assumptions, the study design step by step, and the limitations the authors state." }], ARGUMENT_TOOL, 9000),

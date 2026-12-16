@@ -7,6 +7,8 @@ import { accessFor, canRun } from "@/server/statsAccess";
 import { StatsError, checkUpload, createSession, maxDatasetMb } from "@/server/stats";
 import { hit } from "@/server/rateLimit";
 import { analyst } from "@/lib/statsAnalysts";
+import { getXray } from "@/server/xray";
+import { rerunIntake } from "@/server/xrayExtras";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -43,7 +45,11 @@ export async function POST(req: Request) {
     await done;
     // a custom analyst asks its own questions, so the general intake is skipped
     const toAnalyst = !!analyst(req.headers.get("x-analyst") ?? "");
-    const id = await createSession(getDb(), session.user.id, { name, size, gz: Buffer.concat(chunks) }, { analyst: toAnalyst });
+    // rerunning a paper's model (from Paper X-ray): the intake starts filled in with that model
+    const rep = req.headers.get("x-replicate");
+    const x = rep ? await getXray(getDb(), session.user.id, rep) : null;
+    const prefill = x?.data && x.extras.method?.model ? rerunIntake(x as typeof x & { data: NonNullable<typeof x.data> }, x.extras.method.model) : undefined;
+    const id = await createSession(getDb(), session.user.id, { name, size, gz: Buffer.concat(chunks) }, { analyst: toAnalyst, prefill });
     return Response.json({ id });
   } catch (err) {
     if (err instanceof StatsError) return Response.json({ error: err.message }, { status: 400 });

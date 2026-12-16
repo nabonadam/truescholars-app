@@ -5,6 +5,8 @@ import { Icon } from "@/components/Icons";
 import { Upload } from "@/components/listen/Upload";
 import { getDb } from "@/db";
 import { listXrays, xrayAccess } from "@/server/xray";
+import { listCompares } from "@/server/xrayExtras";
+import { XrayList } from "@/components/xray/XrayList";
 
 export const metadata: Metadata = { title: "Paper X-ray", description: "See how a paper works: its argument, design, results and quality, drawn out and tied to the page." };
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ const FEATURES = [
 export default async function XrayHome() {
   const user = (await auth())?.user;
   const db = getDb();
-  const [list, access] = user ? await Promise.all([listXrays(db, user.id), xrayAccess(db, user)]) : [[], null];
+  const [list, access, compares] = user ? await Promise.all([listXrays(db, user.id), xrayAccess(db, user), listCompares(db, user.id)]) : [[], null, []];
   return (
     <div>
       <div className="bg-green-deep text-white">
@@ -67,28 +69,10 @@ export default async function XrayHome() {
             </>
           )}
         </div>
-        <div>
-          <h2 className="text-2xl font-extrabold">Your X-rays</h2>
-          {list.length ? (
-            <ul className="mt-3 flex flex-col gap-2">
-              {list.map((x) => (
-                <li key={x.id}>
-                  <Link href={`/tools/xray/${x.id}`} className="card flex items-center gap-3 p-3 no-underline hover:border-green">
-                    <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-green-tint text-green"><Icon name="xray" size={18} /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-ink">{x.title}</span>
-                      <span className="text-[13px] text-ink-muted">
-                        {x.status === "reading" ? "Reading…" : x.status === "failed" ? "Needs attention" : [x.authors, x.year, x.data?.meta.design].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-ink-muted">Your X-rays will appear here.</p>
-          )}
-        </div>
+        <XrayList
+          items={list.map((x) => ({ id: x.id, title: x.title, status: x.status, sub: x.status === "reading" ? "Reading…" : x.status === "failed" ? "Needs attention" : [x.authors, x.year, x.data?.meta.design].filter(Boolean).join(" · ") }))}
+          compares={compares.map((c) => ({ id: c.id, title: c.title, status: c.status, when: c.createdAt.toISOString().slice(0, 10) }))}
+        />
       </section>
     </div>
   );

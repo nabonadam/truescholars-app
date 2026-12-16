@@ -9,7 +9,7 @@ const mb = (n: number) => (n / 1024 / 1024 < 10 ? (n / 1024 / 1024).toFixed(1) :
 
 type Stage = { kind: "idle" } | { kind: "upload"; name: string; sent: number; total: number } | { kind: "read"; name: string } | { kind: "error"; message: string };
 
-export function UploadForm({ maxMb, analyst }: { maxMb: number; analyst?: string }) {
+export function UploadForm({ maxMb, analyst, replicate }: { maxMb: number; analyst?: string; replicate?: string }) {
   const [stage, setStage] = useState<Stage>({ kind: "idle" });
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -42,6 +42,7 @@ export function UploadForm({ maxMb, analyst }: { maxMb: number; analyst?: string
     xhr.open("POST", "/api/stats/upload");
     xhr.setRequestHeader("x-file-name", encodeURIComponent(f.name));
     if (analyst) xhr.setRequestHeader("x-analyst", analyst);
+    if (replicate) xhr.setRequestHeader("x-replicate", replicate);
     xhr.upload.onprogress = (e) => setStage({ kind: "upload", name: f.name, sent: e.loaded, total: e.total || f.size });
     xhr.upload.onload = () => setStage({ kind: "read", name: f.name });
     xhr.onload = () => {

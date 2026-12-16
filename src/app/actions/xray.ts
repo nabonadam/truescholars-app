@@ -10,6 +10,7 @@ import { ENDED, XrayError, createXray, deleteXray, getXray, needsRun, retryXray,
 import { ListenError, createDoc, runDoc } from "@/server/listen";
 import { MapError, buildMap, createMap } from "@/server/researchMap";
 import { canUse, toolAccessFor } from "@/server/toolAccess";
+import { compareNeedsRun, createCompare, deleteCompare, getCompare, makeBriefing, makeCite, makeLevel, makeMethod, makeReplicate, makeViva, markViva, retryCompare, runCompare, startBriefing, type Level } from "@/server/xrayExtras";
 import { QuotaError } from "@/server/usage";
 
 export type XrayState = { error?: string } | undefined;
@@ -106,4 +107,93 @@ export async function xrayMapAction(id: string): Promise<XrayState> {
     return known(err);
   }
   redirect(`/tools/map/${mapId}`);
+}
+
+// ───────── extras ─────────
+
+
+const extra = async <T,>(fn: (user: { id: string; roles: string[] }) => Promise<T>): Promise<{ ok: T } | { error: string }> => {
+  try {
+    const user = await requireUser();
+    return { ok: await fn(user) };
+  } catch (err) {
+    return known(err);
+  }
+};
+
+export async function xrayCiteAction(id: string) {
+  return extra((u) => makeCite(getDb(), u, id));
+}
+export async function xrayMethodAction(id: string) {
+  return extra((u) => makeMethod(getDb(), u, id));
+}
+export async function xrayReplicateAction(id: string, setting: string) {
+  return extra((u) => makeReplicate(getDb(), u, id, setting));
+}
+export async function xrayLevelAction(id: string, level: Level) {
+  return extra((u) => makeLevel(getDb(), u, id, level));
+}
+export async function xrayVivaAction(id: string) {
+  return extra((u) => makeViva(getDb(), u, id));
+}
+export async function xrayMarkAction(id: string, n: number, answer: string) {
+  return extra((u) => markViva(getDb(), u, id, n, answer));
+}
+export async function xrayBriefingAction(id: string) {
+  return extra(async (u) => {
+    if (await startBriefing(getDb(), u, id)) after(() => makeBriefing(getDb(), u.id, id));
+    return true;
+  });
+}
+export async function xrayBriefingStatusAction(id: string) {
+  const user = await requireUser();
+  const x = await getXray(getDb(), user.id, id);
+  return x?.extras.briefing ?? null;
+}
+
+/** Sends the paper's model to the Statistics Assistant: the next dataset uploaded there is set up to rerun it. */
+export async function xrayRerunAction(id: string): Promise<XrayState> {
+  try {
+    const user = await requireUser();
+    const db = getDb();
+    const method = await makeMethod(db, user, id);
+    if (!method.model) throw new XrayError("This paper has no statistical model to rerun.");
+  } catch (err) {
+    return known(err);
+  }
+  redirect(`/tools/stats?replicate=${id}`);
+}
+
+export async function compareAction(ids: string[]): Promise<XrayState> {
+  let cid: string;
+  try {
+    const user = await worker();
+    cid = await createCompare(getDb(), user.id, ids);
+    after(() => runCompare(getDb(), cid));
+  } catch (err) {
+    return known(err);
+  }
+  redirect(`/tools/xray/compare/${cid}`);
+}
+export async function compareStatusAction(id: string) {
+  const user = await requireUser();
+  const c = await getCompare(getDb(), user.id, id);
+  if (!c) return null;
+  if (compareNeedsRun(c)) after(() => runCompare(getDb(), id));
+  return { status: c.status, error: c.error };
+}
+export async function retryCompareAction(id: string): Promise<XrayState> {
+  try {
+    const user = await worker();
+    await retryCompare(getDb(), user.id, id);
+    after(() => runCompare(getDb(), id));
+  } catch (err) {
+    return known(err);
+  }
+  revalidatePath(`/tools/xray/compare/${id}`);
+}
+export async function deleteCompareAction(id: string) {
+  const user = await requireUser();
+  await deleteCompare(getDb(), user.id, id);
+  redirect("/tools/xray");
 }

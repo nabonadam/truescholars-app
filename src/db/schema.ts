@@ -1294,9 +1294,29 @@ export const xrays = pgTable(
     stage: text("stage"),
     error: text("error"),
     data: jsonb("data"), // XrayData
+    extras: jsonb("extras").notNull().default({}), // XrayExtras: what's made on demand (citations, method kit, viva, briefing…)
     runningAt: timestamp("running_at", { mode: "date" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [index("xrays_owner_idx").on(t.ownerId)],
+);
+
+/** Several X-rayed papers side by side: where they agree, disagree and leave gaps. */
+export const xrayCompares = pgTable(
+  "xray_compares",
+  {
+    id: id(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    xrayIds: jsonb("xray_ids").$type<string[]>().notNull(),
+    status: text("status").notNull().default("reading"), // reading | ready | failed
+    error: text("error"),
+    result: jsonb("result"),
+    runningAt: timestamp("running_at", { mode: "date" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("xray_compares_owner_idx").on(t.ownerId)],
 );
