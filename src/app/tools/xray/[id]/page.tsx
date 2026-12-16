@@ -27,7 +27,7 @@ export default async function XrayPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
       <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
-        <XrayView initial={x} canListen={ok(listen)} canMap={ok(find)} />
+        <XrayView initial={x} canListen={ok(listen)} canMap={ok(find)} admin={user.roles.includes("ADMIN")} />
       </section>
     </div>
   );

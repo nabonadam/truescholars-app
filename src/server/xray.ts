@@ -302,7 +302,7 @@ async function ask<T>(system: string, content: unknown[], tool: ToolSpec, maxTok
         await new Promise((r) => setTimeout(r, 4000));
         continue;
       }
-      throw new XrayError("The AI is busy right now. Try again in a moment.");
+      throw new XrayError("The AI is busy right now. Try again in a moment.", { cause: `${res.status} ${err.slice(0, 400)}` });
     }
     const data = (await res.json()) as { content: { type: string; input?: unknown }[]; model?: string; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } };
     recordTokens(data.model ?? process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5", data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0);
@@ -864,7 +864,9 @@ export async function runXray(db: DB, id: string, deps: Partial<Readers> = {}) {
   } catch (err) {
     const known = err instanceof XrayError || err instanceof QuotaError;
     if (!known) console.error("xray", id, err);
-    await db.update(xrays).set({ status: "failed", error: known ? (err as Error).message : "Reading the paper stopped unexpectedly. Try again.", runningAt: null }).where(eq(xrays.id, id));
+    // what actually went wrong, for admins (the person sees the plain message)
+    const detail = String((err as Error)?.cause ?? (known ? "" : (err as Error)?.message ?? err)).slice(0, 500) || null;
+    await db.update(xrays).set({ status: "failed", error: known ? (err as Error).message : "Reading the paper stopped unexpectedly. Try again.", stage: detail, runningAt: null }).where(eq(xrays.id, id));
   } finally {
     RUNNING.delete(id);
   }

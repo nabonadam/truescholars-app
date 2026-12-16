@@ -19,10 +19,10 @@ const SECTIONS = [
   { id: "quiz", label: "Quiz" },
 ] as const;
 
-export function XrayView({ initial, canListen, canMap }: { initial: Xray; canListen: boolean; canMap: boolean }) {
+export function XrayView({ initial, canListen, canMap, admin }: { initial: Xray; canListen: boolean; canMap: boolean; admin?: boolean }) {
   const x = initial;
   if (x.status === "reading") return <Reading id={x.id} stage={x.stage} />;
-  if (x.status === "failed" || !x.data) return <Failed id={x.id} error={x.error} />;
+  if (x.status === "failed" || !x.data) return <Failed id={x.id} error={x.error} detail={admin ? x.stage : null} />;
   return <Ready x={x} data={x.data} canListen={canListen} canMap={canMap} />;
 }
 
@@ -78,7 +78,7 @@ function Reading({ id, stage: first }: { id: string; stage: string | null }) {
   );
 }
 
-function Failed({ id, error }: { id: string; error: string | null }) {
+function Failed({ id, error, detail }: { id: string; error: string | null; detail?: string | null }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
@@ -86,6 +86,7 @@ function Failed({ id, error }: { id: string; error: string | null }) {
     <div className="card mx-auto max-w-xl p-6">
       <h2 className="text-xl font-extrabold">This X-ray didn&apos;t finish</h2>
       <p className="mt-1 text-ink-muted">{error ?? "Something went wrong."}</p>
+      {detail && <p className="mt-2 rounded-sm bg-parchment p-2 font-mono text-[12px] break-all text-ink-muted">Admin detail: {detail}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           className="btn-primary"
