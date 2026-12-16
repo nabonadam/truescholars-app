@@ -30,8 +30,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
-      // a Paper X-ray shows its own PDF beside the quotes: framed by our own pages only
-      { source: "/api/xray/:id", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+      // Papers' PDFs. Chrome's PDF viewer counts as a plugin, so "object-src 'none'" made it download
+      // them instead of opening them. These open in the browser's viewer, and only our own pages may
+      // frame them (a Paper X-ray shows the page a quote comes from beside it).
+      ...["/api/xray/:id", "/api/lit/paper/:paperId", "/api/find/:id/download", "/api/listen/:id/download", "/api/admin/find/:paperId"].map((source) => ({
+        source,
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      })),
       { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // blog graphics, fetched by the WordPress admin to put them in its media library
       { source: "/blog-assets/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "https://thetruescholars.com" }, { key: "Cache-Control", value: "public, max-age=86400" }] },
