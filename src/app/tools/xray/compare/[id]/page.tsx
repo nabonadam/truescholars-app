@@ -4,10 +4,24 @@ import { CompareView, type ComparePaper } from "@/components/xray/CompareView";
 import { getDb } from "@/db";
 import { requireUser } from "@/server/guards";
 import { surnamesOf } from "@/server/xrayExtras";
-import { getCompare, papersOf } from "@/server/xrayExtras";
+import { getCompare, papersOf, type CompareResult } from "@/server/xrayExtras";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Compare papers · Paper X-ray" };
+
+/** The AI refers to the papers as P1, P2…: show their names instead. */
+function named(r: CompareResult | null, papers: ComparePaper[]): CompareResult | null {
+  if (!r) return r;
+  const fix = (t: string) => t.replace(/\bP(\d{1,2})\b/g, (m, n) => papers[Number(n) - 1]?.short ?? m);
+  return {
+    ...r,
+    synthesis: fix(r.synthesis),
+    methods: fix(r.methods),
+    gaps: r.gaps.map(fix),
+    relations: r.relations.map((x) => ({ ...x, about: fix(x.about), why: fix(x.why) })),
+    themes: r.themes.map((t) => ({ ...t, theme: fix(t.theme), stances: t.stances.map((st) => ({ ...st, note: fix(st.note) })) })),
+  };
+}
 
 export default async function ComparePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -44,7 +58,7 @@ export default async function ComparePage({ params }: { params: Promise<{ id: st
         </div>
       </div>
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <CompareView id={c.id} status={c.status} error={c.error} papers={papers} result={c.result} />
+        <CompareView id={c.id} status={c.status} error={c.error} papers={papers} result={named(c.result, papers)} />
       </section>
     </div>
   );

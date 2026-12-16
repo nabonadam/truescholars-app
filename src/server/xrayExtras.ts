@@ -871,7 +871,7 @@ const COMPARE_TOOL: ToolSpec = {
     type: "object",
     required: ["synthesis", "relations", "themes"],
     properties: {
-      synthesis: { type: "string", description: "one paragraph (90 to 150 words) a literature review could build on: where the papers converge, where they split, and why" },
+      synthesis: { type: "string", description: "one paragraph (90 to 150 words) a literature review could build on: where the papers converge, where they split, and why. Refer to each paper by its id (P1, P2…); the ids are replaced with the authors' names for the reader." },
       relations: {
         type: "array",
         description: "the important pairwise links, using the papers' ids. agree = same finding; disagree = conflicting findings; extends = one builds on or refines the other; context = similar finding in a different context or population",
