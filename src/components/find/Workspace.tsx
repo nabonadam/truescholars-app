@@ -6,10 +6,11 @@ import { continueAction, deleteSearchAction, findStatusAction, proposePlanAction
 import type { FindPlan, Paper, Project } from "@/server/find";
 import { Icon } from "../Icons";
 import { ListenButton } from "../listen/ListenButton";
+import { MapFromSearch } from "../map/NewMap";
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
-export function Workspace({ initial, papers: initialPapers }: { initial: Project; papers: Paper[] }) {
+export function Workspace({ initial, papers: initialPapers, mapId }: { initial: Project; papers: Paper[]; mapId?: string }) {
   const [p, setP] = useState(initial);
   const [papers, setPapers] = useState(initialPapers);
   const running = p.planApproved && !["done", "failed"].includes(p.stage) && !p.error;
@@ -42,7 +43,7 @@ export function Workspace({ initial, papers: initialPapers }: { initial: Project
         <p className="mt-1 text-sm text-ink-muted">Papers wanted: {p.target}</p>
       </div>
       {!p.planApproved ? <PlanEditor p={p} onDone={refresh} /> : <Progress p={p} onDone={refresh} />}
-      {p.planApproved && papers.some((x) => x.verdict || x.file === "closed") && <Results p={p} papers={papers} onChange={refresh} />}
+      {p.planApproved && papers.some((x) => x.verdict || x.file === "closed") && <Results p={p} papers={papers} onChange={refresh} mapId={mapId} />}
       <form action={() => deleteSearchAction(p.id)} onSubmit={(e) => { if (!confirm("Delete this search and its downloaded papers?")) e.preventDefault(); }}>
         <button className="text-sm font-bold text-red-700 hover:underline">Delete this search</button>
       </form>
@@ -213,7 +214,7 @@ function Progress({ p, onDone }: { p: Project; onDone: () => Promise<void> }) {
   );
 }
 
-function Results({ p, papers, onChange }: { p: Project; papers: Paper[]; onChange: () => Promise<void> }) {
+function Results({ p, papers, onChange, mapId }: { p: Project; papers: Paper[]; onChange: () => Promise<void>; mapId?: string }) {
   const inc = papers.filter((x) => x.verdict === "include");
   const maybe = papers.filter((x) => x.verdict === "maybe");
   const manual = papers.filter((x) => !x.pdfKey && x.manual);
@@ -230,6 +231,12 @@ function Results({ p, papers, onChange }: { p: Project; papers: Paper[]; onChang
         <a href={`${base}?what=zip`} className="btn-amber"><Icon name="download" size={16} /> Download the folder</a>
         <a href={`${base}?what=csv`} className="btn-outline min-h-10 px-4 text-sm">Spreadsheet</a>
         <a href={`${base}?what=ris`} className="btn-outline min-h-10 px-4 text-sm">References (.ris)</a>
+      </div>
+      <div className="card flex flex-wrap items-center gap-3 border-green/40 bg-green-tint p-4">
+        <div className="min-w-0 flex-1 text-sm">
+          <b>See your papers on a Research Map.</b> Themes, the classics they all cite, the newest work building on them, and what your search is missing.
+        </div>
+        <MapFromSearch projectId={p.id} has={mapId} />
       </div>
       <Group title="Included" note="Read in full: these meet your criteria." list={inc} p={p} onChange={onChange} />
       <Group title="Possibly relevant" note="Partly meet your criteria, or couldn't be read as text. Worth a look." list={maybe} p={p} onChange={onChange} />

@@ -1246,3 +1246,30 @@ export const pushDevices = pgTable(
   },
   (t) => [index("push_devices_user_idx").on(t.userId)],
 );
+
+// ───────── Research Map ─────────
+
+/** A map of the literature around some papers: nodes, similarity links, themes and insights. */
+export const researchMaps = pgTable(
+  "research_maps",
+  {
+    id: id(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    query: text("query"), // what the person typed: DOIs or titles, one per line
+    seeds: jsonb("seeds").notNull().default(sql`'[]'::jsonb`), // OpenAlex ids, once found
+    projectId: text("project_id").references(() => findProjects.id, { onDelete: "set null" }), // made from a Literature Retrieval search
+    size: integer("size").notNull().default(50), // papers on the map
+    status: text("status").notNull().default("building"), // building | ready | failed
+    stage: text("stage"), // what it is doing, for the progress line
+    error: text("error"),
+    graph: jsonb("graph"), // MapGraph
+    insights: jsonb("insights"), // MapInsights
+    runningAt: timestamp("running_at", { mode: "date" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("research_maps_owner_idx").on(t.ownerId)],
+);

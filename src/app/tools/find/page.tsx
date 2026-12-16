@@ -108,6 +108,10 @@ export default async function FindHome() {
             <Icon name="shield" size={17} className="mt-0.5 flex-none" />
             <p>No invented references. Every paper comes from a scholarly database, every quote in a breakdown is checked against the PDF, and only legal open-access copies are downloaded.</p>
           </div>
+          <div className="flex items-start gap-2.5 rounded-sm bg-parchment p-4 text-[14px] text-ink sm:col-span-2">
+            <Icon name="spark" size={17} className="mt-0.5 flex-none" />
+            <p><b>New: Research Map.</b> See any search, or any paper, as a map of themes, classics, the newest work and the gaps. <Link href="/tools/map" className="font-bold text-green">Open Research Map</Link></p>
+          </div>
           <div className="flex items-start gap-2.5 rounded-sm bg-parchment p-4 text-[14px] text-ink">
             <Icon name="book" size={17} className="mt-0.5 flex-none" />
             <p><b>Writing the review too?</b> Take your folder into the <Link href="/tools/lit" className="font-bold text-green">Literature Review</Link> tool to synthesise and write it, with every citation traced to its paper.</p>

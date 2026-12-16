@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icons";
 import { getDb } from "@/db";
 import { requireUser } from "@/server/guards";
 import { getProject, listPapers } from "@/server/find";
+import { mapsForProjects } from "@/server/researchMap";
 import { timeLeft, toolAccessFor } from "@/server/toolAccess";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function FindSearch({ params }: { params: Promise<{ id: str
   const db = getDb();
   const p = await getProject(db, user.id, id);
   if (!p) notFound();
-  const [papers, access] = await Promise.all([listPapers(db, id), toolAccessFor(db, "find", user)]);
+  const [papers, access, maps] = await Promise.all([listPapers(db, id), toolAccessFor(db, "find", user), mapsForProjects(db, user.id, [id])]);
   return (
     <div>
       <div className="bg-green-deep text-white">
@@ -35,7 +36,7 @@ export default async function FindSearch({ params }: { params: Promise<{ id: str
         </div>
       )}
       <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <Workspace initial={p} papers={papers} />
+        <Workspace initial={p} papers={papers} mapId={maps[0]?.id} />
       </section>
     </div>
   );

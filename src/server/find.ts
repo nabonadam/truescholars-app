@@ -865,3 +865,30 @@ export async function adminPaperPdf(db: DB, paperId: string) {
   if (!x?.pdfKey) return null;
   return getAudio(db, x.pdfKey);
 }
+
+/**
+ * One paper added by hand (from the Research Map): download it if a free copy exists and read it,
+ * else ask the team to retrieve it.
+ */
+export async function fetchOne(db: DB, ownerId: string, projectId: string, paperId: string, deps: Deps = {}) {
+  const p = await mustOwn(db, ownerId, projectId);
+  const [row] = await db.select().from(findPapers).where(and(eq(findPapers.id, paperId), eq(findPapers.projectId, projectId)));
+  if (!row) throw new FindError("Paper not found.");
+  if (row.pdfKey) return "have";
+  const [owner] = await db.select({ id: users.id, roles: users.roles, name: users.name, email: users.email }).from(users).where(eq(users.id, ownerId));
+  const fetcher = deps.fetcher ?? fetch;
+  const x = asPaper(row);
+  const bytes = await downloadPdf(await copiesOf(x, fetcher), fetcher);
+  if (!bytes) {
+    await db.update(findPapers).set({ file: "closed", manual: "requested", requestedAt: new Date() }).where(eq(findPapers.id, paperId));
+    await notifyAdmins(db, p, owner, 1);
+    await db.update(findProjects).set({ progress: await counts(db, projectId) }).where(eq(findProjects.id, projectId));
+    return "requested";
+  }
+  const key = `find/${projectId}/${paperId}.pdf`;
+  await putAudio(db, key, bytes, "application/pdf");
+  await db.update(findPapers).set({ file: "downloaded", pdfKey: key }).where(eq(findPapers.id, paperId));
+  if (p.plan) await judge(db, owner, p, { ...x, pdfKey: key }, bytes, deps);
+  await db.update(findProjects).set({ progress: await counts(db, projectId) }).where(eq(findProjects.id, projectId));
+  return "downloaded";
+}
