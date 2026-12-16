@@ -284,9 +284,9 @@ async function ask<T>(system: string, content: unknown[], tool: ToolSpec, maxTok
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
         max_tokens: maxTokens,
-        system,
+        // this model doesn't take a forced tool choice: the instructions ask for the tool instead
+        system: `${system}\nAlways answer by calling the ${tool.name} tool, once, with every field filled. Write nothing else.`,
         tools: [tool],
-        tool_choice: { type: "tool", name: tool.name },
         messages: [{ role: "user", content }],
       }),
       signal: AbortSignal.timeout(240_000),
@@ -308,6 +308,16 @@ async function ask<T>(system: string, content: unknown[], tool: ToolSpec, maxTok
     recordTokens(data.model ?? process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5", data.usage?.input_tokens ?? 0, data.usage?.output_tokens ?? 0);
     const input = data.content.find((c) => c.type === "tool_use")?.input as T | undefined;
     if (input) return input;
+    // a reply written as JSON text instead of a tool call is still usable
+    const text = data.content.filter((c) => c.type === "text").map((c) => (c as { text?: string }).text ?? "").join("");
+    const json = text.match(/\{[\s\S]*\}/)?.[0];
+    if (json) {
+      try {
+        return JSON.parse(json) as T;
+      } catch {
+        /* ask again */
+      }
+    }
     if (attempt === 0) continue;
   }
   throw new XrayError("The AI returned something unreadable. Try again.");
