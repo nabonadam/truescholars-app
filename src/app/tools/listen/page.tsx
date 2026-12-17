@@ -9,13 +9,13 @@ import { ago } from "@/lib/time";
 import { libraryStats, listDocs, voices } from "@/server/listen";
 import { type Access, timeLeft, toolAccessFor, toolTrialDays } from "@/server/toolAccess";
 
-export const metadata = { title: "Article Reader", description: "Listen to academic articles, read properly: no citations or page numbers read out, tables and figures described, equations said in words, every section a tap away." };
+export const metadata = { title: "Article Reader", description: "Listen to academic articles, read properly: citations read naturally with their years, tables and figures described, equations said in words, every section a tap away." };
 export const dynamic = "force-dynamic";
 
 const NEXT = "/tools/listen";
 const STEPS = [
   { icon: "upload", title: "Bring an article", text: "Upload a PDF, or press Listen on any paper in Literature Retrieval or Literature Review." },
-  { icon: "spark", title: "It's prepared for listening", text: "Citations, page numbers, headers and links are taken out. Tables and figures are described, equations said in words, statistics read naturally. The authors' words stay as written." },
+  { icon: "spark", title: "It's prepared for listening", text: "Citations are read naturally (\"as Mensah and Owusu found in 2019\"), and page numbers, headers and links are left out. Tables and figures are described, equations said in words, statistics read naturally. The authors' words stay as written." },
   { icon: "headphones", title: "Listen your way", text: "Jump to Methods or Results, follow the highlighted sentence, change speed and voice, or hear the five-minute key findings." },
   { icon: "download", title: "Take it anywhere", text: "Notes pinned to sentences, the whole paper as an MP3, and a private podcast feed for your phone." },
 ] as const;
