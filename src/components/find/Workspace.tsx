@@ -8,6 +8,7 @@ import { Icon } from "../Icons";
 import { ListenButton } from "../listen/ListenButton";
 import { XrayButton } from "../xray/XrayButton";
 import { MapFromSearch } from "../map/NewMap";
+import { AddYourOwn } from "../connector/AddYourOwn";
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
@@ -44,7 +45,8 @@ export function Workspace({ initial, papers: initialPapers, mapId }: { initial: 
         <p className="mt-1 text-sm text-ink-muted">Papers wanted: {p.target}</p>
       </div>
       {!p.planApproved ? <PlanEditor p={p} onDone={refresh} /> : <Progress p={p} onDone={refresh} />}
-      {p.planApproved && papers.some((x) => x.verdict || x.file === "closed") && <Results p={p} papers={papers} onChange={refresh} mapId={mapId} />}
+      {((p.planApproved && papers.some((x) => x.verdict || x.file === "closed")) || papers.some(addedByYou)) && <Results p={p} papers={papers} onChange={refresh} mapId={mapId} />}
+      <AddYourOwn projectId={p.id} onAdded={refresh} />
       <form action={() => deleteSearchAction(p.id)} onSubmit={(e) => { if (!confirm("Delete this search and its downloaded papers?")) e.preventDefault(); }}>
         <button className="text-sm font-bold text-red-700 hover:underline">Delete this search</button>
       </form>
@@ -221,6 +223,7 @@ function Results({ p, papers, onChange, mapId }: { p: Project; papers: Paper[]; 
   const manual = papers.filter((x) => !x.pdfKey && x.manual);
   const closed = papers.filter((x) => x.file === "closed" && !x.manual);
   const out = papers.filter((x) => x.verdict === "exclude");
+  const yours = papers.filter((x) => addedByYou(x) && !x.verdict && !x.manual && x.file !== "closed");
   const base = `/api/find/${p.id}/download`;
   return (
     <div className="flex flex-col gap-6">
@@ -239,6 +242,7 @@ function Results({ p, papers, onChange, mapId }: { p: Project; papers: Paper[]; 
         </div>
         <MapFromSearch projectId={p.id} has={mapId} />
       </div>
+      <Group title="Added by you" note={p.plan && p.planApproved ? "Papers you picked. Each free copy is downloaded and read against your criteria; refresh in a minute to see the verdicts." : "Papers you picked. Each free copy is downloaded so you can open, listen to or X-ray it."} list={yours} p={p} onChange={onChange} />
       <Group title="Included" note="Read in full: these meet your criteria." list={inc} p={p} onChange={onChange} />
       <Group title="Possibly relevant" note="Partly meet your criteria, or couldn't be read as text. Worth a look." list={maybe} p={p} onChange={onChange} />
       <Group title="Being retrieved by our team" note="No free copy exists online. Our team is getting these for you; you'll be notified when each one arrives." list={manual} p={p} onChange={onChange} />
@@ -252,6 +256,9 @@ function Results({ p, papers, onChange, mapId }: { p: Project; papers: Paper[]; 
     </div>
   );
 }
+
+/** Papers the person picked (Google Scholar through the Connector, a journal page, or a reference file). */
+const addedByYou = (x: Paper) => /^You added this/.test(x.screenReason ?? "");
 
 function Group({ title, note, list, p, onChange, canRequest }: { title: string; note: string; list: Paper[]; p: Project; onChange: () => Promise<void>; canRequest?: boolean }) {
   if (!list.length) return null;

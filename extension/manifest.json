@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "The True Scholars Connector",
+  "short_name": "True Scholars",
+  "version": "1.0.0",
+  "description": "Add papers you find on Google Scholar or a journal's page to your True Scholars literature search, in one click.",
+  "homepage_url": "https://app.thetruescholars.com/connector",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "The True Scholars Connector", "default_popup": "popup.html", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["https://app.thetruescholars.com/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://scholar.google.com/*", "https://scholar.google.com.gh/*", "https://scholar.google.co.uk/*", "https://scholar.google.ca/*",
+        "https://scholar.google.com.au/*", "https://scholar.google.co.in/*", "https://scholar.google.com.ng/*", "https://scholar.google.co.za/*",
+        "https://scholar.google.co.ke/*", "https://scholar.google.de/*", "https://scholar.google.fr/*", "https://scholar.google.es/*",
+        "https://scholar.google.it/*", "https://scholar.google.nl/*", "https://scholar.google.com.br/*", "https://scholar.google.com.mx/*",
+        "https://scholar.google.co.jp/*", "https://scholar.google.com.sg/*", "https://scholar.google.ae/*", "https://scholar.google.co.nz/*",
+        "https://scholar.google.ie/*", "https://scholar.google.com.eg/*", "https://scholar.google.com.pk/*", "https://scholar.google.com.tr/*"
+      ],
+      "js": ["scholar.js"],
+      "css": ["scholar.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://app.thetruescholars.com/connector/connect*"],
+      "js": ["connect.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

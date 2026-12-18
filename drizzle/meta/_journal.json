@@ -267,6 +267,13 @@
       "when": 1797447559275,
       "tag": "0037_xray_extras",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797568036649,
+      "tag": "0038_connector",
+      "breakpoints": true
     }
   ]
 }

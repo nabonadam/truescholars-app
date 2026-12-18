@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { emailPrefAction } from "@/app/actions/account";
+import { disconnectBrowserAction } from "@/app/actions/connector";
+import { listConnections } from "@/server/connector";
 import { ExpertProfileForm, PasswordForm, PhotoEditor, ProfileForm } from "@/components/AccountForms";
 import { AlertSettings } from "@/components/AlertSettings";
 import { DeleteAccountForm } from "@/components/DeleteAccount";
@@ -17,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Settings() {
   const user = await requireUser();
-  const a = await getAccount(getDb(), user.id);
+  const [a, connections] = await Promise.all([getAccount(getDb(), user.id), listConnections(getDb(), user.id)]);
   if (!a) return null;
   const sections: { id: string; label: string; icon: IconName }[] = [
     { id: "profile", label: "Profile", icon: "spark" },
@@ -103,6 +105,25 @@ export default async function Settings() {
               <p className="text-sm text-ink-muted">A sound when a message arrives, and alerts on your computer when the tab is in the background.</p>
               <AlertSettings />
             </div>
+          </Card>
+          <Card id="connector" title="Connected browsers" hint="Browsers where the True Scholars Connector can add papers to your searches.">
+            {connections.length ? (
+              <ul className="flex flex-col divide-y divide-line rounded-sm border border-line">
+                {connections.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+                    <span>
+                      <b>{c.label}</b>
+                      <span className="text-ink-muted"> · connected {c.createdAt.toISOString().slice(0, 10)}{c.lastUsedAt ? ` · last used ${c.lastUsedAt.toISOString().slice(0, 10)}` : ""}</span>
+                    </span>
+                    <form action={disconnectBrowserAction.bind(null, c.id)}>
+                      <button className="font-bold text-red-700 hover:underline">Disconnect</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ink-muted">None yet. <Link href="/connector" className="font-bold text-green">Get the Connector</Link> to add papers from Google Scholar in one click.</p>
+            )}
           </Card>
           <Card id="delete" title="Delete account" hint="Permanently delete your account and your data.">
             <DeleteAccountForm />

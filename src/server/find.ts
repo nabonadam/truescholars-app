@@ -143,9 +143,9 @@ export async function savePlan(db: DB, ownerId: string, id: string, raw: Partial
 
 // ───────── searching the databases ─────────
 
-type Found = { doi?: string; openalexId?: string; pmid?: string; pmcid?: string; title: string; authors: string[]; year?: number; venue?: string; abstract?: string; citedBy?: number; pdfUrls: string[] };
+export type Found = { doi?: string; openalexId?: string; pmid?: string; pmcid?: string; title: string; authors: string[]; year?: number; venue?: string; abstract?: string; citedBy?: number; pdfUrls: string[] };
 
-const cleanDoi = (s: unknown) => {
+export const cleanDoi = (s: unknown) => {
   const m = String(s ?? "").match(/10\.\d{4,9}\/[^\s"<>]+/i);
   return m ? m[0].replace(/[).,;\]]+$/, "").toLowerCase() : undefined;
 };
@@ -194,8 +194,46 @@ export async function searchOpenAlex(query: string, plan: FindPlan, fetcher: typ
   if (plan.yearTo) filters.push(`to_publication_date:${plan.yearTo}-12-31`);
   const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=${filters.join(",")}&per-page=${perPage}&select=id,doi,display_name,publication_year,authorships,primary_location,best_oa_location,locations,open_access,abstract_inverted_index,cited_by_count,ids,type&mailto=${CONTACT}${process.env.OPENALEX_API_KEY ? `&api_key=${process.env.OPENALEX_API_KEY}` : ""}`;
   const data = await getJson<{ results?: OAWork[] }>(url, fetcher);
-  return (data?.results ?? [])
-    .map((w): Found | null => {
+  return (data?.results ?? []).map(foundFromWork).filter((x): x is Found => !!x);
+}
+
+const OA_SELECT = "id,doi,display_name,publication_year,authorships,primary_location,best_oa_location,locations,open_access,abstract_inverted_index,cited_by_count,ids,type";
+const oaKey = () => `&mailto=${CONTACT}${process.env.OPENALEX_API_KEY ? `&api_key=${process.env.OPENALEX_API_KEY}` : ""}`;
+
+/**
+ * Finds the record of one paper the person picked somewhere else (Google Scholar, a reference file):
+ * by DOI when there is one, otherwise by title, accepting only a near-identical title (and year, when known).
+ */
+export async function lookupWork(ref: { doi?: string; title: string; year?: number }, fetcher: typeof fetch = fetch): Promise<Found | null> {
+  const doi = cleanDoi(ref.doi);
+  if (doi) {
+    const w = await getJson<OAWork>(`https://api.openalex.org/works/doi:${encodeURIComponent(doi)}?select=${OA_SELECT}${oaKey()}`, fetcher);
+    const f = w ? foundFromWork(w) : null;
+    if (f) return f;
+  }
+  const want = normTitle(ref.title);
+  if (want.split(" ").length < 3) return null;
+  const data = await getJson<{ results?: OAWork[] }>(`https://api.openalex.org/works?search=${encodeURIComponent(ref.title.slice(0, 300))}&per-page=5&select=${OA_SELECT}${oaKey()}`, fetcher);
+  for (const w of data?.results ?? []) {
+    const f = foundFromWork(w);
+    if (!f) continue;
+    if (ref.year && f.year && Math.abs(ref.year - f.year) > 1) continue;
+    if (titleSimilarity(want, normTitle(f.title)) >= 0.88) return f;
+  }
+  return null;
+}
+
+/** Share of words two titles have in common (0..1). */
+export function titleSimilarity(a: string, b: string) {
+  const A = new Set(a.split(" ").filter(Boolean));
+  const B = new Set(b.split(" ").filter(Boolean));
+  if (!A.size || !B.size) return 0;
+  let both = 0;
+  for (const w of A) if (B.has(w)) both++;
+  return (2 * both) / (A.size + B.size);
+}
+
+function foundFromWork(w: OAWork): Found | null {
       const title = stripTags(w.display_name ?? w.title ?? "");
       if (!title) return null;
       const urls = [w.best_oa_location?.pdf_url, w.primary_location?.pdf_url, ...(w.locations ?? []).map((l) => l.pdf_url), w.open_access?.oa_url].filter((u): u is string => !!u);
@@ -214,8 +252,6 @@ export async function searchOpenAlex(query: string, plan: FindPlan, fetcher: typ
         citedBy: w.cited_by_count,
         pdfUrls: [...new Set(urls)],
       };
-    })
-    .filter((x): x is Found => !!x);
 }
 
 type EPMC = {

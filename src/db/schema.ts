@@ -1320,3 +1320,22 @@ export const xrayCompares = pgTable(
   },
   (t) => [index("xray_compares_owner_idx").on(t.ownerId)],
 );
+
+/**
+ * Browsers connected to an account through The True Scholars Connector (the browser extension).
+ * Only a hash of each token is kept; the person can disconnect a browser from Settings.
+ */
+export const connectorTokens = pgTable(
+  "connector_tokens",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    label: text("label").notNull(),
+    lastUsedAt: timestamp("last_used_at", { mode: "date" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("connector_tokens_user_idx").on(t.userId)],
+);

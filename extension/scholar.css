@@ -1,0 +1,27 @@
+.tts-tools { display: flex; align-items: center; gap: 12px; margin: 6px 0 2px; font-family: Arial, sans-serif; font-size: 13px; }
+.tts-pick { display: inline-flex; align-items: center; gap: 4px; color: #4b5c51; cursor: pointer; }
+.tts-pick input { margin: 0; accent-color: #0f3d2a; }
+.tts-add { border: 1px solid #0f3d2a; background: #fff; color: #0f3d2a; border-radius: 999px; padding: 3px 10px; font-weight: bold; font-size: 12.5px; cursor: pointer; }
+.tts-add:hover { background: #e6f0e9; }
+.tts-done { color: #0f3d2a; font-weight: bold; }
+.tts-bar { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000; width: 320px; background: #fff; border: 1px solid #d9d2c3; border-radius: 16px; box-shadow: 0 8px 28px rgba(19, 38, 28, 0.18); font-family: Arial, sans-serif; font-size: 13.5px; color: #13261c; }
+.tts-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #0f3d2a; color: #fff; border-radius: 15px 15px 0 0; }
+.tts-head b { flex: 1; font-size: 14px; }
+.tts-logo { width: 14px; height: 14px; border-radius: 50%; background: #f4a261; }
+.tts-min { background: transparent; border: 0; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; width: 28px; height: 28px; }
+.tts-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tts-body p { margin: 0; color: #4b5c51; }
+.tts-label { display: flex; flex-direction: column; gap: 4px; font-weight: bold; font-size: 12.5px; color: #4b5c51; }
+.tts-select, .tts-question { width: 100%; box-sizing: border-box; border: 1px solid #d9d2c3; border-radius: 8px; padding: 7px 8px; font-size: 13.5px; color: #13261c; background: #fff; }
+.tts-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tts-btn { border: 1px solid #0f3d2a; background: #fff; color: #0f3d2a; border-radius: 999px; padding: 7px 12px; font-weight: bold; font-size: 13px; cursor: pointer; min-height: 34px; }
+.tts-primary { background: #0f3d2a; color: #fff; }
+.tts-primary:hover { background: #0b2418; }
+.tts-status { padding: 0 12px 12px; color: #4b5c51; font-size: 12.5px; }
+.tts-status:empty { display: none; }
+.tts-status.tts-ok { color: #0f3d2a; }
+.tts-status.tts-err { color: #b91c1c; }
+.tts-link { color: #0f3d2a; font-weight: bold; }
+.tts-small .tts-body, .tts-small .tts-status { display: none; }
+.tts-small { width: auto; }
+@media print { .tts-bar, .tts-tools { display: none; } }
