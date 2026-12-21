@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = { title: "Privacy policy", description: "How The True Scholars collects, uses and protects your information, in the app, the phone apps and the Connector browser extension." };
 
-const UPDATED = "17 December 2026";
+const UPDATED = "21 December 2026";
 
 function H({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -30,6 +30,7 @@ export default function PrivacyPage() {
         <li><b>Marketplace activity:</b> jobs, proposals, orders, messages and files exchanged with experts or clients.</li>
         <li><b>Payments:</b> handled by our payment provider, Paystack. We receive the amount, status and a reference; we never see or store your card or bank details.</li>
         <li><b>Usage:</b> pages and features you use, basic device and browser information, and errors, so we can keep the service working and improve it.</li>
+        <li><b>Fair use of free trials:</b> a random device identifier stored in a cookie, a scrambled (hashed) form of your IP address, and your email address in a standard form. We use these only to keep free trials to one per person and to stop fake sign-ups.</li>
         <li><b>Phone apps:</b> a notification token if you allow notifications.</li>
       </ul>
 

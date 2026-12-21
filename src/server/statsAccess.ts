@@ -8,6 +8,7 @@ import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { col } from "@/db/col";
 import { statAccess, statRuns, statSessions, users } from "@/db/schema";
+import { repeatTrial } from "./abuse";
 import { notify } from "./notifications";
 
 export const trialDays = () => Math.max(1, Number(process.env.STATS_TRIAL_DAYS) || 2);
@@ -50,7 +51,12 @@ export async function requestUpgrade(db: DB, user: { id: string; name?: string |
 /** Reads access, starting the trial clock on the first visit. */
 export async function accessFor(db: DB, user: { id: string; roles: string[] }, now = new Date()): Promise<Access> {
   if (user.roles.includes("ADMIN")) return { kind: "admin" };
-  await db.insert(statAccess).values({ userId: user.id, trialStartedAt: now }).onConflictDoNothing();
+  const started = await db.insert(statAccess).values({ userId: user.id, trialStartedAt: now }).onConflictDoNothing().returning({ userId: statAccess.userId });
+  if (started.length) {
+    // one free trial per person: not again on the same device, inbox or busy connection
+    const reason = await repeatTrial(db, "stats", user, now);
+    if (reason) await db.update(statAccess).set({ trialStartedAt: new Date(now.getTime() - trialDays() * DAY - 1000), note: reason }).where(eq(statAccess.userId, user.id));
+  }
   const [row] = await db.select().from(statAccess).where(eq(statAccess.userId, user.id));
   const trialEnd = new Date(row.trialStartedAt.getTime() + trialDays() * DAY);
   if (row.accessUntil && row.accessUntil > now && row.accessUntil > trialEnd) return { kind: "granted", endsAt: row.accessUntil };

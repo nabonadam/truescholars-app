@@ -4,6 +4,7 @@
  */
 
 import { createHash, randomBytes } from "node:crypto";
+import { safeFirstName } from "./abuse";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { authTokens, users } from "@/db/schema";
@@ -52,7 +53,7 @@ export async function sendVerification(db: DB, user: { id: string; email: string
 /** A second, friendlier confirmation email for someone who signed up but never confirmed (sent once, by the hourly job). */
 export async function sendVerificationReminder(db: DB, user: { id: string; email: string; name?: string | null }) {
   const token = await createToken(db, user.id, "verify");
-  const first = (user.name ?? "").trim().split(/\s+/)[0];
+  const first = safeFirstName(user.name);
   return sendEmail({
     to: user.email,
     subject: "One step left to start using The True Scholars",

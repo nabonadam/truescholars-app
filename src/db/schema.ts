@@ -114,9 +114,32 @@ export const users = pgTable("users", {
   country: text("country"),
   emailNotifications: boolean("email_notifications").notNull().default(true),
   sessionVersion: integer("session_version").notNull().default(0), // bumped on password change: signs out other devices
+  // the inbox behind the address: lower case, "+tags" dropped, and for Gmail the dots too (j.ohn+2@gmail.com = john@gmail.com)
+  emailKey: text("email_key").generatedAlwaysAs(
+    sql`case when split_part(lower(email), '@', 2) in ('gmail.com', 'googlemail.com') then replace(split_part(split_part(lower(email), '@', 1), '+', 1), '.', '') || '@gmail.com' else split_part(split_part(lower(email), '@', 1), '+', 1) || '@' || split_part(lower(email), '@', 2) end`,
+  ),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, (t) => [index("users_email_key_idx").on(t.emailKey)]);
+
+/**
+ * Sign-ups and free-trial starts, with the device, connection (hashed) and inbox behind them, so one
+ * person can't open account after account for new free trials. Kept when an account is deleted, so
+ * deleting and signing up again doesn't reset a trial.
+ */
+export const abuseMarks = pgTable(
+  "abuse_marks",
+  {
+    id: id(),
+    kind: text("kind").notNull(), // "signup", or the tool whose trial started: stats | qual | lit | data | find | listen
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    deviceId: text("device_id"),
+    ipHash: text("ip_hash"),
+    emailKey: text("email_key"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("abuse_marks_device_idx").on(t.kind, t.deviceId), index("abuse_marks_email_idx").on(t.kind, t.emailKey), index("abuse_marks_ip_idx").on(t.kind, t.ipHash)],
+);
 
 /** Profile photos, stored small (the browser resizes them to 320 px before upload). */
 // Statistics Assistant access: a free trial clock (starts on first use) and any access granted after it.

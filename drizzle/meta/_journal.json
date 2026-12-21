@@ -274,6 +274,13 @@
       "when": 1797568036649,
       "tag": "0038_connector",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797861269862,
+      "tag": "0039_trial_guard",
+      "breakpoints": true
     }
   ]
 }

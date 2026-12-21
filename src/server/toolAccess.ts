@@ -8,6 +8,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { col } from "@/db/col";
 import { litReviews, qualStudies, toolAccess, users } from "@/db/schema";
+import { repeatTrial } from "./abuse";
 import { notify } from "./notifications";
 import { timeLeft, type Access } from "./statsAccess";
 
@@ -31,7 +32,12 @@ export const canUse = (a: Access) => a.kind !== "ended";
 /** Reads access, starting the trial clock on the first visit. */
 export async function toolAccessFor(db: DB, tool: Tool, user: { id: string; roles: string[] }, now = new Date()): Promise<Access> {
   if (user.roles.includes("ADMIN")) return { kind: "admin" };
-  await db.insert(toolAccess).values({ userId: user.id, tool, trialStartedAt: now }).onConflictDoNothing();
+  const started = await db.insert(toolAccess).values({ userId: user.id, tool, trialStartedAt: now }).onConflictDoNothing().returning({ userId: toolAccess.userId });
+  if (started.length) {
+    // one free trial per person: not again on the same device, inbox or busy connection
+    const reason = await repeatTrial(db, tool, user, now);
+    if (reason) await db.update(toolAccess).set({ trialStartedAt: new Date(now.getTime() - toolTrialDays() * DAY - 1000), note: reason }).where(where(user.id, tool));
+  }
   const [row] = await db.select().from(toolAccess).where(where(user.id, tool));
   const trialEnd = new Date(row.trialStartedAt.getTime() + toolTrialDays() * DAY);
   if (row.accessUntil && row.accessUntil > now && row.accessUntil > trialEnd) return { kind: "granted", endsAt: row.accessUntil };

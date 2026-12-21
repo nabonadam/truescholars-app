@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { deleteUserAction } from "@/app/actions/usersAdmin";
 import Link from "next/link";
 import { AdminTabs } from "@/components/AdminTabs";
 import { getDb } from "@/db";
@@ -105,6 +106,16 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                     {u.roles.includes("EXPERT") && <span className="rounded-full bg-green-tint px-2 font-bold text-green">Expert</span>}
                     {u.roles.includes("ADMIN") && <span className="rounded-full bg-line px-2 font-bold">Admin</span>}
                   </div>
+                  {!u.roles.includes("ADMIN") && (
+                    <details className="mt-1 text-[11px]">
+                      <summary className="cursor-pointer text-ink-muted hover:text-amber-deep">Delete account…</summary>
+                      <form action={deleteUserAction} className="mt-1 flex items-center gap-2">
+                        <input type="hidden" name="userId" value={u.id} />
+                        <button className="rounded-full bg-amber-deep px-3 py-1 font-bold text-white">Delete permanently</button>
+                        <span className="text-ink-muted">Removes the account and its work.</span>
+                      </form>
+                    </details>
+                  )}
                 </td>
                 <td className="px-4 py-3"><State s={u.stats.state} now={now} /><Use parts={[[u.stats.sessions, "session"], [u.stats.runs, "analysis", "analyses"]]} /></td>
                 <td className="px-4 py-3"><State s={u.qual.state} now={now} /><Use parts={[[u.qual.studies, "study", "studies"], [u.qual.live, "live"], [u.qual.responses, "response"]]} /></td>

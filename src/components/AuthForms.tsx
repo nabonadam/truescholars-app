@@ -44,9 +44,16 @@ export function SignInForm({ next }: { next?: string }) {
 
 export function SignUpForm({ asExpert, next }: { asExpert: boolean; next?: string }) {
   const [state, action, pending] = useActionState(signUpAction, undefined);
+  const [shownAt] = useState(() => Date.now());
   return (
     <form action={action} className="flex flex-col gap-4">
       {next && <input type="hidden" name="next" value={next} />}
+      <input type="hidden" name="ts" value={shownAt} />
+      {/* people never see this field; bots fill it in */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label htmlFor="company">Company</label>
+        <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="label">I want to…</legend>
         <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-line bg-white px-3 py-3 text-sm has-checked:border-green has-checked:bg-green-tint">
