@@ -18,6 +18,7 @@ const TABS = [
   { href: "/admin/api", label: "API plan" },
   { href: "/admin/retrieval", label: "Literature retrieval" },
   { href: "/admin/usage", label: "AI usage" },
+  { href: "/admin/test-data", label: "Test orders" },
 ] as const;
 
 export function AdminTabs({ active, counts = {} }: { active: (typeof TABS)[number]["href"]; counts?: Partial<Record<(typeof TABS)[number]["href"], number>> }) {
